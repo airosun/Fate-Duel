@@ -29,6 +29,7 @@ function effectList(p, g) {
   show('guts', false, es => `Guts (${es[0].name}): survives the next lethal hit with ${es[0].n} HP.`, null);
   show('stun', true, () => `Stunned: this turn's action automatically loses.`, null);
   show('charm', true, () => `Charmed: this turn's action automatically loses.`, null);
+  show('bind', true, () => `Bound: this turn's action automatically loses.`, null);
   show('petrify', true, () => `Petrified: can't play Buster this turn.`, null);
   if (p.armor) out.push({ id: 'armor', n: p.armor, tip: `${p.f.trait.name}: takes ${p.armor} less damage from every hit${p.f.trait.armorExcept ? ` except ${CARD[p.f.trait.armorExcept]} hits` : ''}.` });
   if (p.revives > 0) out.push({ id: 'revive', n: p.revives, tip: `${p.f.trait.name}: ${p.revives} revive${p.revives > 1 ? 's' : ''} left.` });
@@ -48,7 +49,7 @@ function side(g, i) {
 // every button the player should see this turn, usable or greyed out with the reason
 function actionList(g, i) {
   const p = g.p[i], f = p.f, legal = E.legalActions(g, i), has = a => legal.some(l => E.sameAct(l, a)), T = g.T;
-  if (E.stunned(p, T)) return [{ kind: 'stunned', type: 'X', title: E.hasFx(p, 'charm', T) ? 'Charmed' : 'Stunned', sub: 'Your action automatically loses this turn' }];
+  if (E.stunned(p, T)) return [{ kind: 'stunned', type: 'X', title: E.hasFx(p, 'charm', T) ? 'Charmed' : E.hasFx(p, 'bind', T) ? 'Bound' : 'Stunned', sub: 'Your action automatically loses this turn' }];
   const pet = E.petrified(p, T) ? 'Petrified' : null, out = [];
   const beat = { B: 'beats Quick', A: 'beats Buster', Q: 'beats Arts' };
   for (const t of ['B', 'A', 'Q']) out.push({ kind: 'basic', type: t, title: `${CARD[t]} Attack`, sub: beat[t], blocked: has({ kind: 'basic', type: t }) ? null : pet || 'Blocked' });

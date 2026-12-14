@@ -813,8 +813,8 @@ const K = [
     classP: [['presenceConcealment', 'A'], ['karakuri', 'EX'], ['mentalMod', 'EX']],
     passive: { name: 'Massacre Engine', text: 'Quick wins deal +1 damage and charge +5% NP.', card: 'Q', winDmg: 1, winNp: 5 },
     mana: { name: 'Illusionary Techniques (Gejutsu)', text: '+1 Mana at the end of each turn they were not hit.', on: 'notHit' },
-    special: { name: 'Mystic Eyes', card: 'A', cost: 3, dmg: 0, win: { stun: 30 }, text: "If it wins, 30% chance to Bind (works like Charm): the opponent's next action automatically loses." },
-    np: { name: 'Karakuri Gehou: Frenzied Force', card: 'Q', dmg: 32, stun: 30, kill: { at: 20, chance: 30 }, text: '30% chance to Stun. If the opponent is at 20 HP or less after the hit, 30% chance they are defeated.' } },
+    special: { name: 'Mystic Eyes', card: 'A', cost: 3, dmg: 0, win: { bind: 30 }, text: "If it wins, 30% chance to Bind: the opponent's next action automatically loses." },
+    np: { name: 'Karakuri Gehou: Frenzied Force', card: 'Q', dmg: 32, bind: 30, kill: { at: 20, chance: 30 }, text: '30% chance to Bind. If the opponent is at 20 HP or less after the hit, 30% chance they are defeated.' } },
 ];
 
 // ---------- class passives (v2) ----------
