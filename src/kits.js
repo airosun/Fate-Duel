@@ -186,7 +186,7 @@ const K = [
     mana: { name: 'Divine Gift', text: '+1 Mana every turn he deals damage.', on: 'deal' },
     special: { name: 'Baptism Rite', card: 'A', cost: 3, dmg: 2, win: { removeBuffs: true }, text: "+2 damage. If it wins, removes the opponent's buffs." },
     np: { name: 'Twin Arm – Big Crunch', card: 'B', dmg: 36, removeBuffs: true, text: "Removes the opponent's buffs before the hit." } },
-  { id: 'astolfo', no: 94, name: 'Astolfo', cls: 'Rider', stars: 4, pro: 'they/them', fav: 'Q', fgoHp: 11172, fgoAtk: 8937, manaRank: 'C',
+  { id: 'astolfo', no: 94, name: 'Astolfo', cls: 'Rider', stars: 4, pro: 'they/them', gender: 'Unknown', fav: 'Q', fgoHp: 11172, fgoAtk: 8937, manaRank: 'C',
     classP: [['magicResistance', 'A'], ['riding', 'A+'], ['independentAction', 'B']],
     passive: { name: 'Trap of Argalia', text: "Quick wins drain 1 of the opponent's Mana.", card: 'Q', winManaDrain: 1 },
     mana: { name: 'Casseur de Logistille', text: '+1 Mana each turn they play a Quick card.', on: 'card', cards: ['Q'] },
@@ -210,7 +210,7 @@ const K = [
     mana: { name: 'Military Tactics', text: '+1 Mana every time he wins an exchange.', on: 'win' },
     special: { name: 'Via Expugnatio', card: 'Q', cost: 3, dmg: 4, ignoreDR: true, text: '+4 damage. Ignores damage reduction.' },
     np: { name: 'Ionioi Hetairoi', card: 'B', dmg: 38, ignoreDR: true, defDown: { n: 2, t: 3 }, text: 'Ignores damage reduction. The opponent takes +2 damage from his hits for 3 turns.' } },
-  { id: 'hundred_faces', no: 110, name: 'Hassan of the Hundred Faces', cls: 'Assassin', stars: 3, pro: 'they/them', fav: 'A', fgoHp: 9310, fgoAtk: 6686, manaRank: 'C',
+  { id: 'hundred_faces', no: 110, name: 'Hassan of the Hundred Faces', cls: 'Assassin', stars: 3, pro: 'they/them', gender: 'Female', fav: 'A', fgoHp: 9310, fgoAtk: 6686, manaRank: 'C',
     classP: [['presenceConcealment', 'A']],
     passive: { name: 'Librarian of Stored Knowledge', text: 'Arts wins deal +1 damage and charge +5% NP.', card: 'A', winDmg: 1, winNp: 5 },
     mana: { name: 'Expert of Many Specializations', text: '+1 Mana every time they win an exchange.', on: 'win' },
@@ -372,11 +372,13 @@ function build(k) {
     cp[key] = v;
     classPassives.push({ key, name: `${t.name} ${rank}`, text: t.text(v) });
   }
+  // gender as FGO lists it (pronouns alone don't always match: Astolfo is Unknown, Hundred Faces Female)
+  const gender = k.gender || (k.pro === 'she/her' ? 'Female' : k.pro === 'he/him' ? 'Male' : 'Unknown');
   const traits = new Set(k.traits || []);
   if (cp.divinity) traits.add('divinity');
-  if (k.pro === 'she/her') traits.add('female');
+  if (gender === 'Female') traits.add('female');
   const hp = Math.round(hpOf(k.fgoHp) * (k.hpMult || 1)), atk = atkOf(k.fgoAtk), maxMana = MANA[baseRank(k.manaRank)];
-  return { ...k, hp, atk, maxMana, cp, classPassives, traits: [...traits], group: k.group || k.id };
+  return { ...k, gender, hp, atk, maxMana, cp, classPassives, traits: [...traits], group: k.group || k.id };
 }
 
 const SERVANTS = K.map(build);
@@ -384,10 +386,12 @@ const BY_ID = Object.fromEntries(SERVANTS.map(s => [s.id, s]));
 for (const s of SERVANTS) if (s.special.cost > s.maxMana) throw new Error(`${s.id}: Special costs more than max Mana`);
 
 // what the client needs (no engine internals)
+// traits the game checks (gender is shown on its own)
+const TRAIT_NAMES = { divinity: 'Divinity', dragon: 'Dragon', demonic: 'Demonic' };
 function publicKit(s) {
   return {
     id: s.id, no: s.no, name: s.name, cls: s.cls, stars: s.stars, pro: s.pro, fav: s.fav, hp: s.hp, atk: s.atk,
-    manaRank: s.manaRank, maxMana: s.maxMana, group: s.group, form: s.form || null, groupDefault: s.group === s.id,
+    manaRank: s.manaRank, maxMana: s.maxMana, gender: s.gender, traits: s.traits.filter(t => TRAIT_NAMES[t]).map(t => TRAIT_NAMES[t]), group: s.group, form: s.form || null, groupDefault: s.group === s.id,
     classPassives: s.classPassives,
     passive: { name: s.passive.name, text: s.passive.text, boosts: CARD[s.passive.card] },
     mana: { name: s.mana.name, text: s.mana.text },

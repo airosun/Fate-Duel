@@ -16,6 +16,9 @@ const nameVal = () => $('#name').value.trim() || 'Master';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const tag = t => `<span class="tag ${t}">${t === 'NP' ? 'NP' : CARD[t] || t}</span>`;
 const stars = n => starsHTML(n);
+const TRAIT_TIPS = { Divinity: 'Divinity: Enuma Elish deals extra damage to them.', Dragon: 'Dragon: Balmung deals extra damage to them.', Demonic: 'Demonic: Brahmastra and Mystic Slayer deal extra damage to them.' };
+const GENDER_TIP = { Female: 'Female: Maria the Ripper deals extra damage to them.', Male: 'Male', Unknown: 'Gender unknown' };
+const traitsHTML = k => k ? `<div class="traits"><span class="trait g" data-tip="${esc(GENDER_TIP[k.gender] || k.gender)}" tabindex="0">${esc(k.gender)}</span>${k.traits.map(t => `<span class="trait ${t.toLowerCase()}" data-tip="${esc(TRAIT_TIPS[t] || t)}" tabindex="0">${esc(t)}</span>`).join('')}</div>` : '';
 const frame = (id, v, ctx) => ART[id] ? `style="${PF.style(PF.get(PORT[id], ART[id], v, ctx))}"` : '';
 const spr = (src, cls = '', st = '') => src ? `<img class="${cls}" ${st} src="art/${encodeURI(src)}" alt="" onerror="this.style.visibility='hidden'">` : '';
 const face = id => ART[id] ? `<div class="faceWrap">${spr(ART[id].front, 'pimg', frame(id, 'base', 'face'))}</div>` : '<div class="faceWrap"></div>';
@@ -121,7 +124,7 @@ function confirmPick(id, g) {
     ${picker}
     <div class="cbody">
       <div><div class="cbig">${a ? spr(a.front, 'pimg', frame(id, 'base', 'confirm')) : ''}</div></div>
-      <div><div class="statline"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana</span><span>Favored ${tag(k.fav)}</span></div>${kitBlock(k)}</div>
+      <div><div class="statline"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana</span><span>Favored ${tag(k.fav)}</span></div>${traitsHTML(k)}${kitBlock(k)}</div>
     </div>
     <div class="cfoot"><button class="ghost" id="cCancel">Back</button><button class="primary" id="cOk">Choose ${esc(k.name)}</button></div></div>`;
   const close = () => { m.classList.add('hidden'); document.removeEventListener('keydown', key); };
@@ -229,6 +232,7 @@ function sideHTML(s, player, mine) {
   return `
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${classIcon(s.cls, 'clsIco', BY[s.id] && BY[s.id].stars)}${esc(s.name)}</div>
+    ${traitsHTML(BY[s.id])}
     <div class="who"><div class="pwrap ${s.np >= 100 ? 'npReady' : ''} ${s.effects.map(e => 'has-' + e.id).join(' ')}">${spr(s.art.img, 'portrait pimg', frame(s.id, 'base', 'battle'))}${s.effects.filter(e => ['burn', 'poison', 'curse'].includes(e.id)).map(e => `<div class="aura ${e.id}"></div>`).join('')}<div class="fxs">${fx}</div></div></div>
     <div class="statRow"><span>ATK <b>${s.atk}</b></span><span class="critTag" data-tip="Crit chance on your next win. It keeps banking until a crit lands, then resets." tabindex="0">${icon('crit')} Crit <b class="critnum">${s.crit}%</b></span></div>
     <div class="lbl hpLbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>

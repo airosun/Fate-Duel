@@ -113,7 +113,7 @@ function cleanse(g, p, why) {
 
 // ---------- actions ----------
 // { kind: 'basic'|'sp'|'np'|'seal'|'stunned', type: 'B'|'A'|'Q'|'CS'|'X' }
-const stunned = (p, T) => hasFx(p, 'stun', T);
+const stunned = (p, T) => hasFx(p, 'stun', T) || hasFx(p, 'charm', T);
 const petrified = (p, T) => hasFx(p, 'petrify', T);
 function legalActions(g, i) {
   const p = g.p[i], T = g.T, acts = [];
@@ -281,7 +281,7 @@ function onWin(g, W, L, wa, la) {
     if (w.nextCardBonus) { W.fx = W.fx.filter(e => e.id !== 'nextCard'); addFx(g, W, { id: 'nextCard', card: w.nextCardBonus.card, n: w.nextCardBonus.n, start: T + 1, until: Infinity, name: s.name }); emit(g, `${nameOf(W)}'s next ${CARD[w.nextCardBonus.card]} win deals +${w.nextCardBonus.n}.`); }
     if (w.lifesteal && d > 0) heal(g, W, Math.floor(d * w.lifesteal), s.name);
     if (w.np) gainNp(g, W, w.np, s.name);
-    if (w.stun && L.hp > 0 && g.rng() * 100 < w.stun) debuff(g, W, L, 'Charm', () => { addFx(g, L, { id: 'stun', start: T + 1, until: T + 1, name: s.name }); announce(g, L, `Charmed! ${nameOf(L)}'s next action automatically loses.`); });
+    if (w.stun && L.hp > 0 && g.rng() * 100 < w.stun) debuff(g, W, L, 'Charm', () => { addFx(g, L, { id: 'charm', start: T + 1, until: T + 1, name: s.name }); announce(g, L, `Charmed! ${nameOf(L)}'s next action automatically loses.`); });
   }
   if (W.f.mana.on === 'win') gainMana(g, W, 1, W.f.mana.name);
   if (L.f.mana.on === 'lose') gainMana(g, L, 1, L.f.mana.name);

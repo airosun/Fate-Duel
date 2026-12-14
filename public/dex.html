@@ -18,6 +18,7 @@
   .dexCard .pic img { max-height: 168px; max-width: 100%; object-fit: contain; }
   .dexCard h3 { margin: 6px 0 2px; font-size: 15px; font-weight: 600; }
   .dexCard .mini { font-size: 13px; color: var(--muted); }
+  .dTraits { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 10px; }
   .statCol { display: grid; gap: 1px; font-size: 13px; color: var(--muted); margin-top: 4px; } .statCol b { color: var(--text); font-size: 15px; }
   .statCol.big { flex-basis: 100%; gap: 2px; font-size: 14px; } .statCol.big b { font-size: 20px; color: var(--gold2); }
   .dexNo { font-family: var(--display); font-size: 12px; font-weight: 700; color: var(--gold); }
@@ -41,7 +42,7 @@
 </header>
 <main class="dex">
   <div class="dexBar">
-    <input id="q" placeholder="Search name, Special, Noble Phantasm, passive…">
+    <input id="q" placeholder="Search name, trait, gender, Special, Noble Phantasm, passive…">
     <select id="cls"><option value="">All classes</option></select>
     <select id="stars"><option value="">All rarities</option><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option><option value="0">0★</option></select>
     <select id="fav"><option value="">Any favored card</option><option value="B">Buster</option><option value="A">Arts</option><option value="Q">Quick</option></select>
@@ -63,7 +64,7 @@ const img = id => { const a = ART[id]; return a ? `<img src="art/${encodeURI(a.f
 function draw() {
   const q = $('#q').value.trim().toLowerCase(), c = $('#cls').value, s = $('#stars').value, f = $('#fav').value, so = $('#sort').value;
   shown = KITS.filter(k => (!c || k.cls === c) && (s === '' || k.stars === +s) && (!f || k.fav === f) &&
-    (!q || [k.name, k.cls, k.passive.name, k.special.name, k.np.name, k.mana.name, ...k.classPassives.map(p => p.name)].some(x => x.toLowerCase().includes(q))));
+    (!q || [k.name, k.cls, k.gender, ...k.traits, k.passive.name, k.special.name, k.np.name, k.mana.name, ...k.classPassives.map(p => p.name)].some(x => x.toLowerCase().includes(q))));
   const key = { no: k => k.no, name: k => k.name, hp: k => -k.hp, atk: k => -k.atk, mana: k => -k.maxMana, np: k => -k.np.dmg }[so];
   shown.sort((x, y) => { const a = key(x), b = key(y); return typeof a === 'string' ? a.localeCompare(b) : a - b; });
   $('#count').textContent = `${shown.length} of ${KITS.length} servants`;
@@ -78,6 +79,7 @@ function open(i) {
   $('#dPanel').innerHTML = `<div class="dHead"><h2><span class="dexNo">No.${k.no}</span> ${esc(k.name)}</h2><button class="ghost" id="dClose">✕</button></div>
     <div class="dBody"><div class="dPic">${img(k.id)}</div><div>
       <div class="statline"><span>${classIcon(k.cls, 'clsIco', k.stars)}</span><span class="stars">${stars(k.stars)}</span><span class="statCol big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana (${esc(k.manaRank)})</span></span><span>Favored ${tag(k.fav)}</span></div>
+      <div class="dTraits"><span class="kt">Gender</span> <span class="trait g">${esc(k.gender)}</span> <span class="kt" style="margin-left:8px">Traits</span> ${k.traits.length ? k.traits.map(t => `<span class="trait ${t.toLowerCase()}">${esc(t)}</span>`).join(' ') : '<span class="small">None</span>'}</div>
       <div class="kit">
         <div><b>${esc(k.passive.name)}</b> <span class="kt">Passive · ${esc(k.passive.boosts)}</span><br>${esc(k.passive.text)}</div>
         <div><b>${esc(k.mana.name)}</b> <span class="kt">Mana gain</span><br>${esc(k.mana.text)}</div>

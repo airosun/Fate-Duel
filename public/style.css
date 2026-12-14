@@ -152,6 +152,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .aura + .aura { animation-delay: .6s; } .aura + .aura + .aura { animation-delay: 1.2s; }
 @keyframes auraPulse { 50% { opacity: .6; } }
 @keyframes auraRise { 0%, 100% { transform: translateY(6%) scaleY(.9); } 50% { transform: translateY(-4%) scaleY(1.08); } }
+.pwrap.has-charm .portrait { animation: zap 1.4s infinite; filter: hue-rotate(-30deg) saturate(1.3); }
 .pwrap.has-stun .portrait { animation: zap 1.4s infinite; } @keyframes zap { 0%, 88%, 100% { filter: none; } 90%, 94% { filter: brightness(1.8) saturate(.3); } }
 .pwrap.has-petrify .portrait { filter: grayscale(1) contrast(1.1) brightness(.85); }
 .pwrap.has-evade .portrait { animation: shimmer 2s infinite; } @keyframes shimmer { 50% { opacity: .75; filter: blur(.6px); } }
@@ -375,3 +376,9 @@ img.tier-black { filter: grayscale(1) brightness(.32) contrast(1.4) drop-shadow(
 #oppSide .lbl, #oppSide .npRow, #oppSide .manaBar, #oppSide .seals { flex-direction: row-reverse; }
 #oppSide .hp .fill, #oppSide .hp .ghost, #oppSide .npBar .nfill { left: auto; right: 0; }
 #oppSide .npPct { text-align: left; }
+
+/* gender and traits */
+.traits { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 2px; }
+.trait { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #1d2a4a; border: 1px solid var(--line); color: #c9d4f0; cursor: help; }
+.trait.g { background: #2a2140; } .trait.divinity { border-color: #d8b45a; color: var(--gold2); } .trait.dragon { border-color: #4fa66b; color: #9fe0b0; } .trait.demonic { border-color: #c0436a; color: #ffa3bf; }
+#oppSide .traits { justify-content: flex-end; }
