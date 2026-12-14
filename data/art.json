@@ -747,8 +747,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "indra": {
   "front": "indra.webp",
@@ -758,8 +757,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "olga": {
   "front": "u-olga marie.webp",
@@ -769,41 +767,37 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "passionlip": {
-  "front": "passionlip.webp",
+  "front": "passionlip saber.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "kriemhild": {
-  "front": "kriemhild.webp",
+  "front": "kriemhild rider.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "huyan": {
-  "front": "huyan zhuo.webp",
+  "front": "huyan zhuo berserker.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "moon_rabbit": {
   "front": "moon rabbit.webp",
@@ -813,30 +807,27 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "miyu": {
-  "front": "miyu edelfelt.webp",
+  "front": "miyu edelfelt lancer.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "larva_tiamat": {
-  "front": "larva tiamat.webp",
+  "front": "larva_tiamat archer.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "crane_summer": {
   "front": "jeunesse crane.webp",
@@ -846,19 +837,17 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "nemo_noah": {
-  "front": "nemo noah.webp",
+  "front": "nemo_noah.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "gensai": {
   "front": "kawakami gensai.webp",
@@ -868,8 +857,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "heisuke": {
   "front": "todo heisuke.webp",
@@ -879,8 +867,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "sanosuke": {
   "front": "harada sanosuke.webp",
@@ -890,8 +877,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "kondo": {
   "front": "kondo isami.webp",
@@ -901,30 +887,27 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "elisabeth": {
-  "front": "elisabeth bathory.webp",
+  "front": "elizabeth bathory ssr.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "elisabeth_end": {
-  "front": "elisabeth of the end.webp",
+  "front": "elizabeth of the end.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "solomon": {
   "front": "solomon.webp",
@@ -934,7 +917,6 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  }
 }
