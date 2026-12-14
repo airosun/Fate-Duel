@@ -6,5 +6,5 @@ The game looks up icons here by file name (see `public/icons.js`). A missing fil
 - Effects: `burn`, `poison`, `curse`, `attack up`, `attack down`, `defense down`, `damage cut`, `evade`, `buster up`, `ignore defense`, `heal block`, `skill seal`, `stun`, `petrify`, `guts`, `critical chance` (all `.webp`)
 - Logo: `holy grail.webp`
 - Class icons: `<class>.webp` (saber, archer, …), shown beside every class name
-- Card backs: `<tier> <class>.webp`, chosen from the servant's rarity: 4-5★ gold, 3★ silver, 1-2★ bronze; Angra Mainyu (0★ Avenger) uses `black avenger.webp`.
+- Card backs: `<tier> <class>.webp`, chosen from the servant's rarity: 4-5★ gold, 3★ silver, 1-2★ bronze; 0★ uses `black <class>.webp` (only `black avenger.webp` exists, for Angra Mainyu).
   Extra backs (beast draco/eresh/olga, urd, kiara moon cancer, archetype earth moon cancer…) are kept for servants added later.

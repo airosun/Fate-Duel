@@ -20,13 +20,15 @@
   }
   function icon(id, cls = 'fxImg') { const e = ICONS[id]; return e ? img(e[0], e[1], cls) : ''; }
   // class icon (saber.webp, archer.webp, …)
-  function classIcon(cls, c = 'clsIco') { return cls ? img(cls.toLowerCase() + '.webp', '', c, cls) : ''; }
-  // command card back: the servant's class in their rarity's color (4-5★ gold, 3★ silver, 1-2★ bronze, 0★ Avenger black)
+  // rarity color: 4-5★ gold, 3★ silver, 1-2★ bronze, 0★ black
+  const tier = stars => stars == null ? 'gold' : stars >= 4 ? 'gold' : stars === 3 ? 'silver' : stars >= 1 ? 'bronze' : 'black';
+  function classIcon(cls, c = 'clsIco', stars) { return cls ? img(cls.toLowerCase() + '.webp', '', `${c} tier-${tier(stars)}`, cls) : ''; }
+  const starsHTML = n => `<span class="starTxt tier-${tier(n)}">${n ? '★'.repeat(n) : '0★'}</span>`;
+  // command card back: the servant's class in their rarity's color (4-5★ gold, 3★ silver, 1-2★ bronze, 0★ black)
   function cardBackFile(cls, stars) {
     const c = String(cls || 'saber').toLowerCase();
-    if (stars === 0 && c === 'avenger') return 'black avenger.webp';
-    return `${stars >= 4 ? 'gold' : stars === 3 ? 'silver' : 'bronze'} ${c}.webp`;
+    return `${tier(stars)} ${c}.webp`;
   }
   const cardBackUrl = (cls, stars) => url(cardBackFile(cls, stars));
-  root.ICONS = ICONS; root.icon = icon; root.classIcon = classIcon; root.cardBackUrl = cardBackUrl;
+  root.ICONS = ICONS; root.icon = icon; root.classIcon = classIcon; root.starsHTML = starsHTML; root.tier = tier; root.cardBackUrl = cardBackUrl;
 })(window);

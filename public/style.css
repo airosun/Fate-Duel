@@ -111,7 +111,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .rosterNo.inline { position: static; display: block; margin-bottom: 2px; }
 .formCount { position: absolute; top: 6px; right: 6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--gold); color: #1a1204; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
 .clsTag { font-family: var(--display); font-size: 11px; letter-spacing: .06em; color: var(--muted); }
-.stars { color: var(--gold); letter-spacing: 1px; font-size: 13px; line-height: 1; }
+.stars { letter-spacing: 1px; font-size: 13px; line-height: 1; }
 .empty { color: var(--muted); padding: 30px; text-align: center; }
 #confirm { position: fixed; inset: 0; background: #000b; z-index: 50; display: grid; place-items: center; padding: 12px; }
 .cpanel { width: min(800px, 100%); max-height: 92vh; overflow: auto; padding: 18px; }
@@ -356,3 +356,12 @@ dialog p { line-height: 1.5; }
 .rosterNo .clsIco { width: 16px; height: 16px; vertical-align: -3px; }
 .dexCard .clsIco { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }
 .clsTag .clsIco { width: 22px; height: 22px; margin: 0; }
+
+/* rarity colors: stars and class icons */
+.starTxt.tier-gold { color: #f2c94c; text-shadow: 0 0 4px #f2c94c66; }
+.starTxt.tier-silver { color: #d4dbe6; text-shadow: 0 0 4px #ffffff44; }
+.starTxt.tier-bronze { color: #c98a52; text-shadow: 0 0 4px #c98a5255; }
+.starTxt.tier-black { color: #1a1a1a; -webkit-text-stroke: .5px #8a8a8a; text-shadow: 0 0 3px #ffffff55; }
+img.tier-silver { filter: grayscale(1) brightness(1.35) contrast(1.05); }
+img.tier-bronze { filter: grayscale(1) sepia(1) saturate(1.8) hue-rotate(-14deg) brightness(.82); }
+img.tier-black { filter: grayscale(1) brightness(.32) contrast(1.4) drop-shadow(0 0 1px #ffffff88); }

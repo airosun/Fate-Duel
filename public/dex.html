@@ -55,7 +55,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const CARD = { B: 'Buster', A: 'Arts', Q: 'Quick' };
 const tag = t => `<span class="tag ${t}">${CARD[t] || t}</span>`;
-const stars = n => n ? '★'.repeat(n) : '0★';
+const stars = n => starsHTML(n);
 let KITS = [], ART = {}, shown = [];
 const img = id => { const a = ART[id]; return a ? `<img src="art/${a.front}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''; };
 function draw() {
@@ -66,7 +66,7 @@ function draw() {
   shown.sort((x, y) => { const a = key(x), b = key(y); return typeof a === 'string' ? a.localeCompare(b) : a - b; });
   $('#count').textContent = `${shown.length} of ${KITS.length} servants`;
   $('#grid').innerHTML = shown.map((k, i) => `<div class="dexCard" data-i="${i}"><div class="pic">${img(k.id)}</div><div class="dexNo">No.${k.no}</div><h3>${esc(k.name)}</h3>
-    <div class="mini">${classIcon(k.cls)}<span class="stars">${stars(k.stars)}</span></div><div class="mini">${k.hp} HP · ${k.atk} ATK · ${k.maxMana} Mana</div></div>`).join('');
+    <div class="mini">${classIcon(k.cls, 'clsIco', k.stars)}<span class="stars">${stars(k.stars)}</span></div><div class="mini">${k.hp} HP · ${k.atk} ATK · ${k.maxMana} Mana</div></div>`).join('');
   document.querySelectorAll('.dexCard').forEach(el => el.onclick = () => open(+el.dataset.i));
 }
 function open(i) {
@@ -75,7 +75,7 @@ function open(i) {
   const n = k.np, sp = k.special;
   $('#dPanel').innerHTML = `<div class="dHead"><h2><span class="dexNo">No.${k.no}</span> ${esc(k.name)}</h2><button class="ghost" id="dClose">✕</button></div>
     <div class="dBody"><div class="dPic">${img(k.id)}</div><div>
-      <div class="statline"><span>${classIcon(k.cls)}</span><span class="stars">${stars(k.stars)}</span><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana (${esc(k.manaRank)})</span><span>Favored ${tag(k.fav)}</span></div>
+      <div class="statline"><span>${classIcon(k.cls, 'clsIco', k.stars)}</span><span class="stars">${stars(k.stars)}</span><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana (${esc(k.manaRank)})</span><span>Favored ${tag(k.fav)}</span></div>
       <div class="kit">
         <div><b>${esc(k.passive.name)}</b> <span class="kt">Passive · ${esc(k.passive.boosts)}</span><br>${esc(k.passive.text)}</div>
         <div><b>${esc(k.mana.name)}</b> <span class="kt">Mana gain</span><br>${esc(k.mana.text)}</div>
