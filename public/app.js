@@ -245,17 +245,24 @@ function sideHTML(s, player, mine) {
     ${kitHTML(s, mine ? 'me' : 'opp')}`;
 }
 function drawSides(st) { $('#meSide').innerHTML = sideHTML(st.me, st.names[st.seat], !st.spectating); $('#oppSide').innerHTML = sideHTML(st.opp, st.names[1 - st.seat], false); }
-function floatNum(el, diff, slot = '') {
+function floatNum(el, diff, slot = '', crit = false) {
   if (!diff) return; const host = el.querySelector('.pwrap'); if (!host) return;
-  const f = document.createElement('div'); f.className = 'floatNum ' + (diff < 0 ? 'loss' : 'gain') + (slot ? ' ' + slot : ''); f.textContent = (diff > 0 ? '+' : '−') + Math.abs(diff);
+  const f = document.createElement('div'); f.className = 'floatNum ' + (diff < 0 ? 'loss' : 'gain') + (slot ? ' ' + slot : '') + (crit && diff < 0 ? ' crit' : ''); f.textContent = (diff > 0 ? '+' : '−') + Math.abs(diff);
   host.appendChild(f); setTimeout(() => f.remove(), 1900);
 }
-function hpFloats(el, from, to) {
+function hpFloats(el, from, to, crit) {
   const net = to.hp - from.hp, dmg = to.dmgTurn || 0, heal = Math.max(to.healTurn || 0, net + Math.min(dmg, from.hp));
-  if (dmg > 0 && heal > 0) { floatNum(el, -dmg, 'pairL'); floatNum(el, heal, 'pairR'); } else floatNum(el, net);
+  if (dmg > 0 && heal > 0) { floatNum(el, -dmg, 'pairL', crit); floatNum(el, heal, 'pairR'); } else floatNum(el, net, '', crit);
 }
-function animateBars(el, from, to) {
-  hpFloats(el, from, to);
+// a crit lands: a big golden CRIT! bursts over the servant who took it
+function critPop(el) {
+  const host = el.querySelector('.pwrap'); if (!host) return;
+  const c = document.createElement('div'); c.className = 'critPop'; c.textContent = 'CRIT!';
+  host.appendChild(c); setTimeout(() => c.remove(), 1700);
+}
+function animateBars(el, from, to, crit) {
+  if (crit) critPop(el);
+  hpFloats(el, from, to, crit);
   const pct = 100 * to.hp / to.maxHp, fill = el.querySelector('.hp .fill'), ghost = el.querySelector('.hp .ghost');
   fill.className = `fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}`; fill.style.width = pct + '%'; ghost.style.width = pct + '%';
   if (to.hp > from.hp) el.querySelector('.hp').classList.add('heal');
@@ -374,7 +381,9 @@ async function playReveal(st) {
   else if (rv.kind === 'seal') burst('INVINCIBLE!', 'seal');
   await wait(1100);
   for (const a of rv.announce || []) { if (/^Critical!/.test(a.text) && rv.kind === 'win') continue; callout(a); await wait(1200); }
-  animateBars($('#meSide'), meB, st.me); animateBars($('#oppSide'), oppB, st.opp);
+  // which side took a critical hit (the announcement is made by the side that landed it)
+  const critOn = side => (rv.announce || []).some(a => /^Critical!/.test(a.text) && a.side !== side);
+  animateBars($('#meSide'), meB, st.me, critOn('me')); animateBars($('#oppSide'), oppB, st.opp, critOn('opp'));
   await wait(1400);
   drawLog(st, rv.turn); await wait(300);
   shown = st; animating = false;
