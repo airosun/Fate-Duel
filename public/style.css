@@ -355,3 +355,4 @@ dialog p { line-height: 1.5; }
 .clsIcoBig { width: 34px; height: 34px; object-fit: contain; display: block; margin: 0 auto 6px; }
 .rosterNo .clsIco { width: 16px; height: 16px; vertical-align: -3px; }
 .dexCard .clsIco { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }
+.clsTag .clsIco { width: 22px; height: 22px; margin: 0; }

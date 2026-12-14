@@ -101,7 +101,7 @@ function renderGrid() {
       <div class="sprite">${ART[sh.id] ? spr(ART[sh.id].front, 'pimg', frame(sh.id, 'base', 'card')) : ''}</div>
       ${n > 1 ? `<span class="formCount" title="${n} versions">${n}</span>` : ''}
       <span class="rosterNo">No.${sh.no}</span>
-      <h3>${esc(sh.name)}</h3><div class="clsTag">${classIcon(sh.cls)}${esc(sh.cls)}</div><div class="stars">${stars(sh.stars)}</div>
+      <h3>${esc(sh.name)}</h3><div class="clsTag">${classIcon(sh.cls)}</div><div class="stars">${stars(sh.stars)}</div>
     </div>`;
   }).join('') || '<div class="empty">No servants match.</div>';
   document.querySelectorAll('#grid .pickCard').forEach(el => el.onclick = () => {
@@ -117,7 +117,7 @@ function confirmPick(id, g) {
   let m = $('#confirm'); if (!m) { m = document.createElement('div'); m.id = 'confirm'; document.body.appendChild(m); }
   const picker = forms.length > 1 ? `<label class="formPick"><span>Version</span><select id="cForm">${forms.map(f => `<option value="${esc(f.id)}" ${f.id === id ? 'selected' : ''}>No.${f.no} · ${esc(f.name)} (${esc(f.cls)})</option>`).join('')}</select></label>` : '';
   m.innerHTML = `<div class="cpanel parch">
-    <div class="chead"><div><span class="rosterNo inline">${classIcon(k.cls)}No.${k.no} · ${esc(k.cls)} · ${stars(k.stars)}</span><h2>${esc(k.name)}</h2></div><button class="ghost" id="cClose">✕</button></div>
+    <div class="chead"><div><span class="rosterNo inline">${classIcon(k.cls)}No.${k.no} · ${stars(k.stars)}</span><h2>${esc(k.name)}</h2></div><button class="ghost" id="cClose">✕</button></div>
     ${picker}
     <div class="cbody">
       <div><div class="cbig">${a ? spr(a.front, 'pimg', frame(id, 'base', 'confirm')) : ''}</div></div>
@@ -176,7 +176,7 @@ socket.on('war', w => {
   const mcard = m => { const k = m.servant && m.servant !== '?' ? BY[m.servant] : null;
     return `<div class="mcard ${m.id === w.me ? 'me' : ''} ${m.out ? 'out' : ''}">${k ? face(k.id) : '<div class="faceWrap"></div>'}<div style="flex:1;min-width:0">
       <div class="mn">${esc(m.name)}${m.id === w.me ? ' (you)' : ''}${m.cpu ? ' · CPU' : ''}</div>
-      <div class="mc">${classIcon(m.cls)}${esc(m.cls || 'choosing a class…')}${k ? ` · ${esc(k.name)}` : m.servant === '?' ? ' · summoned' : ''}</div>
+      <div class="mc">${classIcon(m.cls)}${k ? esc(k.name) : m.servant === '?' ? 'summoned' : m.cls ? '' : 'choosing a class…'}</div>
       <div class="teamHp" title="Team HP ${m.hp}%"><i style="width:${m.hp}%"></i></div>
       <div class="small">${m.out ? `Out · ${m.place}th` : m.place === 1 ? 'Grail winner' : `Team HP ${m.hp}% · ${m.record.w}W ${m.record.l}L ${m.record.d}D`}</div></div></div>`; };
   let head = '', body = '';
@@ -228,7 +228,7 @@ function sideHTML(s, player, mine) {
   const fx = s.effects.map(e => `<span class="fx ${e.debuff ? 'bad' : 'good'} fx-${e.id}" data-tip="${esc(e.tip)}" tabindex="0" role="button" aria-label="${esc(e.tip)}">${fxBody(e)}</span>`).join('');
   return `
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
-    <div class="cname">${classIcon(s.cls)}${esc(s.name)}<small>${esc(s.cls)}</small></div>
+    <div class="cname">${classIcon(s.cls)}${esc(s.name)}</div>
     <div class="who"><div class="pwrap ${s.np >= 100 ? 'npReady' : ''} ${s.effects.map(e => 'has-' + e.id).join(' ')}">${spr(s.art.img, 'portrait pimg', frame(s.id, 'base', 'battle'))}<div class="fxs">${fx}</div></div></div>
     <div class="statRow"><span>ATK <b>${s.atk}</b></span><span class="critTag" data-tip="Crit chance on your next win. It keeps banking until a crit lands, then resets." tabindex="0">${icon('crit')} Crit <b class="critnum">${s.crit}%</b></span></div>
     <div class="lbl hpLbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
