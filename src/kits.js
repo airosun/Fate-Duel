@@ -508,7 +508,7 @@ const K = [
     mana: { name: 'Strolling Under the Moonlight', text: '+1 Mana each turn she plays an Arts card.', on: 'card', cards: ['A'] },
     special: { name: 'Dancing Under the Full Moon', card: 'Q', cost: 3, dmg: 0, use: { np: 15, cleanse: true }, text: 'Charges 15% NP and removes her debuffs when used.' },
     np: { name: 'Manas-vijnana - The Remaining Flower of the Sixteenth Night', card: 'A', dmg: 34, kill: { at: 25, chance: 50 }, text: 'If the opponent is at 25 HP or less after the hit, 50% chance they are defeated.' } },
-  { id: 'miyu', no: 449, name: 'Miyu Edelfelt', cls: 'Lancer', stars: 4, pro: 'she/her', fav: 'A', fgoHp: 11245, fgoAtk: 9944, manaRank: 'A+',
+  { id: 'miyu', no: 449, name: 'Miyu Edelfelt (Lancer)', cls: 'Lancer', form: 'Lancer', stars: 4, pro: 'she/her', fav: 'A', fgoHp: 11245, fgoAtk: 9944, manaRank: 'A+',
     classP: [['magicResistance', 'B'], ['territoryCreation', 'A', 'Territory Creation (In Shu) A+'], ['selfRestoration', 'A', 'Infinite Magical Energy A']],
     passive: { name: 'Playing Alone', text: 'Arts wins heal her 2 HP.', card: 'A', winHeal: 2 },
     mana: { name: 'Shrine Maiden of In Shumura', text: '+1 Mana each turn she plays an Arts card.', on: 'card', cards: ['A'] },
@@ -665,7 +665,7 @@ const K = [
     mana: { name: 'Sphere Boundary (Extreme)', text: '+1 Mana at the end of each turn he was not hit.', on: 'notHit' },
     special: { name: 'Intersection of Yin-Yang', card: 'B', cost: 2, dmg: 4, use: { cleanse: true }, text: '+4 damage. Removes his debuffs when used.' },
     np: { name: 'Wu Er Da', card: 'A', dmg: 34, defDown: { n: 2, t: 3 }, kill: { at: 25, chance: 60 }, text: 'The opponent takes +2 damage from his hits for 3 turns. If they are at 25 HP or less after the hit, 60% chance they are defeated.' } },
-  { id: 'miyu_caster', no: 236, name: 'Miyu Edelfelt (Caster)', cls: 'Caster', stars: 4, pro: 'she/her', fav: 'A', fgoHp: 12005, fgoAtk: 8629, manaRank: 'A', group: 'miyu', form: 'Caster',
+  { id: 'miyu_caster', no: 236, name: 'Miyu Edelfelt', cls: 'Caster', stars: 4, pro: 'she/her', fav: 'A', fgoHp: 12005, fgoAtk: 8629, manaRank: 'A', group: 'miyu',
     classP: [['magicResistance', 'B'], ['selfRestoration', 'B', 'Infinite Magical Energy B']],
     passive: { name: 'Cheerful Model Mystic Code (Younger Sister)', text: 'Arts wins deal +1 damage and bank +5% crit chance.', card: 'A', winDmg: 1, winCrit: 5 },
     mana: { name: "God Child's Wish", text: '+1 Mana each turn she plays an Arts card.', on: 'card', cards: ['A'] },
@@ -769,7 +769,7 @@ const TRAIT_NAMES = { divinity: 'Divinity', dragon: 'Dragon', demonic: 'Demonic'
 function publicKit(s) {
   return {
     id: s.id, no: s.no, name: s.name, cls: s.cls, clsArt: s.clsArt || null, stars: s.stars, pro: s.pro, fav: s.fav, hp: s.hp, atk: s.atk,
-    manaRank: s.manaRank, maxMana: s.maxMana, gender: s.gender, traits: s.traits.filter(t => TRAIT_NAMES[t]).map(t => TRAIT_NAMES[t]), group: s.group, form: s.form || null, groupDefault: s.group === s.id,
+    manaRank: s.manaRank, maxMana: s.maxMana, gender: s.gender, traits: s.traits.filter(t => TRAIT_NAMES[t]).map(t => TRAIT_NAMES[t]), group: s.group, form: s.form || null, groupDefault: s.no === Math.min(...SERVANTS.filter(x => x.group === s.group).map(x => x.no)),
     classPassives: s.classPassives,
     passive: { name: s.passive.name, text: s.passive.text, boosts: CARD[s.passive.card] },
     mana: { name: s.mana.name, text: s.mana.text },
