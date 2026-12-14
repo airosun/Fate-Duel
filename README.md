@@ -40,5 +40,5 @@ npm run sim -- 20   # CPU vs CPU, every pairing, prints win rates (add a CSV pat
 | `public/art/` | Servant art |
 | `public/icons/` | Card, status and UI icons (see `public/icons.js` for the file names) |
 
-Pages: `/` game, `/dex` Servant Dex (FGO ID order), `/studio` Portrait Studio.
+Pages: `/` game, `/dex` Spirit Origin List (FGO ID order), `/studio` Portrait Studio.
 The old v1 game (AP and three skills per servant) is in the git history.
