@@ -27,7 +27,7 @@ aside { position: sticky; top: 64px; align-self: start; max-height: calc(100vh -
 .pv { display: grid; justify-items: center; gap: 4px; } .pv small { color: var(--muted); font-size: 10px; }
 .pv > div { cursor: grab; user-select: none; touch-action: none; } .pv > div:active { cursor: grabbing; }
 .pv img { pointer-events: none; -webkit-user-drag: none; }
-.pv .pwrap.desk { width: 330px; height: 210px; } .pv .pwrap.phone { width: 170px; height: 130px; }
+.pv .pwrap.desk { width: 184px; height: 260px; } .pv .pwrap.phone { width: 120px; height: 170px; }
 .flip .portrait { --flip: -1; }
 .pv .faceWrap.reveal { width: 92px; height: 92px; border-radius: 50%; border: 2px solid var(--line); }
 .pv .faceWrap.report { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--line); }
@@ -37,5 +37,5 @@ aside { position: sticky; top: 64px; align-self: start; max-height: calc(100vh -
 .sliders output { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
 .ctxBtns { display: flex; gap: 6px; flex-wrap: wrap; } .ctxBtns button { font-size: 12px; padding: 4px 10px; }
 .tip { font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
-@media (max-width: 800px) { .studioWrap { grid-template-columns: 1fr; } aside { position: static; max-height: 240px; } .ctxGrid { grid-template-columns: 1fr; } .pv .pwrap.desk { width: 280px; } }
+@media (max-width: 800px) { .studioWrap { grid-template-columns: 1fr; } aside { position: static; max-height: 240px; } .ctxGrid { grid-template-columns: 1fr; } .pv .pwrap.desk { width: 170px; height: 240px; } }
 .pv .faceWrap { background: #0a1020; }

@@ -139,7 +139,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .cname { font-family: var(--display); font-weight: 700; font-size: 17px; line-height: 1.2; color: var(--gold2); }
 .cname small { font-family: var(--body); font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 4px; }
 .who { display: flex; justify-content: center; margin: 6px 0; }
-.pwrap { position: relative; width: 100%; height: 230px; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at 50% 70%, #24345c, #070b16 75%); border: 2px solid var(--line); transition: box-shadow .3s; }
+.pwrap { position: relative; height: 260px; aspect-ratio: 184 / 260; max-width: 100%; margin: 0 auto; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at 50% 70%, #24345c, #070b16 75%); border: 2px solid var(--line); transition: box-shadow .3s; }
 .pwrap .portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 #oppSide .pwrap .portrait { --flip: -1; }
 .pwrap.npReady { border-color: var(--NP); box-shadow: 0 0 22px #f2c14e99, inset 0 0 30px #f2c14e44; animation: aura 1.6s infinite; }
@@ -321,7 +321,7 @@ dialog p { line-height: 1.5; }
 }
 @media (max-width: 700px) {
   main { padding: 8px; } header h1 { font-size: 19px; } header { flex-wrap: wrap; } .topNav { order: 3; width: 100%; }
-  .arena { gap: 8px; } .side { padding: 8px; } .pwrap { height: 140px; } .cname { font-size: 14px; }
+  .arena { gap: 8px; } .side { padding: 8px; } .pwrap { height: 170px; } .cname { font-size: 14px; }
   .cards { height: 190px; gap: 14px; } .card3d { width: 104px; height: 146px; } .face.front .faceWrap { width: 54px; height: 54px; } .face.front .t { font-size: 12px; } .face.front .s { font-size: 10px; }
   #burst { font-size: 22px; } .rbTop { font-size: 26px; }
   #actions button { min-width: 0; flex: 1 1 30%; padding: 8px 6px; font-size: 14px; }
@@ -338,8 +338,8 @@ dialog p { line-height: 1.5; }
   #battle .arena { flex: 1 1 auto; min-height: 0; align-items: stretch; }
   #battle .side { display: flex; flex-direction: column; min-height: 0; max-height: 100%; overflow: hidden; }
   #battle .side > * { flex: none; }
-  #battle .side .who { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; }
-  #battle .side .who .pwrap { flex: 1 1 auto; height: auto; min-height: 0; }
+  #battle .side .who { flex: 1 1 auto; min-height: 150px; display: flex; flex-direction: column; align-items: center; }
+  #battle .side .who .pwrap { flex: 1 1 0; height: auto; width: auto; min-height: 0; aspect-ratio: 184 / 260; }
   #battle .side .kitBox { flex: 0 1 auto; max-height: 26%; overflow: auto; }
   #battle .side .kitBox[open] { max-height: 42%; }
   #battle .stage { display: flex; flex-direction: column; align-items: center; min-height: 0; overflow: hidden; }
