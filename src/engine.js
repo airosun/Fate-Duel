@@ -68,6 +68,13 @@ function gainMana(g, p, n, why, fromSkill) {
   const b = p.mana; p.mana = Math.max(0, Math.min(p.maxMana, p.mana + n));
   if (p.mana !== b) { emit(g, `${nameOf(p)} ${p.mana > b ? 'gains' : 'loses'} ${Math.abs(p.mana - b)} Mana${why ? ` (${why})` : ''}: ${p.mana}/${p.maxMana}.`); const st = stat(g, p); if (st && p.mana > b) st.manaGained += p.mana - b; }
 }
+// extra crit damage from class passives (added to 1.5×, or to Oblivion Correction)
+function critBonus(cp, card) {
+  let b = (cp.thousandEyes || 0) + (cp.dragonsPath ? cp.dragonsPath.crit : 0) + (cp.becomingEvil ? cp.becomingEvil.crit : 0)
+    + (cp.executor || 0) + (cp.beastAuthority || 0) + (cp.waterside || 0) + (cp.heroReform ? cp.heroReform.crit : 0) + (cp.mentalMod ? cp.mentalMod.crit : 0);
+  if (card === B) b += cp.tiLuQiangJi || 0;
+  return b;
+}
 function bankCrit(g, p, n, why) {
   if (n <= 0) return; p.crit = Math.min(100, p.crit + n);
   emit(g, `${nameOf(p)} banks +${n}% crit chance${why ? ` (${why})` : ''}: ${p.crit}%.`);
@@ -91,9 +98,12 @@ function addFx(g, p, e) { p.fx.push(e); }
 function debuff(g, src, p, label, apply) {
   if (p.hp <= 0) return false;
   const cp = p.f.cp, mental = label === 'Stun' || label === 'Charm';
-  if ((label === 'Charm' && cp.loveGod) || (label === 'Passive Seal' && cp.ventriloquism)) { announce(g, p, `Immune! ${nameOf(p)} can't be hit with ${label}.`); return false; }
-  const chance = Math.max(0, (cp.magicResistance || 0) + ((cp.coreOfGoddess || {}).resist || 0) + (cp.outerRealm || 0) - (cp.ephemeralFruit ? cp.ephemeralFruit.resistDown : 0)
-    + (mental ? cp.indepManifest || 0 : 0) - (src.f.cp.itemConstruction || 0));
+  if ((label === 'Charm' && cp.loveGod) || (label === 'Passive Seal' && cp.ventriloquism) || ((label === 'Poison' || label === 'Burn') && cp.primitiveLimbs) || (label === 'Poison' && cp.poisonImmune)) { announce(g, p, `Immune! ${nameOf(p)} can't be hit with ${label}.`); return false; }
+  const sc = src.f.cp;
+  if (sc.negaMessiah || (label === 'Poison' && sc.mentalCorrPoison)) { apply(); return true; }
+  const chance = Math.max(0, (cp.magicResistance || 0) + (cp.huangBond ? cp.huangBond.resist : 0) + (cp.mentalMod ? cp.mentalMod.resist : 0) + ((cp.coreOfGoddess || {}).resist || 0) + (cp.outerRealm || 0) - (cp.ephemeralFruit ? cp.ephemeralFruit.resistDown : 0)
+    + (mental ? (cp.indepManifest || 0) + (cp.baptismalRite || 0) + (cp.mentalCorrPoison ? cp.mentalCorrPoison.mental : 0) : 0)
+    - (sc.itemConstruction || 0) - (sc.karakuri ? sc.karakuri.ic : 0));
   if (chance > 0 && g.rng() * 100 < chance) { announce(g, p, `Resist! ${nameOf(p)}'s Magic Resistance stops ${label}.`); ustat(g, p, 'Debuffs resisted'); return false; }
   apply(); return true;
 }
@@ -158,7 +168,10 @@ function hit(g, att, def, o) {
     if (pa.card === c) add(pa.name, pa.winDmg || 0);
     if (c === B) add('Madness Enhancement', att.f.cp.madness || 0);
     if (c === B && att.f.cp.becomingEvil) add('Becoming Evil', att.f.cp.becomingEvil.dmg);
-    if (c === A) { add('Inn Creation', att.f.cp.innCreation || 0); add('Veteran', att.f.cp.veteran ? att.f.cp.veteran.dmg : 0); }
+    const ca = att.f.cp;
+    if (c === A) { add('Inn Creation', ca.innCreation || 0); add('Veteran', ca.veteran ? ca.veteran.dmg : 0); add('Hero of Reform (Strange)', ca.heroReform ? ca.heroReform.dmg : 0); }
+    if (c === B) add('Omnipotent Wisdom', ca.omnipotentWisdom || 0);
+    if (c === Q) { add("Kuna's Spell", ca.kunaSpell || 0); add('Karakuri Construction', ca.karakuri ? ca.karakuri.dmg : 0); }
     if (o.aAct.kind === 'sp') { const s = att.f.special; add(s.name, s.dmg || 0); if (s.vs && def.f.traits.includes(s.vs.trait)) add(`${s.name} vs ${s.vs.trait}`, s.vs.n); }
     const nc = att.fx.find(e => e.id === 'nextCard' && e.card === c && active(e, T));
     if (nc) { add(nc.name, nc.n); att.fx = att.fx.filter(e => e !== nc); }
@@ -170,7 +183,7 @@ function hit(g, att, def, o) {
   const takeMore = pas(def, T).takeMoreFrom; if (takeMore && takeMore.card === o.card) add(pas(def, T).name, takeMore.n);
   let crit = false;
   if (o.kind === 'win' && att.crit > 0 && g.rng() * 100 < att.crit) {
-    crit = true; const cpa = att.f.cp, m = +((cpa.oblivionCorrection || RULES.CRIT_MULT) + (cpa.thousandEyes || 0) + (cpa.dragonsPath ? cpa.dragonsPath.crit : 0) + (cpa.becomingEvil ? cpa.becomingEvil.crit : 0)).toFixed(2); const b = d; d = Math.round(d * m);
+    crit = true; const cpa = att.f.cp, m = +((cpa.oblivionCorrection || RULES.CRIT_MULT) + critBonus(cpa, o.card)).toFixed(2); const b = d; d = Math.round(d * m);
     parts.push(`CRITICAL ×${m} (${b}→${d})`); att.crit = 0;
     announce(g, att, `Critical! ${nameOf(att)}'s ${o.label} crits.`); ustat(g, att, 'Critical hits');
     if (att.f.mana.crit) gainMana(g, att, att.f.mana.crit, 'critical');
@@ -185,7 +198,7 @@ function hit(g, att, def, o) {
   if (d > 0 && !ignore) {
     if (!pierce) { const cut = sumFx(def, 'cut', T); if (cut) { add('damage cut', -Math.min(cut, d)); } }
     if (def.armor && def.f.trait && def.f.trait.armorExcept !== o.card) add(def.f.trait.name, -Math.min(def.armor, Math.max(0, d)));
-    if (def.f.cp.selfModSummer) add('Self-Modification (Summer)', -Math.min(def.f.cp.selfModSummer, Math.max(0, d)));
+    if (def.f.cp.selfModSummer) add('Self-Modification', -Math.min(def.f.cp.selfModSummer, Math.max(0, d)));
     const g2 = pas(def, T).guardOnCard; if (g2 && cardOf(o.dAct || {}) === g2.card) add(pas(def, T).name, -Math.min(g2.n, Math.max(0, d)));
   } else if (d > 0 && ignore) parts.push('ignores damage reduction');
   if (o.kind === 'win' && o.dAct && o.dAct.kind === 'sp' && def.f.special.lose) {
@@ -230,7 +243,7 @@ function npHit(g, i, act, blocked) {
     if (blocked) { announce(g, def, `Invincible! The Command Seal stops ${n.name}.`); ustat(g, def, 'Noble Phantasms stopped'); }
     else {
       let bonus = (mode.bonus || 0) + (att.f.cp.divinity || 0) + (att.f.cp.dragonsPath ? att.f.cp.dragonsPath.np : 0);
-      if (n.vs && ((n.vs.trait && def.f.traits.includes(n.vs.trait)) || (n.vs.id && def.f.id === n.vs.id) || (n.vs.cls && def.f.cls === n.vs.cls))) bonus += n.vs.n;
+      if (n.vs && ((n.vs.trait && def.f.traits.includes(n.vs.trait)) || (n.vs.id && def.f.id === n.vs.id) || (n.vs.cls && [].concat(n.vs.cls).includes(def.f.cls)))) bonus += n.vs.n;
       if (n.vsPoisoned && def.dots.some(d => d.kind === 'poison' && d.left > 0)) bonus += n.vsPoisoned;
       const card = act.type;
       hit(g, att, def, { base: base + bonus, kind: 'np', card, aAct: act, label: n.name, ignoreDR: !!n.ignoreDR });
@@ -271,6 +284,7 @@ function onWin(g, W, L, wa, la) {
   let np = RULES.NP_WIN[c];
   if (sp && c === A && s.win && s.win.artsNp) np = s.win.artsNp;
   if (c === A) np += W.f.cp.territoryCreation || 0;
+  if (c === Q) np += W.f.cp.unfettered || 0;
   if (pa.card === c) np += pa.winNp || 0;
   const cbonus = (crit && RULES.CRIT_BONUS[c]) || {};
   if (cbonus.np) np += cbonus.np;
@@ -339,7 +353,7 @@ function resolve(g, acts) {
       }
     }
     if (a.kind === 'np') { p.np = 0; }
-    if (a.kind === 'seal') { p.seals--; p.inv = true; announce(g, p, `Command Seal! ${nameOf(p)} is Invincible this turn.`); const st = stat(g, p); if (st) st.seals++; }
+    if (a.kind === 'seal') { p.seals--; p.inv = true; announce(g, p, `Command Seal! ${nameOf(p)} is Invincible this turn.`); const st = stat(g, p); if (st) st.seals++; if (p.f.cp.chiefWarriors) heal(g, p, p.f.cp.chiefWarriors, 'Chief of Warriors'); }
     const c = cardOf(a);
     if (c && pas(p, T).playNp && pas(p, T).card === c) gainNp(g, p, pas(p, T).playNp, pas(p, T).name);
   }
@@ -375,6 +389,8 @@ function resolve(g, acts) {
     if (p.f.cp.selfRestoration) gainNp(g, p, p.f.cp.selfRestoration);
     if (p.f.cp.southernStar && p.hp > 0) bankCrit(g, p, p.f.cp.southernStar, 'Star of the Southern Sky');
     if (p.f.cp.enshrinedMaiden && p.hp > 0) heal(g, p, p.f.cp.enshrinedMaiden, 'Maiden of the Enshrined Deity', true);
+    if (p.f.cp.huangBond && p.hp > 0) bankCrit(g, p, p.f.cp.huangBond.crit, "Huang Family's Bond");
+    if (p.f.cp.unknownStar && p.hp > 0) { gainNp(g, p, p.f.cp.unknownStar.np, '???'); bankCrit(g, p, p.f.cp.unknownStar.crit, '???'); }
     if (p.f.cp.gymnastBallet && p.hp > 0) bankCrit(g, p, p.f.cp.gymnastBallet, 'Gymnast Ballet');
     if (p.f.cp.outerRealmFake && p.hp > 0) bankCrit(g, p, p.f.cp.outerRealmFake, 'Entity of the Outer Realm (Fake)');
     if (p.f.cp.summerfields && p.hp > 0) { heal(g, p, p.f.cp.summerfields.heal, 'Summerfields Forever', true); gainNp(g, p, p.f.cp.summerfields.np, 'Summerfields Forever'); }

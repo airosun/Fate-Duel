@@ -1108,5 +1108,247 @@
    0.22,
    0.36
   ]
+ },
+ "thrud": {
+  "front": "thrud.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "hildr": {
+  "front": "hildr.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "ortlinde": {
+  "front": "ortlinde.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "rikyu": {
+  "front": "sen-no-rikyu.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "yamanami": {
+  "front": "yamanami keisuke.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "iyo": {
+  "front": "iyo.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "huyan_zhuo": {
+  "front": "huyan zhuo assassin.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "huang_feihu": {
+  "front": "huang feihu.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "elisa_dragon": {
+  "front": "elisa the nine-tattooed dragon.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "britomart": {
+  "front": "britomart.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "rasputin": {
+  "front": "grigori rasputin.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "nitocris_alter": {
+  "front": "nitocris alter.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "tezcatlipoca": {
+  "front": "tezcatlipoca.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "tenochtitlan": {
+  "front": "tenochtitlan.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "kukulcan": {
+  "front": "kukulcan.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "johanna": {
+  "front": "pope johanna.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "takasugi": {
+  "front": "takasugi shinsaku.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "larva_alterego": {
+  "front": "larva tiamat alter ego.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "draco": {
+  "front": "sodoms beast draco.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "locusta": {
+  "front": "locusta.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "setanta": {
+  "front": "setanta.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "kashin_koji": {
+  "front": "kashin koji.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
  }
 }
