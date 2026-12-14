@@ -738,5 +738,203 @@
    0.22,
    0.36
   ]
+ },
+ "typhon": {
+  "front": "typhon ephemeros.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "indra": {
+  "front": "indra.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "olga": {
+  "front": "u-olga marie.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "passionlip": {
+  "front": "passionlip.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "kriemhild": {
+  "front": "kriemhild.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "huyan": {
+  "front": "huyan zhuo.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "moon_rabbit": {
+  "front": "moon rabbit.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "miyu": {
+  "front": "miyu edelfelt.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "larva_tiamat": {
+  "front": "larva tiamat.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "crane_summer": {
+  "front": "jeunesse crane.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "nemo_noah": {
+  "front": "nemo noah.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "gensai": {
+  "front": "kawakami gensai.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "heisuke": {
+  "front": "todo heisuke.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "sanosuke": {
+  "front": "harada sanosuke.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "kondo": {
+  "front": "kondo isami.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "elisabeth": {
+  "front": "elisabeth bathory.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "elisabeth_end": {
+  "front": "elisabeth of the end.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "solomon": {
+  "front": "solomon.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
  }
 }

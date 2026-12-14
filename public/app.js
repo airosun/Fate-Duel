@@ -283,7 +283,7 @@ function animateBars(el, from, to, crit) {
 // ---------- center stage ----------
 function cardBack(el, locked, id) {
   const b = el.querySelector('.back'), k = BY[id];
-  b.style.backgroundImage = k ? `url("${cardBackUrl(k.cls, k.stars)}")` : '';
+  b.style.backgroundImage = k ? `url("${cardBackUrl(k.clsArt || k.cls, k.stars)}")` : '';
   b.innerHTML = locked ? '<span class="lk">LOCKED IN</span>' : ''; b.classList.toggle('locked', locked);
 }
 function cardFront(el, act, art, id) {

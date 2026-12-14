@@ -72,12 +72,14 @@ function bankCrit(g, p, n, why) {
   if (n <= 0) return; p.crit = Math.min(100, p.crit + n);
   emit(g, `${nameOf(p)} banks +${n}% crit chance${why ? ` (${why})` : ''}: ${p.crit}%.`);
 }
-function heal(g, p, n, why) {
+function heal(g, p, n, why, regen) {
   if (p.hp <= 0 || n <= 0) return;
+  const cp = p.f.cp; n += (cp.heavyDrinker || 0) + (cp.itemCreationCloth || 0);
   if (hasFx(p, 'noHeal', g.T)) { emit(g, `${nameOf(p)} can't heal (${why || 'healing'} blocked).`); return; }
   const b = p.hp; p.hp = Math.min(p.maxHp, p.hp + n); p.healTurn += p.hp - b;
   const st = stat(g, p); if (st) st.healed += p.hp - b;
   if (p.hp > b) emit(g, `${nameOf(p)} heals ${p.hp - b} HP${why ? ` (${why})` : ''}.`);
+  if (cp.heavyDrinker && !regen && p.hp > b) gainNp(g, p, 5, 'Heavy Drinker');
 }
 function selfDmg(g, p, n, why) {
   if (n <= 0 || p.hp <= 0) return;
@@ -88,7 +90,9 @@ function addFx(g, p, e) { p.fx.push(e); }
 // a debuff from src: the target's Magic Resistance may stop it (Item Construction lowers that chance)
 function debuff(g, src, p, label, apply) {
   if (p.hp <= 0) return false;
-  const chance = Math.max(0, (p.f.cp.magicResistance || 0) + ((p.f.cp.coreOfGoddess || {}).resist || 0) + (p.f.cp.outerRealm || 0) - (src.f.cp.itemConstruction || 0));
+  const cp = p.f.cp, mental = label === 'Stun' || label === 'Charm';
+  const chance = Math.max(0, (cp.magicResistance || 0) + ((cp.coreOfGoddess || {}).resist || 0) + (cp.outerRealm || 0) - (cp.ephemeralFruit ? cp.ephemeralFruit.resistDown : 0)
+    + (mental ? cp.indepManifest || 0 : 0) - (src.f.cp.itemConstruction || 0));
   if (chance > 0 && g.rng() * 100 < chance) { announce(g, p, `Resist! ${nameOf(p)}'s Magic Resistance stops ${label}.`); ustat(g, p, 'Debuffs resisted'); return false; }
   apply(); return true;
 }
@@ -103,6 +107,7 @@ function atkDown(g, src, p, d, why) {
 }
 function removeBuffs(g, p, why) {
   const n = p.fx.filter(isBuff).length; if (!n) return;
+  const ef = p.f.cp.ephemeralFruit; if (ef && g.rng() * 100 < ef.keep) { announce(g, p, `${nameOf(p)} keeps her buffs (The Ephemeral Fruit).`); return; }
   p.fx = p.fx.filter(e => !isBuff(e));
   emit(g, `${nameOf(p)} loses ${n} buff${n > 1 ? 's' : ''} (${why}).`);
 }
@@ -161,7 +166,7 @@ function hit(g, att, def, o) {
   const takeMore = pas(def, T).takeMoreFrom; if (takeMore && takeMore.card === o.card) add(pas(def, T).name, takeMore.n);
   let crit = false;
   if (o.kind === 'win' && att.crit > 0 && g.rng() * 100 < att.crit) {
-    crit = true; const m = att.f.cp.oblivionCorrection || RULES.CRIT_MULT; const b = d; d = Math.round(d * m);
+    crit = true; const cpa = att.f.cp, m = +((cpa.oblivionCorrection || RULES.CRIT_MULT) + (cpa.thousandEyes || 0) + (cpa.dragonsPath ? cpa.dragonsPath.crit : 0)).toFixed(2); const b = d; d = Math.round(d * m);
     parts.push(`CRITICAL ×${m} (${b}→${d})`); att.crit = 0;
     announce(g, att, `Critical! ${nameOf(att)}'s ${o.label} crits.`); ustat(g, att, 'Critical hits');
     if (att.f.mana.crit) gainMana(g, att, att.f.mana.crit, 'critical');
@@ -176,6 +181,7 @@ function hit(g, att, def, o) {
   if (d > 0 && !ignore) {
     if (!pierce) { const cut = sumFx(def, 'cut', T); if (cut) { add('damage cut', -Math.min(cut, d)); } }
     if (def.armor && def.f.trait && def.f.trait.armorExcept !== o.card) add(def.f.trait.name, -Math.min(def.armor, Math.max(0, d)));
+    if (def.f.cp.selfModSummer) add('Self-Modification (Summer)', -Math.min(def.f.cp.selfModSummer, Math.max(0, d)));
     const g2 = pas(def, T).guardOnCard; if (g2 && cardOf(o.dAct || {}) === g2.card) add(pas(def, T).name, -Math.min(g2.n, Math.max(0, d)));
   } else if (d > 0 && ignore) parts.push('ignores damage reduction');
   if (o.kind === 'win' && o.dAct && o.dAct.kind === 'sp' && def.f.special.lose) {
@@ -195,9 +201,12 @@ function hit(g, att, def, o) {
   // Battle Continuation / Unyielding Will: once per battle, a lethal hit leaves them at 1 HP
   const gb = def.hp <= 0 && def.fx.find(e => e.id === 'guts');
   if (gb) { def.fx = def.fx.filter(e => e !== gb); def.hp = gb.n || 1; announce(g, def, `Guts! ${nameOf(def)} hangs on with ${def.hp} HP (${gb.name}).`); ustat(g, def, 'Guts used'); }
-  const surv = (def.f.trait && def.f.trait.survive) || pas(def, T).survive || def.f.cp.dataPreservation;
+  const dh = def.f.cp.defenderHumanity;
+  const surv = (def.f.trait && def.f.trait.survive) || pas(def, T).survive || def.f.cp.dataPreservation || dh;
   if (def.hp <= 0 && surv && !def.survived) {
-    def.survived = true; def.hp = 1; announce(g, def, `${nameOf(def)} refuses to fall! (${def.f.trait && def.f.trait.survive ? def.f.trait.name : pas(def, T).survive ? def.f.passive.name : 'Spirit Origin Data Preservation'})`); ustat(g, def, 'Lethal hits survived');
+    def.survived = true; def.hp = dh ? dh.hp : 1; announce(g, def, `${nameOf(def)} refuses to fall! (${def.f.trait && def.f.trait.survive ? def.f.trait.name : pas(def, T).survive ? def.f.passive.name : dh ? 'Defender of Humanity' : 'Spirit Origin Data Preservation'})`); ustat(g, def, 'Lethal hits survived');
+    const bl = def.f.cp.backlight;
+    if (bl) { addFx(g, def, { id: 'atkUp', n: bl.atk, start: T + 1, until: T + bl.t, name: 'Backlight' }); gainNp(g, def, bl.np, 'Backlight'); emit(g, `${nameOf(def)}'s ATK +${bl.atk} for ${bl.t} turns (Backlight).`); }
   }
   return { d, crit };
 }
@@ -216,7 +225,7 @@ function npHit(g, i, act, blocked) {
   if (base > 0) {
     if (blocked) { announce(g, def, `Invincible! The Command Seal stops ${n.name}.`); ustat(g, def, 'Noble Phantasms stopped'); }
     else {
-      let bonus = (mode.bonus || 0) + (att.f.cp.divinity || 0);
+      let bonus = (mode.bonus || 0) + (att.f.cp.divinity || 0) + (att.f.cp.dragonsPath ? att.f.cp.dragonsPath.np : 0);
       if (n.vs && ((n.vs.trait && def.f.traits.includes(n.vs.trait)) || (n.vs.id && def.f.id === n.vs.id))) bonus += n.vs.n;
       if (n.vsPoisoned && def.dots.some(d => d.kind === 'poison' && d.left > 0)) bonus += n.vsPoisoned;
       const card = act.type;
@@ -230,7 +239,7 @@ function npHit(g, i, act, blocked) {
       if (n.manaDrainAll && def.mana) gainMana(g, def, -def.mana, n.name);
       if (n.passiveOff) debuff(g, att, def, 'Passive Seal', () => { addFx(g, def, { id: 'passiveOff', start: T + 1, until: T + n.passiveOff, name: n.name }); emit(g, `${nameOf(def)}'s ${def.f.passive.name} is sealed for ${n.passiveOff} turns.`); });
       if (n.stun && def.hp > 0 && g.rng() * 100 < n.stun) debuff(g, att, def, 'Stun', () => { addFx(g, def, { id: 'stun', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Stunned! ${nameOf(def)}'s next action automatically loses.`); });
-      if (n.kill && def.hp > 0 && def.hp <= n.kill.at && g.rng() * 100 < n.kill.chance) { def.hp = 0; announce(g, def, `Instant death! ${n.name} finishes ${nameOf(def)}.`); ustat(g, att, 'Instant kills'); }
+      if (n.kill && def.hp > 0 && def.hp <= n.kill.at && g.rng() * 100 < n.kill.chance - (def.f.cp.indepManifest || 0)) { def.hp = 0; announce(g, def, `Instant death! ${n.name} finishes ${nameOf(def)}.`); ustat(g, att, 'Instant kills'); }
     }
   } else if (blocked && n.dmg > 0) announce(g, def, `Invincible! The Command Seal stops ${n.name}.`);
   // effects on the user always happen
@@ -291,6 +300,8 @@ function onWin(g, W, L, wa, la) {
   }
   const cw = W.f.cp;
   if (cw.houzaishin) bankCrit(g, W, cw.houzaishin, 'Houzaishin');
+  if (cw.clairvoyance) bankCrit(g, W, cw.clairvoyance, 'Clairvoyance');
+  if (cw.phantasmalPossession && c === B) bankCrit(g, W, cw.phantasmalPossession, 'Phantasmal Possession');
   if (cw.thundercloud) heal(g, W, cw.thundercloud, 'Thundercloud Devourer');
   if (cw.nagaFang) addDot(g, W, L, { kind: 'poison', x: cw.nagaFang.x, t: cw.nagaFang.t }, "Nāga's Poison Fang");
   if (cw.meltyHeart && c === A && L.np > 0) { const b = L.np; L.np = Math.max(0, L.np - cw.meltyHeart); emit(g, `${nameOf(L)} loses ${b - L.np}% NP (Melty Heart).`); }
@@ -356,7 +367,10 @@ function resolve(g, acts) {
     p.dots = p.dots.filter(d => d.left > 0);
     if (p.f.cp.selfRestoration) gainNp(g, p, p.f.cp.selfRestoration);
     if (p.f.cp.southernStar && p.hp > 0) bankCrit(g, p, p.f.cp.southernStar, 'Star of the Southern Sky');
-    if (p.f.cp.enshrinedMaiden && p.hp > 0) heal(g, p, p.f.cp.enshrinedMaiden, 'Maiden of the Enshrined Deity');
+    if (p.f.cp.enshrinedMaiden && p.hp > 0) heal(g, p, p.f.cp.enshrinedMaiden, 'Maiden of the Enshrined Deity', true);
+    if (p.f.cp.gymnastBallet && p.hp > 0) bankCrit(g, p, p.f.cp.gymnastBallet, 'Gymnast Ballet');
+    if (p.f.cp.outerRealmFake && p.hp > 0) bankCrit(g, p, p.f.cp.outerRealmFake, 'Entity of the Outer Realm (Fake)');
+    if (p.f.cp.summerfields && p.hp > 0) { heal(g, p, p.f.cp.summerfields.heal, 'Summerfields Forever', true); gainNp(g, p, p.f.cp.summerfields.np, 'Summerfields Forever'); }
   }
   for (let i = 0; i < 2; i++) {
     const p = P[i], o = P[1 - i], m = p.f.mana, c = cardOf(acts[i]);
