@@ -918,5 +918,214 @@
    0.22,
    0.36
   ]
+ },
+ "medb_saber": {
+  "front": "medb saber.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "mhxx": {
+  "front": "mysterious heroine xx.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "diarmuid_saber": {
+  "front": "diarmuid saber.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "sitonai": {
+  "front": "sitonai.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "shuten_caster": {
+  "front": "shuten douji caster.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "xiang_yu": {
+  "front": "xiang yu.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "lanling": {
+  "front": "prince of lan ling.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "qin_liangyu": {
+  "front": "qin liangyu.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "qin_shi_huang": {
+  "front": "qin shi huang.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "yu_meiren": {
+  "front": "yu mei-ren.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "red_hare": {
+  "front": "red hare.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "bradamante": {
+  "front": "bradamante.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "quetz_santa": {
+  "front": "quetzalcoatl santa.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "beni_enma": {
+  "front": "beni-enma.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "li_shuwen_assassin": {
+  "front": "li shuwen assassin.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "miyu_caster": {
+  "front": "miyu edelfelt caster.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "murasaki": {
+  "front": "murasaki shikibu.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "kingprotea": {
+  "front": "kingprotea.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "kama": {
+  "front": "kama.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
  }
 }

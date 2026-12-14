@@ -91,6 +91,7 @@ function addFx(g, p, e) { p.fx.push(e); }
 function debuff(g, src, p, label, apply) {
   if (p.hp <= 0) return false;
   const cp = p.f.cp, mental = label === 'Stun' || label === 'Charm';
+  if ((label === 'Charm' && cp.loveGod) || (label === 'Passive Seal' && cp.ventriloquism)) { announce(g, p, `Immune! ${nameOf(p)} can't be hit with ${label}.`); return false; }
   const chance = Math.max(0, (cp.magicResistance || 0) + ((cp.coreOfGoddess || {}).resist || 0) + (cp.outerRealm || 0) - (cp.ephemeralFruit ? cp.ephemeralFruit.resistDown : 0)
     + (mental ? cp.indepManifest || 0 : 0) - (src.f.cp.itemConstruction || 0));
   if (chance > 0 && g.rng() * 100 < chance) { announce(g, p, `Resist! ${nameOf(p)}'s Magic Resistance stops ${label}.`); ustat(g, p, 'Debuffs resisted'); return false; }
@@ -156,17 +157,20 @@ function hit(g, att, def, o) {
     const pa = pas(att, T), c = o.card;
     if (pa.card === c) add(pa.name, pa.winDmg || 0);
     if (c === B) add('Madness Enhancement', att.f.cp.madness || 0);
+    if (c === B && att.f.cp.becomingEvil) add('Becoming Evil', att.f.cp.becomingEvil.dmg);
+    if (c === A) { add('Inn Creation', att.f.cp.innCreation || 0); add('Veteran', att.f.cp.veteran ? att.f.cp.veteran.dmg : 0); }
     if (o.aAct.kind === 'sp') { const s = att.f.special; add(s.name, s.dmg || 0); if (s.vs && def.f.traits.includes(s.vs.trait)) add(`${s.name} vs ${s.vs.trait}`, s.vs.n); }
     const nc = att.fx.find(e => e.id === 'nextCard' && e.card === c && active(e, T));
     if (nc) { add(nc.name, nc.n); att.fx = att.fx.filter(e => e !== nc); }
   }
   if (att.f.cp.coreOfGoddess && o.kind !== 'extra' && o.kind !== 'clash') add('Core of the Goddess', att.f.cp.coreOfGoddess.dmg);
+  if (att.f.cp.loveGod && o.kind !== 'extra' && o.kind !== 'clash') add('Core of the Love God', att.f.cp.loveGod.dmg);
   if (att.f.cp.godArmament && o.kind === 'win') add('God-Given Armament', att.f.cp.godArmament);
   if (att.f.cp.tamLin && def.f.gender === 'Male' && o.kind !== 'extra') add('Tam Lin', att.f.cp.tamLin);
   const takeMore = pas(def, T).takeMoreFrom; if (takeMore && takeMore.card === o.card) add(pas(def, T).name, takeMore.n);
   let crit = false;
   if (o.kind === 'win' && att.crit > 0 && g.rng() * 100 < att.crit) {
-    crit = true; const cpa = att.f.cp, m = +((cpa.oblivionCorrection || RULES.CRIT_MULT) + (cpa.thousandEyes || 0) + (cpa.dragonsPath ? cpa.dragonsPath.crit : 0)).toFixed(2); const b = d; d = Math.round(d * m);
+    crit = true; const cpa = att.f.cp, m = +((cpa.oblivionCorrection || RULES.CRIT_MULT) + (cpa.thousandEyes || 0) + (cpa.dragonsPath ? cpa.dragonsPath.crit : 0) + (cpa.becomingEvil ? cpa.becomingEvil.crit : 0)).toFixed(2); const b = d; d = Math.round(d * m);
     parts.push(`CRITICAL ×${m} (${b}→${d})`); att.crit = 0;
     announce(g, att, `Critical! ${nameOf(att)}'s ${o.label} crits.`); ustat(g, att, 'Critical hits');
     if (att.f.mana.crit) gainMana(g, att, att.f.mana.crit, 'critical');
@@ -226,7 +230,7 @@ function npHit(g, i, act, blocked) {
     if (blocked) { announce(g, def, `Invincible! The Command Seal stops ${n.name}.`); ustat(g, def, 'Noble Phantasms stopped'); }
     else {
       let bonus = (mode.bonus || 0) + (att.f.cp.divinity || 0) + (att.f.cp.dragonsPath ? att.f.cp.dragonsPath.np : 0);
-      if (n.vs && ((n.vs.trait && def.f.traits.includes(n.vs.trait)) || (n.vs.id && def.f.id === n.vs.id))) bonus += n.vs.n;
+      if (n.vs && ((n.vs.trait && def.f.traits.includes(n.vs.trait)) || (n.vs.id && def.f.id === n.vs.id) || (n.vs.cls && def.f.cls === n.vs.cls))) bonus += n.vs.n;
       if (n.vsPoisoned && def.dots.some(d => d.kind === 'poison' && d.left > 0)) bonus += n.vsPoisoned;
       const card = act.type;
       hit(g, att, def, { base: base + bonus, kind: 'np', card, aAct: act, label: n.name, ignoreDR: !!n.ignoreDR });
@@ -239,6 +243,7 @@ function npHit(g, i, act, blocked) {
       if (n.manaDrainAll && def.mana) gainMana(g, def, -def.mana, n.name);
       if (n.passiveOff) debuff(g, att, def, 'Passive Seal', () => { addFx(g, def, { id: 'passiveOff', start: T + 1, until: T + n.passiveOff, name: n.name }); emit(g, `${nameOf(def)}'s ${def.f.passive.name} is sealed for ${n.passiveOff} turns.`); });
       if (n.stun && def.hp > 0 && g.rng() * 100 < n.stun) debuff(g, att, def, 'Stun', () => { addFx(g, def, { id: 'stun', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Stunned! ${nameOf(def)}'s next action automatically loses.`); });
+      if (n.charm && def.hp > 0 && g.rng() * 100 < n.charm) debuff(g, att, def, 'Charm', () => { addFx(g, def, { id: 'charm', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Charmed! ${nameOf(def)}'s next action automatically loses.`); });
       if (n.kill && def.hp > 0 && def.hp <= n.kill.at && g.rng() * 100 < n.kill.chance - (def.f.cp.indepManifest || 0)) { def.hp = 0; announce(g, def, `Instant death! ${n.name} finishes ${nameOf(def)}.`); ustat(g, att, 'Instant kills'); }
     }
   } else if (blocked && n.dmg > 0) announce(g, def, `Invincible! The Command Seal stops ${n.name}.`);
@@ -301,6 +306,8 @@ function onWin(g, W, L, wa, la) {
   const cw = W.f.cp;
   if (cw.houzaishin) bankCrit(g, W, cw.houzaishin, 'Houzaishin');
   if (cw.clairvoyance) bankCrit(g, W, cw.clairvoyance, 'Clairvoyance');
+  if (cw.cosmoReactor) bankCrit(g, W, cw.cosmoReactor, 'Cosmo Reactor');
+  if (cw.veteran && c === A) bankCrit(g, W, cw.veteran.crit, 'Veteran');
   if (cw.phantasmalPossession && c === B) bankCrit(g, W, cw.phantasmalPossession, 'Phantasmal Possession');
   if (cw.thundercloud) heal(g, W, cw.thundercloud, 'Thundercloud Devourer');
   if (cw.nagaFang) addDot(g, W, L, { kind: 'poison', x: cw.nagaFang.x, t: cw.nagaFang.t }, "Nāga's Poison Fang");
