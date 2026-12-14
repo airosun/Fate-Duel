@@ -920,15 +920,14 @@
   ]
  },
  "medb_saber": {
-  "front": "medb saber.webp",
+  "front": "queen medb saber.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "mhxx": {
   "front": "mysterious heroine xx.webp",
@@ -938,19 +937,17 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "diarmuid_saber": {
-  "front": "diarmuid saber.webp",
+  "front": "diarmuid ua duibhne saber.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "sitonai": {
   "front": "sitonai.webp",
@@ -960,19 +957,17 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "shuten_caster": {
-  "front": "shuten douji caster.webp",
+  "front": "shuten doji caster.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "xiang_yu": {
   "front": "xiang yu.webp",
@@ -982,19 +977,17 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "lanling": {
-  "front": "prince of lan ling.webp",
+  "front": "lanling wang.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "qin_liangyu": {
   "front": "qin liangyu.webp",
@@ -1004,30 +997,27 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "qin_shi_huang": {
-  "front": "qin shi huang.webp",
+  "front": "shi huang di.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "yu_meiren": {
-  "front": "yu mei-ren.webp",
+  "front": "consort yu.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "red_hare": {
   "front": "red hare.webp",
@@ -1037,8 +1027,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "bradamante": {
   "front": "bradamante.webp",
@@ -1048,19 +1037,17 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "quetz_santa": {
-  "front": "quetzalcoatl santa.webp",
+  "front": "quetzalcoatl samba santa.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "beni_enma": {
   "front": "beni-enma.webp",
@@ -1070,8 +1057,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "li_shuwen_assassin": {
   "front": "li shuwen assassin.webp",
@@ -1081,19 +1067,17 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "miyu_caster": {
-  "front": "miyu edelfelt caster.webp",
+  "front": "miyu edelfelt.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "murasaki": {
   "front": "murasaki shikibu.webp",
@@ -1103,8 +1087,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "kingprotea": {
   "front": "kingprotea.webp",
@@ -1114,8 +1097,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "kama": {
   "front": "kama.webp",
@@ -1125,7 +1107,6 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  }
 }
