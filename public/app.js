@@ -257,8 +257,11 @@ function hpFloats(el, from, to, crit) {
 // a crit lands: a big golden CRIT! bursts over the servant who took it
 function critPop(el) {
   const host = el.querySelector('.pwrap'); if (!host) return;
-  const c = document.createElement('div'); c.className = 'critPop'; c.textContent = 'CRIT!';
-  host.appendChild(c); setTimeout(() => c.remove(), 1700);
+  // sits on top of the page (not inside the portrait) so the card's edges never clip it
+  const r = host.getBoundingClientRect(), c = document.createElement('div'); c.className = 'critPop'; c.textContent = 'CRIT!';
+  c.style.left = (r.left + r.width / 2) + 'px'; c.style.top = (r.top + r.height * 0.06) + 'px';
+  c.style.fontSize = Math.max(34, Math.min(64, r.width * 0.34)).toFixed(0) + 'px';
+  document.body.appendChild(c); setTimeout(() => c.remove(), 1700);
 }
 function animateBars(el, from, to, crit) {
   if (crit) critPop(el);
@@ -287,7 +290,26 @@ function cardFront(el, act, art, id) {
   const f = el.querySelector('.front');
   f.className = `face front ${act.type}`;
   f.innerHTML = `${act.sp ? '<div class="spTag">SPECIAL</div>' : ''}<div class="faceWrap">${spr(art.img, 'pimg', frame(id, 'base', 'face'))}</div><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
+  fitFace(f);
 }
+// shrink a revealed card's name (and subtitle) until it fits inside the card on any screen
+function fitFace(f) {
+  const t = f.querySelector('.t'), s = f.querySelector('.s'), w = f.querySelector('.faceWrap'); if (!t) return;
+  t.style.fontSize = s.style.fontSize = ''; t.style.overflowWrap = ''; if (w) w.style.width = w.style.height = '';
+  let ts = parseFloat(getComputedStyle(t).fontSize), ss = parseFloat(getComputedStyle(s).fontSize), ws = w ? w.offsetWidth : 0;
+  const wide = () => t.scrollWidth > t.clientWidth + 1 || s.scrollWidth > s.clientWidth + 1;
+  const tall = () => [...f.children].reduce((h, c) => h + c.offsetHeight, 0) + 14 > f.clientHeight - 16;
+  const step = (minT, minS) => { let moved = false;
+    if (ts > minT) { t.style.fontSize = (ts -= 0.5) + 'px'; moved = true; }
+    if (ss > minS) { s.style.fontSize = (ss -= 0.5) + 'px'; moved = true; } return moved; };
+  // 1) shrink the text a little; 2) shrink the portrait circle; 3) smaller text; 4) let very long single words break
+  for (let i = 0; i < 30 && (wide() || tall()) && step(11, 9); i++);
+  for (let i = 0; i < 30 && tall() && w && ws > 34; i++) { ws -= 2; w.style.width = w.style.height = ws + 'px'; }
+  for (let i = 0; i < 30 && (wide() || tall()) && step(9, 8); i++);
+  if (wide()) t.style.overflowWrap = 'anywhere';
+  for (let i = 0; i < 30 && tall() && w && ws > 22; i++) { ws -= 2; w.style.width = w.style.height = ws + 'px'; }
+}
+addEventListener('resize', () => document.querySelectorAll('.face.front').forEach(fitFace));
 function resetStage(st) {
   $('#resultBanner').classList.add('hidden'); document.querySelector('.cards').classList.remove('ended');
   for (const k of ['me', 'opp']) { $(`#${k}Slot`).className = 'slot'; $(`#${k}Card`).classList.remove('flipped'); }
