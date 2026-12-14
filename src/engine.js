@@ -15,7 +15,7 @@ const B = 'B', A = 'A', Q = 'Q';
 const BEATS = { Q: A, A: B, B: Q };   // Quick beats Arts, Arts beats Buster, Buster beats Quick
 const CARD = { B: 'Buster', A: 'Arts', Q: 'Quick' };
 const DOT = { burn: 'Burn', poison: 'Poison', curse: 'Curse' };
-const BUFFS = new Set(['atkUp', 'cut', 'evade', 'nextCard', 'pierce']);
+const BUFFS = new Set(['atkUp', 'cut', 'evade', 'nextCard', 'pierce', 'guts']);
 
 // ---------- RNG ----------
 function makeRng(seed) {
@@ -87,7 +87,7 @@ function addFx(g, p, e) { p.fx.push(e); }
 // a debuff from src: the target's Magic Resistance may stop it (Item Construction lowers that chance)
 function debuff(g, src, p, label, apply) {
   if (p.hp <= 0) return false;
-  const chance = Math.max(0, (p.f.cp.magicResistance || 0) - (src.f.cp.itemConstruction || 0));
+  const chance = Math.max(0, (p.f.cp.magicResistance || 0) + ((p.f.cp.coreOfGoddess || {}).resist || 0) - (src.f.cp.itemConstruction || 0));
   if (chance > 0 && g.rng() * 100 < chance) { announce(g, p, `Resist! ${nameOf(p)}'s Magic Resistance stops ${label}.`); ustat(g, p, 'Debuffs resisted'); return false; }
   apply(); return true;
 }
@@ -150,10 +150,11 @@ function hit(g, att, def, o) {
     const pa = pas(att, T), c = o.card;
     if (pa.card === c) add(pa.name, pa.winDmg || 0);
     if (c === B) add('Madness Enhancement', att.f.cp.madness || 0);
-    if (o.aAct.kind === 'sp') add(att.f.special.name, att.f.special.dmg || 0);
+    if (o.aAct.kind === 'sp') { const s = att.f.special; add(s.name, s.dmg || 0); if (s.vs && def.f.traits.includes(s.vs.trait)) add(`${s.name} vs ${s.vs.trait}`, s.vs.n); }
     const nc = att.fx.find(e => e.id === 'nextCard' && e.card === c && active(e, T));
     if (nc) { add(nc.name, nc.n); att.fx = att.fx.filter(e => e !== nc); }
   }
+  if (att.f.cp.coreOfGoddess && o.kind !== 'extra' && o.kind !== 'clash') add('Core of the Goddess', att.f.cp.coreOfGoddess.dmg);
   const takeMore = pas(def, T).takeMoreFrom; if (takeMore && takeMore.card === o.card) add(pas(def, T).name, takeMore.n);
   let crit = false;
   if (o.kind === 'win' && att.crit > 0 && g.rng() * 100 < att.crit) {
@@ -188,6 +189,8 @@ function hit(g, att, def, o) {
   }
   emit(g, `${nameOf(att)}'s ${o.label}${crit ? ' (critical)' : ''} deals ${d} to ${nameOf(def)}${parts.length ? ` (${o.base} base ${parts.join(', ')})` : ''}.`);
   // Battle Continuation / Unyielding Will: once per battle, a lethal hit leaves them at 1 HP
+  const gb = def.hp <= 0 && def.fx.find(e => e.id === 'guts');
+  if (gb) { def.fx = def.fx.filter(e => e !== gb); def.hp = gb.n || 1; announce(g, def, `Guts! ${nameOf(def)} hangs on with ${def.hp} HP (${gb.name}).`); ustat(g, def, 'Guts used'); }
   const surv = (def.f.trait && def.f.trait.survive) || pas(def, T).survive;
   if (def.hp <= 0 && surv && !def.survived) {
     def.survived = true; def.hp = 1; announce(g, def, `${nameOf(def)} refuses to fall! (${def.f.trait && def.f.trait.survive ? def.f.trait.name : def.f.passive.name})`); ustat(g, def, 'Lethal hits survived');
@@ -234,6 +237,7 @@ function npHit(g, i, act, blocked) {
   if (n.crit) bankCrit(g, att, n.crit, n.name);
   if (n.selfAtkUp) { addFx(g, att, { id: 'atkUp', n: n.selfAtkUp.n, start: T + 1, until: T + n.selfAtkUp.t, name: n.name }); emit(g, `${nameOf(att)}'s ATK +${n.selfAtkUp.n} for ${n.selfAtkUp.t} turns.`); }
   if (n.evade) { att.fx = att.fx.filter(e => e.id !== 'evade'); addFx(g, att, { id: 'evade', n: n.evade, start: T + 1, until: Infinity, name: n.name }); emit(g, `${nameOf(att)} gains Evade ×${n.evade}.`); }
+  if (n.guts) { att.fx = att.fx.filter(e => e.id !== 'guts'); addFx(g, att, { id: 'guts', n: n.guts, start: T, until: Infinity, name: n.name }); emit(g, `${nameOf(att)} gains Guts: survives the next lethal hit with ${n.guts} HP.`); }
   if (n.pierceNext) { addFx(g, att, { id: 'pierce', start: T + 1, until: Infinity, name: n.name }); emit(g, `${nameOf(att)}'s next win ignores defensive buffs.`); }
   if (n.recoil) selfDmg(g, att, n.recoil, 'recoil');
   if (n.losesArmor && att.armor) { att.armor = 0; announce(g, att, `${nameOf(att)} gives up ${att.f.trait.name}.`); }
@@ -276,6 +280,8 @@ function onWin(g, W, L, wa, la) {
     if (w.critReset && L.crit) { L.crit = 0; emit(g, `${nameOf(L)}'s banked crit chance drops to 0 (${s.name}).`); }
     if (w.nextCardBonus) { W.fx = W.fx.filter(e => e.id !== 'nextCard'); addFx(g, W, { id: 'nextCard', card: w.nextCardBonus.card, n: w.nextCardBonus.n, start: T + 1, until: Infinity, name: s.name }); emit(g, `${nameOf(W)}'s next ${CARD[w.nextCardBonus.card]} win deals +${w.nextCardBonus.n}.`); }
     if (w.lifesteal && d > 0) heal(g, W, Math.floor(d * w.lifesteal), s.name);
+    if (w.np) gainNp(g, W, w.np, s.name);
+    if (w.stun && L.hp > 0 && g.rng() * 100 < w.stun) debuff(g, W, L, 'Charm', () => { addFx(g, L, { id: 'stun', start: T + 1, until: T + 1, name: s.name }); announce(g, L, `Charmed! ${nameOf(L)}'s next action automatically loses.`); });
   }
   if (W.f.mana.on === 'win') gainMana(g, W, 1, W.f.mana.name);
   if (L.f.mana.on === 'lose') gainMana(g, L, 1, L.f.mana.name);
@@ -297,6 +303,9 @@ function resolve(g, acts) {
         if (s.use.cleanse) cleanse(g, p, s.name);
         if (s.use.heal) heal(g, p, s.use.heal, s.name);
         if (s.use.crit) bankCrit(g, p, s.use.crit, s.name);
+        if (s.use.np) gainNp(g, p, s.use.np, s.name);
+        if (s.use.evade) { p.fx = p.fx.filter(e => e.id !== 'evade'); addFx(g, p, { id: 'evade', n: s.use.evade, start: T, until: Infinity, name: s.name }); emit(g, `${nameOf(p)} gains Evade ×${s.use.evade} (${s.name}).`); }
+        if (s.use.atkUp) { addFx(g, p, { id: 'atkUp', n: s.use.atkUp.n, start: T, until: T + s.use.atkUp.t - 1, name: s.name }); emit(g, `${nameOf(p)}'s ATK +${s.use.atkUp.n} for ${s.use.atkUp.t} turns (${s.name}).`); }
         if (s.use.recoil) selfDmg(g, p, s.use.recoil, `${s.name} recoil`);
       }
     }
@@ -345,6 +354,7 @@ function resolve(g, acts) {
       else if (m.on === 'notHit' && !p.hitTurn) gainMana(g, p, 1, m.name);
       else if (m.on === 'oppDamaged' && o.dmgTurn > 0) gainMana(g, p, 1, m.name);
       else if (m.on === 'oppDebuffed' && debuffed(o, T + 1)) gainMana(g, p, 1, m.name);
+      else if (m.on === 'turn') gainMana(g, p, 1, m.name);
     }
     p.hist.push({ kind: acts[i].kind, type: acts[i].type, res: res[i], T });
     if (p.hist.length > 6) p.hist.shift();

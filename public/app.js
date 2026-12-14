@@ -17,7 +17,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const tag = t => `<span class="tag ${t}">${t === 'NP' ? 'NP' : CARD[t] || t}</span>`;
 const stars = n => starsHTML(n);
 const frame = (id, v, ctx) => ART[id] ? `style="${PF.style(PF.get(PORT[id], ART[id], v, ctx))}"` : '';
-const spr = (src, cls = '', st = '') => src ? `<img class="${cls}" ${st} src="art/${src}" alt="" onerror="this.style.visibility='hidden'">` : '';
+const spr = (src, cls = '', st = '') => src ? `<img class="${cls}" ${st} src="art/${encodeURI(src)}" alt="" onerror="this.style.visibility='hidden'">` : '';
 const face = id => ART[id] ? `<div class="faceWrap">${spr(ART[id].front, 'pimg', frame(id, 'base', 'face'))}</div>` : '<div class="faceWrap"></div>';
 
 // ---------- adaptive CPU strength (0-1), kept in this browser ----------

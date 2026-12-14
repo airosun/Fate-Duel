@@ -26,6 +26,7 @@ function effectList(p, g) {
   show('pierce', false, es => `${es[0].name}: the next win ignores defensive buffs (damage cut, Evade and similar).`, null);
   show('noHeal', true, (es, t) => `Heal Block: can't heal (${es[0].name}), ${turns(t)}.`, null);
   show('passiveOff', true, (es, t) => `Passive Seal: ${p.f.passive.name} is switched off (${es[0].name}), ${turns(t)}.`, null);
+  show('guts', false, es => `Guts (${es[0].name}): survives the next lethal hit with ${es[0].n} HP.`, null);
   show('stun', true, () => `Stunned: this turn's action automatically loses.`, null);
   show('petrify', true, () => `Petrified: can't play Buster this turn.`, null);
   if (p.armor) out.push({ id: 'armor', n: p.armor, tip: `${p.f.trait.name}: takes ${p.armor} less damage from every hit${p.f.trait.armorExcept ? ` except ${CARD[p.f.trait.armorExcept]} hits` : ''}.` });

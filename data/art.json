@@ -378,5 +378,165 @@
    0.22,
    0.36
   ]
+ },
+ "rama": {
+  "front": "rama.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "edison": {
+  "front": "thomas edison.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "geronimo": {
+  "front": "geronimo.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "billy": {
+  "front": "billy the kid.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "jeanne_alter": {
+  "front": "jeanne darc alter.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "emiya_assassin": {
+  "front": "emiya assassin.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "irisviel": {
+  "front": "irisviel dress of heaven.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "shuten": {
+  "front": "shuten doji.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "xuanzang": {
+  "front": "xuanzang sanzang.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "raikou": {
+  "front": "minamoto no raiko.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "kintoki_rider": {
+  "front": "sakata kintoki rider.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "ibaraki": {
+  "front": "ibaraki doji.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "kotarou": {
+  "front": "fuma kotaro.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "ozymandias": {
+  "front": "ozymandias.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "artoria_lancer": {
+  "front": "artoria pendragon lancer.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "nitocris": {
+  "front": "nitocris.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
  }
 }

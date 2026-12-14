@@ -59,7 +59,7 @@ const CARD = { B: 'Buster', A: 'Arts', Q: 'Quick' };
 const tag = t => `<span class="tag ${t}">${CARD[t] || t}</span>`;
 const stars = n => starsHTML(n);
 let KITS = [], ART = {}, shown = [];
-const img = id => { const a = ART[id]; return a ? `<img src="art/${a.front}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''; };
+const img = id => { const a = ART[id]; return a ? `<img src="art/${encodeURI(a.front)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''; };
 function draw() {
   const q = $('#q').value.trim().toLowerCase(), c = $('#cls').value, s = $('#stars').value, f = $('#fav').value, so = $('#sort').value;
   shown = KITS.filter(k => (!c || k.cls === c) && (s === '' || k.stars === +s) && (!f || k.fav === f) &&

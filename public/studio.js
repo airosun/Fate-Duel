@@ -43,7 +43,7 @@ function drawList() {
   const q = $('#q').value.toLowerCase();
   $('#list').innerHTML = KITS.filter(k => !q || k.name.toLowerCase().includes(q)).map(k => {
     const f = get(DRAFT[k.id] || SAVED[k.id], 'base', 'face', k.id);
-    return `<div class="li ${cur === k.id ? 'on' : ''}" data-id="${k.id}"><div class="faceWrap"><img class="pimg" style="${style(f)}" src="art/${ART[k.id].front}" alt=""></div>
+    return `<div class="li ${cur === k.id ? 'on' : ''}" data-id="${k.id}"><div class="faceWrap"><img class="pimg" style="${style(f)}" src="art/${encodeURI(ART[k.id].front)}" alt=""></div>
       <span class="nm">${esc(k.name)}</span>${dirty(k.id) ? '<span class="mk dirty" title="Unsaved changes"></span>' : framed(k.id) ? '<span class="mk framed" title="Framed"></span>' : ''}</div>`;
   }).join('');
   document.querySelectorAll('.li').forEach(el => el.onclick = () => pick(el.dataset.id));
@@ -73,7 +73,7 @@ function ctxHTML(c) {
   const f = get(DRAFT[cur], variant, c.id), src = srcOf(cur, variant);
   const changed = !same({ [variant]: { [c.id]: f } }, { [variant]: { [c.id]: get(SAVED[cur], variant, c.id) } });
   const pvs = c.previews.filter(p => !p.only || p.only === variant).map(p =>
-    `<div class="pv"><div class="${p.cls}" data-ctx="${c.id}"><img class="${p.img || ''} pimg" style="${style(f)}" src="art/${src}" alt=""></div><small>${p.label}</small></div>`).join('');
+    `<div class="pv"><div class="${p.cls}" data-ctx="${c.id}"><img class="${p.img || ''} pimg" style="${style(f)}" src="art/${encodeURI(src)}" alt=""></div><small>${p.label}</small></div>`).join('');
   return `<div class="ctx ${changed ? 'changed' : ''}" id="ctx-${c.id}"><h3>${c.name} <small>${c.where}</small></h3>
     <div class="previews">${pvs}</div>
     <div class="sliders">
