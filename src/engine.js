@@ -60,8 +60,11 @@ function gainNp(g, p, n, why) {
   if (n <= 0 || p.hp <= 0) return; const b = p.np; p.np = Math.min(100, p.np + n);
   if (p.np > b && why) emit(g, `${nameOf(p)} gains ${p.np - b}% NP (${why}).`);
 }
-function gainMana(g, p, n, why) {
-  if (!n || p.hp <= 0) return; const b = p.mana; p.mana = Math.max(0, Math.min(p.maxMana, p.mana + n));
+// on a turn a servant spends Mana on their Special, nothing refills it except an effect of that Special itself
+function gainMana(g, p, n, why, fromSkill) {
+  if (!n || p.hp <= 0) return;
+  if (n > 0 && p.spentTurn && !fromSkill) { emit(g, `${nameOf(p)} gains no Mana this turn (${why || 'Mana gain'}): Mana was spent on ${p.f.special.name}.`); return; }
+  const b = p.mana; p.mana = Math.max(0, Math.min(p.maxMana, p.mana + n));
   if (p.mana !== b) { emit(g, `${nameOf(p)} ${p.mana > b ? 'gains' : 'loses'} ${Math.abs(p.mana - b)} Mana${why ? ` (${why})` : ''}: ${p.mana}/${p.maxMana}.`); const st = stat(g, p); if (st && p.mana > b) st.manaGained += p.mana - b; }
 }
 function bankCrit(g, p, n, why) {
@@ -264,8 +267,8 @@ function onWin(g, W, L, wa, la) {
     if (w.extraHit && L.hp > 0) hit(g, W, L, { base: w.extraHit, kind: 'extra', card: c, aAct: wa, dAct: la, label: `${s.name} (second volley)` });
     if (w.npDrain) { const b = L.np; L.np = Math.max(0, L.np - w.npDrain); if (b > L.np) emit(g, `${nameOf(L)} loses ${b - L.np}% NP (${s.name}).`); }
     if (w.manaDrain) gainMana(g, L, -w.manaDrain, s.name);
-    if (w.manaSteal && L.mana > 0) { gainMana(g, L, -w.manaSteal, s.name); gainMana(g, W, w.manaSteal, s.name); }
-    if (w.manaBack) gainMana(g, W, w.manaBack, s.name);
+    if (w.manaSteal && L.mana > 0) { gainMana(g, L, -w.manaSteal, s.name); gainMana(g, W, w.manaSteal, s.name, true); }
+    if (w.manaBack) gainMana(g, W, w.manaBack, s.name, true);
     if (w.petrify) debuff(g, W, L, 'Petrify', () => { addFx(g, L, { id: 'petrify', start: T + 1, until: T + 1, name: s.name }); announce(g, L, `Petrified! ${nameOf(L)} can't play Buster next turn.`); });
     if (w.dot) addDot(g, W, L, w.dot, s.name);
     if (w.removeBuffs) removeBuffs(g, L, s.name);
@@ -283,6 +286,7 @@ function resolve(g, acts) {
   const T = g.T, P = g.p, res = ['tie', 'tie'];
   acts = acts.map(a => ({ ...a }));
   for (const p of P) { p.dmgTurn = 0; p.healTurn = 0; p.hitTurn = false; p.takenTurn = 0; p.dealtTurn = 0; p.inv = false; }
+  acts.forEach((a, i) => { P[i].spentTurn = a.kind === 'sp'; });
   // ---- pay costs ----
   for (let i = 0; i < 2; i++) {
     const p = P[i], a = acts[i], s = p.f.special;

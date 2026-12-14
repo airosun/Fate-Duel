@@ -10,7 +10,7 @@ A 1v1 servant battler. Each turn both Masters secretly pick an action:
 - **Command Seal** (3 per Master): replaces the servant's action; Invincible for the turn. The only way to stop a Noble Phantasm. No NP may ignore Invincibility.
 
 Crit chance banks from every source until a crit lands, then resets to 0. A crit is 1.5× (Oblivion Correction: 1.75×). NPs never crit.
-NP gauge: Arts and Quick wins, plus 5% per hit taken. Mana: max from the FGO Mana rank (E 2, D 3, C 4, B 5, A 6, EX 8), filled each servant's own way.
+NP gauge: Arts and Quick wins, plus 5% per hit taken. Mana: max from the FGO Mana rank (E 2, D 3, C 4, B 5, A 6, EX 8), filled each servant's own way, but not on a turn their Special is used (unless the Special itself gives Mana back).
 Each servant has a passive that boosts their favored card, and their FGO class passives (see `CP` in `src/kits.js`).
 Win screen: **BATTLE FINISH**. A double KO is a Draw.
 
