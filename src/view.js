@@ -1,0 +1,84 @@
+// What each player is allowed to see: both sides, the actions on offer, and the turn reveal.
+'use strict';
+const E = require('./engine');
+const ART = require('../data/art.json');
+const { CARD } = E;
+
+const art = p => ({ img: (ART[p.f.id] || {}).front || null, v: 'base' });
+const left = (e, T) => (e.until === Infinity ? null : e.until - T + 1);
+const turns = n => `${n} turn${n > 1 ? 's' : ''}`;
+
+function effectList(p, g) {
+  const T = g.T, out = [];
+  for (const kind of Object.keys(E.DOT)) {
+    const ds = p.dots.filter(d => d.kind === kind); if (!ds.length) continue;
+    const per = ds.reduce((a, d) => a + d.x, 0), t = Math.max(...ds.map(d => d.left));
+    out.push({ id: kind, debuff: true, n: per, t, tip: `${E.DOT[kind]}: takes ${per} damage at the end of each turn for ${turns(t)}.` });
+  }
+  const show = (id, debuff, tip, n) => { const es = p.fx.filter(e => e.id === id && (E.active(e, T) || e.start > T)); if (!es.length) return;
+    const t = Math.max(...es.map(e => left(e, T) || 0)) || null; out.push({ id, debuff, n: n !== undefined ? n : es.reduce((a, e) => a + (e.n || 0), 0) || undefined, t, tip: tip(es, t) }); };
+  show('atkUp', false, (es, t) => `ATK Up: +${es.reduce((a, e) => a + e.n, 0)} damage on every hit (${es[0].name}), ${turns(t)}.`);
+  show('atkDown', true, (es, t) => `ATK Down: −${es.reduce((a, e) => a + e.n, 0)} damage on every hit (${es[0].name}), ${turns(t)}.`);
+  show('defDown', true, (es, t) => `Defense Down: takes +${es.reduce((a, e) => a + e.n, 0)} damage from the opponent's hits (${es[0].name}), ${turns(t)}.`);
+  show('cut', false, (es, t) => `Damage Cut: every hit taken is ${es.reduce((a, e) => a + e.n, 0)} lower (${es[0].name}), ${turns(t)}.`);
+  show('evade', false, es => `Evade: the next ${es[0].n} basic or Special hit${es[0].n > 1 ? 's' : ''} deal no damage. Noble Phantasms still land.`);
+  show('nextCard', false, es => `${es[0].name}: the next ${CARD[es[0].card]} win deals +${es[0].n}.`);
+  show('pierce', false, es => `${es[0].name}: the next win ignores defensive buffs (damage cut, Evade and similar).`, null);
+  show('noHeal', true, (es, t) => `Heal Block: can't heal (${es[0].name}), ${turns(t)}.`, null);
+  show('passiveOff', true, (es, t) => `Passive Seal: ${p.f.passive.name} is switched off (${es[0].name}), ${turns(t)}.`, null);
+  show('stun', true, () => `Stunned: this turn's action automatically loses.`, null);
+  show('petrify', true, () => `Petrified: can't play Buster this turn.`, null);
+  if (p.armor) out.push({ id: 'armor', n: p.armor, tip: `${p.f.trait.name}: takes ${p.armor} less damage from every hit${p.f.trait.armorExcept ? ` except ${CARD[p.f.trait.armorExcept]} hits` : ''}.` });
+  if (p.revives > 0) out.push({ id: 'revive', n: p.revives, tip: `${p.f.trait.name}: ${p.revives} revive${p.revives > 1 ? 's' : ''} left.` });
+  const surv = (p.f.trait && p.f.trait.survive) || p.f.passive.survive;
+  if (surv && !p.survived) out.push({ id: 'guts', tip: `${p.f.trait && p.f.trait.survive ? p.f.trait.name : p.f.passive.name}: survives the next lethal hit with 1 HP (once per battle).` });
+  return out;
+}
+
+function side(g, i) {
+  const p = g.p[i], f = p.f;
+  return {
+    id: f.id, name: f.name, cls: f.cls, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
+    np: p.np, mana: p.mana, maxMana: p.maxMana, crit: p.crit, seals: p.seals, effects: effectList(p, g),
+  };
+}
+
+// every button the player should see this turn, usable or greyed out with the reason
+function actionList(g, i) {
+  const p = g.p[i], f = p.f, legal = E.legalActions(g, i), has = a => legal.some(l => E.sameAct(l, a)), T = g.T;
+  if (E.stunned(p, T)) return [{ kind: 'stunned', type: 'X', title: 'Stunned', sub: 'Your action automatically loses this turn' }];
+  const pet = E.petrified(p, T) ? 'Petrified' : null, out = [];
+  const beat = { B: 'beats Quick', A: 'beats Buster', Q: 'beats Arts' };
+  for (const t of ['B', 'A', 'Q']) out.push({ kind: 'basic', type: t, title: `${CARD[t]} Attack`, sub: beat[t], blocked: has({ kind: 'basic', type: t }) ? null : pet || 'Blocked' });
+  const s = f.special;
+  out.push({ kind: 'sp', type: s.card, title: s.name, sub: `Special · ${CARD[s.card]} · ${s.cost} Mana`,
+    blocked: has({ kind: 'sp', type: s.card }) ? null : (pet && s.card === 'B' ? pet : `Needs ${s.cost} Mana`) });
+  const n = f.np;
+  if (n.modes) for (const m of Object.keys(n.modes)) out.push({ kind: 'np', type: m, title: `${n.name} (${CARD[m]})`, sub: 'Noble Phantasm · 100% NP', blocked: has({ kind: 'np', type: m }) ? null : 'Needs 100% NP' });
+  else out.push({ kind: 'np', type: n.card, title: n.name, sub: `Noble Phantasm · ${CARD[n.card]} · 100% NP`, blocked: has({ kind: 'np', type: n.card }) ? null : 'Needs 100% NP' });
+  out.push({ kind: 'seal', type: 'CS', title: 'Command Seal', sub: `Invincible this turn · ${p.seals} left`, blocked: has({ kind: 'seal', type: 'CS' }) ? null : 'No seals left' });
+  return out;
+}
+
+function actLabel(g, i, a) {
+  const p = g.p[i], f = p.f;
+  if (a.kind === 'np') return { title: f.np.name, sub: `NOBLE PHANTASM · ${CARD[a.type]}`, type: 'NP', card: a.type };
+  if (a.kind === 'sp') return { title: f.special.name, sub: `Special · ${CARD[a.type]}`, type: a.type, sp: true };
+  if (a.kind === 'seal') return { title: 'Command Seal', sub: 'Invincible', type: 'CS' };
+  if (a.kind === 'stunned') return { title: 'Stunned', sub: 'Automatically loses', type: 'X' };
+  return { title: `${CARD[a.type]} Attack`, sub: CARD[a.type], type: a.type };
+}
+
+function view(g, seat, pending, reveal) {
+  let rv = null;
+  if (reveal) {
+    const pick = a => (seat === 1 ? [a[1], a[0]] : a);
+    rv = { turn: reveal.turn, kind: reveal.kind, winner: reveal.winner < 0 ? -1 : reveal.winner === seat ? 'me' : 'opp', acts: pick(reveal.acts),
+      before: Object.fromEntries(Object.entries(reveal.before).map(([k, v]) => [k, pick(v)])),
+      events: reveal.events, announce: (reveal.announce || []).map(a => ({ side: a.side === seat ? 'me' : 'opp', text: a.text })) };
+  }
+  return { turn: g.T, over: g.over, winner: g.winner, seat, me: side(g, seat), opp: side(g, 1 - seat),
+    actions: g.over ? [] : actionList(g, seat), waiting: !!pending[seat], oppReady: !!pending[1 - seat], reveal: rv };
+}
+const snapshot = g => ({ hp: g.p.map(p => Math.max(0, p.hp)), np: g.p.map(p => p.np), mana: g.p.map(p => p.mana), crit: g.p.map(p => p.crit), seals: g.p.map(p => p.seals), art: g.p.map(art) });
+module.exports = { view, actLabel, art, snapshot };

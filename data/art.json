@@ -1,0 +1,382 @@
+{
+ "artoria": {
+  "front": "artoria.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "nero": {
+  "front": "nero.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "siegfried": {
+  "front": "siegfried.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "emiya": {
+  "front": "emiya.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "gilgamesh": {
+  "front": "gilgamesh.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "robin": {
+  "front": "robin.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "atalanta": {
+  "front": "atalanta.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "cu": {
+  "front": "cu.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "medusa": {
+  "front": "medusa.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "medea": {
+  "front": "medea.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "gilles": {
+  "front": "gilles.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "shakespeare": {
+  "front": "shakespeare.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "kojirou": {
+  "front": "kojirou.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "hassan": {
+  "front": "hassan.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "heracles": {
+  "front": "heracles.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "lancelot": {
+  "front": "lancelot.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "lubu": {
+  "front": "lubu.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "spartacus": {
+  "front": "spartacus.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "vlad": {
+  "front": "vlad.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "jeanne": {
+  "front": "jeanne.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "tamamo": {
+  "front": "tamamo.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "drake": {
+  "front": "drake.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "diarmuid": {
+  "front": "diarmuid.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "jack": {
+  "front": "jack.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "mordred": {
+  "front": "mordred.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "frankenstein": {
+  "front": "frankenstein.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "karna": {
+  "front": "karna.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "amakusa": {
+  "front": "amakusa.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "astolfo": {
+  "front": "astolfo.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "li_shuwen": {
+  "front": "li.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "angra": {
+  "front": "angra.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "iskandar": {
+  "front": "iskandar.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "hundred_faces": {
+  "front": "hundred_faces.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "vlad_extra": {
+  "front": "vladEXTRA.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "semiramis": {
+  "front": "semiramis.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "avicebron": {
+  "front": "avicebron.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "achilles": {
+  "front": "achilles.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ },
+ "chiron": {
+  "front": "chiron.png",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ]
+ }
+}

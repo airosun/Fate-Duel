@@ -1,56 +1,44 @@
-# Fate 1v1 Duel Battler
+# Fate/Duel
 
-Servant vs servant duel with Quick/Arts/Buster rock-paper-scissors. Design doc: see the "Fate 1v1 Duel Battler — Design Doc" artifact.
+A 1v1 servant battler. Each turn both Masters secretly pick an action:
 
-## Run locally
-```
+- **Buster Attack**, **Arts Attack** or **Quick Attack**. Buster beats Quick, Quick beats Arts, Arts beats Buster.
+  - Buster win: 1.2× ATK, banks 10% crit chance. Arts win: 1× ATK, +20% NP. Quick win: 0.9× ATK, +10% NP, banks 25% crit chance.
+  - Buster vs Buster is a clash (each side takes half the other's ATK, and it counts as a hit). Other matching pairs cancel out.
+- **Special**: each servant's own move, typed Buster/Arts/Quick, beats a basic attack of its type, costs Mana and has its own effect.
+- **Noble Phantasm**: at 100% NP. It always hits, unless the other Master uses a Command Seal.
+- **Command Seal** (3 per Master): replaces the servant's action; Invincible for the turn. The only way to stop a Noble Phantasm. No NP may ignore Invincibility.
+
+Crit chance banks from every source until a crit lands, then resets to 0. A crit is 1.5× (Oblivion Correction: 1.75×). NPs never crit.
+NP gauge: Arts and Quick wins, plus 5% per hit taken. Mana: max from the FGO Mana rank (E 2, D 3, C 4, B 5, A 6, EX 8), filled each servant's own way.
+Each servant has a passive that boosts their favored card, and their FGO class passives (see `CP` in `src/kits.js`).
+Win screen: **BATTLE FINISH**. A double KO is a Draw.
+
+Modes: Play vs CPU (adaptive strength, kept in the browser), rooms of up to 7 (duels with spectators), and the Holy Grail War (seven Masters, one per class, vs CPUs or in a room).
+
+## Run it
+
+```bash
 npm install
-npm start        # http://localhost:3000
-npm test         # rules tests
-npm run sim -- 1000   # balance simulator
+npm start           # http://localhost:3000
+npm test            # engine games for every servant + a duel and a war over sockets (needs socket.io-client)
+npm run sim -- 20   # CPU vs CPU, every pairing, prints win rates (add a CSV path to save them)
 ```
 
 ## Layout
-- `server.js` - Express + Socket.IO server (serves `public/`, the shared engine, and online rooms)
-- `src/server/rooms.js` - online room manager: codes, seats, hidden picks/actions, rematch, reconnect
-- `public/` - browser client (local hotseat duel: `js/app.js`, theme: `css/style.css`)
-- `public/art/` - servant art drop-in folder (see its README for file names)
-- `src/engine/constants.js` - every tuning number (card mults, NP gain, AP, seals, stat conversion)
-- `src/engine/engine.js` - pure rules engine: `createMatch`, `getLegalActions`, `validateAction`, `resolveTurn`
-- `src/data/servants.js` - servant definitions (prototype 4, **placeholder kits**; replace with your designs)
-- `test/engine.test.js` - rules tests (`npm test`)
-- `tools/simulate.js` - balance simulator (`npm run sim -- 1000`)
-- `src/engine/ai.js` - CPU opponent; `src/engine/difficulty.js` - adaptive difficulty
-- `tools/cpu-bench.js` - CPU strength curve and adaptive-difficulty check (`node tools/cpu-bench.js 300`)
 
-## Using the engine
-```js
-import { createMatch, resolveTurn } from './src/engine/engine.js';
-import { SERVANTS } from './src/data/servants.js';
-let state = createMatch(SERVANTS.artoria, SERVANTS.kojirou);
-const { state: next, log } = resolveTurn(state, [
-  { main: { type: 'attack', card: 'buster' }, seal: null },
-  { main: { type: 'skill', skillId: 'minds_eye' }, seal: 'heal' },
-]);
-```
-State is plain JSON (safe to send over Socket.IO). `resolveTurn` never mutates its input.
+| Path | What it is |
+| --- | --- |
+| `src/kits.js` | Every kit: stats (from FGO HP/ATK), Mana rank, passive, Mana gain, Special, Noble Phantasm, class passives |
+| `src/engine.js` | Rules and turn resolution (`RULES` holds the global numbers) |
+| `src/ai.js` | CPU: one-turn lookahead solved as a zero-sum game, blended with random play by strength |
+| `src/view.js` | What each player may see, action buttons, turn reveal |
+| `src/grailwar.js` | Holy Grail War: class draft, pairings, team HP |
+| `src/studio.js` | Portrait Studio storage (`STUDIO_KEY` to save; `DATABASE_URL` to keep framing across redeploys) |
+| `server.js` | Express + Socket.IO: CPU games, rooms, spectators, rematches, Holy Grail Wars |
+| `data/art.json` | Art file and size per servant |
+| `public/art/` | Servant art |
+| `public/icons/` | Card, status and UI icons (see `public/icons.js` for the file names) |
 
-Tuning experiments without editing files: `BASE_HP=1100 STAT_EXP=0.3 npm run sim -- 500`
-
-## Online play
-Online Duel → enter a Master name → Create Room (4-letter code + invite link `/?room=CODE`) or Join.
-- Rooms hold up to 7 people. The creator is the host; if they leave, host passes to the next member.
-- Members are either queued to battle or spectating. The host starts a duel with the first two
-  queued players; everyone else watches. "Return to Room" after a match is winner-stays-on: the
-  winner goes to the front of the queue and the loser to the back (a draw sends both back).
-- Duelists never see each other's pick or action early. Spectators see everything live:
-  servant browsing, action drafts and lock-ins.
-- The server validates every action. Refreshing the page rejoins your seat.
-- Rooms live in server memory, so a redeploy or a sleeping free-tier instance clears them.
-
-## Play vs CPU
-The CPU simulates each of its legal moves against a prediction of your next move
-(learned from the cards you've played this match) using the real engine, then picks
-by weighted chance, so it's never fully predictable. Its strength (0-1, shown as
-level 0-10) is saved in your browser and moves up after you win and down after you lose,
-settling where you win about half the time.
+Pages: `/` game, `/dex` Servant Dex (FGO ID order), `/studio` Portrait Studio.
+The old v1 game (AP and three skills per servant) is in the git history.

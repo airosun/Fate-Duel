@@ -1,12 +1,12 @@
 {
   "name": "fate-duel",
-  "version": "0.1.0",
-  "description": "Fate 1v1 servant duel battler — Quick/Arts/Buster rock-paper-scissors",
-  "type": "module",
+  "version": "2.0.0",
+  "description": "Fate/Duel: Buster / Arts / Quick servant battler with Specials, Noble Phantasms and Command Seals",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/*.test.js",
-    "sim": "node tools/simulate.js"
+    "test": "node tools/smoke.js",
+    "sim": "node tools/sim.js"
   },
   "license": "UNLICENSED",
   "engines": {
@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "express": "^4.22.3",
+    "pg": "^8.23.1",
     "socket.io": "^4.8.4"
   }
 }
