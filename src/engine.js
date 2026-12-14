@@ -7,7 +7,8 @@ const RULES = {
   NP_WIN: { B: 0, A: 20, Q: 10 },     // NP gauge for winning with the card
   CRIT_WIN: { B: 10, A: 0, Q: 25 },   // crit chance banked for winning with the card
   NP_HIT: 5,                          // NP gauge for taking a hit (Buster clashes count)
-  CRIT_MULT: 1.5,
+  CRIT_MULT: 1.5,                     // multiplies the card's own damage: Buster 1.8×, Arts 1.5×, Quick 1.35× ATK
+  CRIT_BONUS: { A: { np: 10 }, Q: { crit: 10 } }, // extra reward when an Arts or Quick win crits
   SEALS: 3,
   TURN_CAP: 150,                      // safety net for CPU-vs-CPU runs; real games never get near it
 };
@@ -251,17 +252,19 @@ function onWin(g, W, L, wa, la) {
   const T = g.T, c = wa.type, pa = pas(W, T), s = W.f.special, sp = wa.kind === 'sp';
   const base = Math.round(W.f.atk * RULES.MULT[c]);
   const label = actName(W, wa);
-  const { d } = hit(g, W, L, { base, kind: 'win', card: c, aAct: wa, dAct: la, label, ignoreDR: (sp && s.ignoreDR) || (pa.card === c && pa.winIgnoreDR) });
+  const { d, crit } = hit(g, W, L, { base, kind: 'win', card: c, aAct: wa, dAct: la, label, ignoreDR: (sp && s.ignoreDR) || (pa.card === c && pa.winIgnoreDR) });
   // the card's own reward (Arts: NP, Quick: NP + crit, Buster: crit)
   let np = RULES.NP_WIN[c];
   if (sp && c === A && s.win && s.win.artsNp) np = s.win.artsNp;
   if (c === A) np += W.f.cp.territoryCreation || 0;
   if (pa.card === c) np += pa.winNp || 0;
-  gainNp(g, W, np, `${CARD[c]} win`);
-  let cb = RULES.CRIT_WIN[c];
+  const cbonus = (crit && RULES.CRIT_BONUS[c]) || {};
+  if (cbonus.np) np += cbonus.np;
+  gainNp(g, W, np, `${CARD[c]} win${cbonus.np ? ' + critical' : ''}`);
+  let cb = RULES.CRIT_WIN[c] + (cbonus.crit || 0);
   if (c === Q) cb += W.f.cp.riding || 0;
   if (pa.card === c) cb += pa.winCrit || 0;
-  bankCrit(g, W, cb, `${CARD[c]} win`);
+  bankCrit(g, W, cb, `${CARD[c]} win${cbonus.crit ? ' + critical' : ''}`);
   if (pa.card === c) {
     if (pa.winHeal) heal(g, W, pa.winHeal, pa.name);
     if (pa.winManaDrain) gainMana(g, L, -pa.winManaDrain, pa.name);
