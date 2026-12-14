@@ -365,3 +365,9 @@ dialog p { line-height: 1.5; }
 img.tier-silver { filter: grayscale(1) brightness(1.35) contrast(1.05); }
 img.tier-bronze { filter: grayscale(1) sepia(1) saturate(1.8) hue-rotate(-14deg) brightness(.82); }
 img.tier-black { filter: grayscale(1) brightness(.32) contrast(1.4) drop-shadow(0 0 1px #ffffff88); }
+/* the opponent's bars mirror the player's: they fill from the right */
+#oppSide .lbl, #oppSide .npRow, #oppSide .manaBar, #oppSide .seals { flex-direction: row-reverse; }
+#oppSide .hp .fill, #oppSide .hp .ghost, #oppSide .npBar .nfill { left: auto; right: 0; }
+#oppSide .npPct { text-align: left; }
+#oppSide .floatNum { right: auto; left: 0; }
+#oppSide .floatNum.pairL { left: 52px; } #oppSide .floatNum.pairR { left: 0; }
