@@ -292,7 +292,7 @@ function drawControls(st) {
   $('#turn').textContent = st.over ? 'BATTLE FINISH' : `TURN ${st.turn}`;
   const acts = st.over ? [] : st.actions;
   $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.kind === 'basic' ? a.type : a.kind === 'sp' ? 'sp ' + a.type : a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
-      <span class="btnTitle">${icon(a.kind === 'np' ? 'NP' : a.kind === 'seal' ? 'CS' : a.kind === 'stunned' ? 'X' : a.type, 'btnIco')}${esc(a.title)}</span><small>${esc(a.blocked || a.sub)}</small></button>`).join('');
+      <span class="btnTitle">${icon(a.kind === 'seal' ? 'CS' : a.kind === 'stunned' ? 'X' : a.type, 'btnIco')}${esc(a.title)}</span><small>${esc(a.blocked || a.sub)}</small></button>`).join('');
   document.querySelectorAll('#actions button').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i]; if (a.blocked) return;
     socket.emit('act', { kind: a.kind, type: a.type, turn: st.turn });

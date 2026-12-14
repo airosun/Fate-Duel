@@ -2,7 +2,7 @@
 (function (root) {
   const ICONS = {
     // cards and actions
-    B: ['Buster.webp', 'B'], A: ['Arts.webp', 'A'], Q: ['Quick.webp', 'Q'], NP: ['noble phantasm.webp', 'NP'],
+    B: ['Buster.webp', 'B'], A: ['Arts.webp', 'A'], Q: ['Quick.webp', 'Q'],
     CS: ['command seal.webp', 'CS'], X: ['stun.webp', '✕'],
     // effects
     burn: ['burn.webp', '🔥'], poison: ['poison.webp', '☠'], curse: ['curse.webp', '✦'],
