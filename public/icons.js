@@ -1,22 +1,32 @@
-// Icon images live in public/icons/ (uploaded by hand). Until a file is there, a short text label stands in.
+// Icon images live in public/icons/. If a file is missing, a short text label stands in.
 (function (root) {
   const ICONS = {
     // cards and actions
-    B: ['buster.png', 'B'], A: ['arts.png', 'A'], Q: ['quick.png', 'Q'], NP: ['noble-phantasm.png', 'NP'],
-    CS: ['command-seal.png', 'CS'], X: ['stun.png', '✕'], cardBack: ['card-back.png', ''],
+    B: ['Buster.webp', 'B'], A: ['Arts.webp', 'A'], Q: ['Quick.webp', 'Q'], NP: ['noble phantasm.webp', 'NP'],
+    CS: ['command seal.webp', 'CS'], X: ['stun.webp', '✕'],
     // effects
-    burn: ['burn.png', '🔥'], poison: ['poison.png', '☠'], curse: ['curse.png', '✦'],
-    atkUp: ['atk-up.png', '⚔+'], atkDown: ['atk-down.png', '⚔−'], defDown: ['def-down.png', '⛨−'], cut: ['damage-cut.png', '⛨'],
-    evade: ['evade.png', '≋'], nextCard: ['buster-up.png', '↑'], pierce: ['ignore-defense.png', '⇥'], noHeal: ['heal-block.png', '✚✕'],
-    passiveOff: ['skill-seal.png', '⊘'], stun: ['stun.png', '✕'], petrify: ['petrify.png', '◆'],
-    armor: ['damage-cut.png', '⛨'], revive: ['guts.png', '♥'], guts: ['guts.png', '♥'],
-    crit: ['critical.png', '✸'], mana: ['mana.png', '◆'], resist: ['debuff-resist.png', '◎'],
+    burn: ['burn.webp', '🔥'], poison: ['poison.webp', '☠'], curse: ['curse.webp', '✦'],
+    atkUp: ['attack up.webp', '⚔+'], atkDown: ['attack down.webp', '⚔−'], defDown: ['defense down.webp', '⛨−'], cut: ['damage cut.webp', '⛨'],
+    evade: ['evade.webp', '≋'], nextCard: ['buster up.webp', '↑'], pierce: ['ignore defense.webp', '⇥'], noHeal: ['heal block.webp', '✚✕'],
+    passiveOff: ['skill seal.webp', '⊘'], stun: ['stun.webp', '✕'], petrify: ['petrify.webp', '◆'],
+    armor: ['damage cut.webp', '⛨'], revive: ['guts.webp', '♥'], guts: ['guts.webp', '♥'],
+    crit: ['critical chance.webp', '✸'], logo: ['holy grail.webp', ''],
   };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const url = f => 'icons/' + encodeURIComponent(f);
   // the image if it exists, else the stand-in text
-  function icon(id, cls = 'fxImg') {
-    const e = ICONS[id]; if (!e) return '';
-    return `<img class="${cls}" src="icons/${e[0]}" alt="${esc(e[1])}" onerror="this.outerHTML='<span class=&quot;icoTxt&quot;>${esc(e[1]).replace(/'/g, '&#39;')}</span>'">`;
+  function img(file, alt, cls, title) {
+    return `<img class="${cls}" src="${url(file)}" alt="${esc(alt)}"${title ? ` title="${esc(title)}"` : ''} onerror="this.outerHTML='<span class=&quot;icoTxt&quot;>${esc(alt).replace(/'/g, '&#39;')}</span>'">`;
   }
-  root.ICONS = ICONS; root.icon = icon;
+  function icon(id, cls = 'fxImg') { const e = ICONS[id]; return e ? img(e[0], e[1], cls) : ''; }
+  // class icon (saber.webp, archer.webp, …)
+  function classIcon(cls, c = 'clsIco') { return cls ? img(cls.toLowerCase() + '.webp', '', c, cls) : ''; }
+  // command card back: the servant's class in their rarity's color (4-5★ gold, 3★ silver, 1-2★ bronze, 0★ Avenger black)
+  function cardBackFile(cls, stars) {
+    const c = String(cls || 'saber').toLowerCase();
+    if (stars === 0 && c === 'avenger') return 'black avenger.webp';
+    return `${stars >= 4 ? 'gold' : stars === 3 ? 'silver' : 'bronze'} ${c}.webp`;
+  }
+  const cardBackUrl = (cls, stars) => url(cardBackFile(cls, stars));
+  root.ICONS = ICONS; root.icon = icon; root.classIcon = classIcon; root.cardBackUrl = cardBackUrl;
 })(window);

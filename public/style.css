@@ -203,8 +203,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .card3d { width: 160px; height: 226px; position: relative; transform-style: preserve-3d; transition: transform .6s ease; }
 .card3d.flipped { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; border: 2px solid #6c5a2c; }
-.face.back { background: radial-gradient(circle at 50% 40%, #24345c, #0a1020 70%); }
-.face.back::after { content: ''; position: absolute; inset: 7px; border: 1px solid #d8b45a55; border-radius: 8px; }
+.face.back { background: radial-gradient(circle at 50% 40%, #24345c, #0a1020 70%) center / cover no-repeat; overflow: hidden; }
+.face.back.locked::after { content: ''; position: absolute; inset: 0; background: #0009; border-radius: 10px; }
 .backImg { width: 64%; opacity: .9; }
 .face.back.locked { border-color: var(--gold); box-shadow: 0 0 18px #d8b45a88; }
 .face.back.locked .backImg { opacity: .3; position: absolute; }
@@ -349,3 +349,9 @@ dialog p { line-height: 1.5; }
   #battle .logBox { flex: 0 0 120px; min-height: 64px; margin: 0; overflow: auto; }
   #battle .logBox:not(.collapsed) { flex-basis: 30vh; }
 }
+
+.clsIco { width: 20px; height: 20px; object-fit: contain; vertical-align: -4px; margin-right: 5px; }
+.clsTag .clsIco { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }
+.clsIcoBig { width: 34px; height: 34px; object-fit: contain; display: block; margin: 0 auto 6px; }
+.rosterNo .clsIco { width: 16px; height: 16px; vertical-align: -3px; }
+.dexCard .clsIco { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }

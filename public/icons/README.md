@@ -1,24 +1,10 @@
 # Icons
 
-Drop icon images here with these file names (PNG, square, transparent background works best). Until a file is here, the game shows a short text stand-in.
+The game looks up icons here by file name (see `public/icons.js`). A missing file shows a short text stand-in.
 
-| File | Used for |
-| --- | --- |
-| holy-grail.png | Site logo and browser tab icon |
-| card-back.png | Back of the face-down command cards |
-| buster.png, arts.png, quick.png | Card icons on the action buttons |
-| noble-phantasm.png | Noble Phantasm button |
-| command-seal.png | Command Seal button and the 3 seal markers |
-| critical.png | Crit chance next to ATK |
-| burn.png, poison.png, curse.png | Damage-over-time effects |
-| atk-up.png, atk-down.png | ATK Up / ATK Down |
-| def-down.png | Defense Down |
-| damage-cut.png | Damage Cut (also Karna's and Achilles' armor) |
-| evade.png | Evade |
-| buster-up.png | "Next Buster win deals more" (Mordred) |
-| ignore-defense.png | Ignore defensive buffs (Kazikli Bey) |
-| heal-block.png | Heal Block |
-| skill-seal.png | Passive sealed (Enuma Elish) |
-| stun.png | Stun |
-| petrify.png | Petrify |
-| guts.png | Survive a lethal hit / revives left |
+- Cards and actions: `Buster.webp`, `Arts.webp`, `Quick.webp`, `command seal.webp`, `noble phantasm.webp` (not uploaded yet: the NP button shows "NP")
+- Effects: `burn`, `poison`, `curse`, `attack up`, `attack down`, `defense down`, `damage cut`, `evade`, `buster up`, `ignore defense`, `heal block`, `skill seal`, `stun`, `petrify`, `guts`, `critical chance` (all `.webp`)
+- Logo: `holy grail.webp`
+- Class icons: `<class>.webp` (saber, archer, …), shown beside every class name
+- Card backs: `<tier> <class>.webp`, chosen from the servant's rarity: 4-5★ gold, 3★ silver, 1-2★ bronze; Angra Mainyu (0★ Avenger) uses `black avenger.webp`.
+  Extra backs (beast draco/eresh/olga, urd, kiara moon cancer, archetype earth moon cancer…) are kept for servants added later.

@@ -101,7 +101,7 @@ function renderGrid() {
       <div class="sprite">${ART[sh.id] ? spr(ART[sh.id].front, 'pimg', frame(sh.id, 'base', 'card')) : ''}</div>
       ${n > 1 ? `<span class="formCount" title="${n} versions">${n}</span>` : ''}
       <span class="rosterNo">No.${sh.no}</span>
-      <h3>${esc(sh.name)}</h3><div class="clsTag">${esc(sh.cls)}</div><div class="stars">${stars(sh.stars)}</div>
+      <h3>${esc(sh.name)}</h3><div class="clsTag">${classIcon(sh.cls)}${esc(sh.cls)}</div><div class="stars">${stars(sh.stars)}</div>
     </div>`;
   }).join('') || '<div class="empty">No servants match.</div>';
   document.querySelectorAll('#grid .pickCard').forEach(el => el.onclick = () => {
@@ -117,7 +117,7 @@ function confirmPick(id, g) {
   let m = $('#confirm'); if (!m) { m = document.createElement('div'); m.id = 'confirm'; document.body.appendChild(m); }
   const picker = forms.length > 1 ? `<label class="formPick"><span>Version</span><select id="cForm">${forms.map(f => `<option value="${esc(f.id)}" ${f.id === id ? 'selected' : ''}>No.${f.no} · ${esc(f.name)} (${esc(f.cls)})</option>`).join('')}</select></label>` : '';
   m.innerHTML = `<div class="cpanel parch">
-    <div class="chead"><div><span class="rosterNo inline">No.${k.no} · ${esc(k.cls)} · ${stars(k.stars)}</span><h2>${esc(k.name)}</h2></div><button class="ghost" id="cClose">✕</button></div>
+    <div class="chead"><div><span class="rosterNo inline">${classIcon(k.cls)}No.${k.no} · ${esc(k.cls)} · ${stars(k.stars)}</span><h2>${esc(k.name)}</h2></div><button class="ghost" id="cClose">✕</button></div>
     ${picker}
     <div class="cbody">
       <div><div class="cbig">${a ? spr(a.front, 'pimg', frame(id, 'base', 'confirm')) : ''}</div></div>
@@ -176,14 +176,14 @@ socket.on('war', w => {
   const mcard = m => { const k = m.servant && m.servant !== '?' ? BY[m.servant] : null;
     return `<div class="mcard ${m.id === w.me ? 'me' : ''} ${m.out ? 'out' : ''}">${k ? face(k.id) : '<div class="faceWrap"></div>'}<div style="flex:1;min-width:0">
       <div class="mn">${esc(m.name)}${m.id === w.me ? ' (you)' : ''}${m.cpu ? ' · CPU' : ''}</div>
-      <div class="mc">${esc(m.cls || 'choosing a class…')}${k ? ` · ${esc(k.name)}` : m.servant === '?' ? ' · summoned' : ''}</div>
+      <div class="mc">${classIcon(m.cls)}${esc(m.cls || 'choosing a class…')}${k ? ` · ${esc(k.name)}` : m.servant === '?' ? ' · summoned' : ''}</div>
       <div class="teamHp" title="Team HP ${m.hp}%"><i style="width:${m.hp}%"></i></div>
       <div class="small">${m.out ? `Out · ${m.place}th` : m.place === 1 ? 'Grail winner' : `Team HP ${m.hp}% · ${m.record.w}W ${m.record.l}L ${m.record.d}D`}</div></div></div>`; };
   let head = '', body = '';
   if (w.stage === 'draft') {
     const myTurn = w.drafter === w.me;
     head = `<h2>Class draft</h2><p>${myTurn ? 'Your turn: claim a class.' : `${esc((M(w.drafter) || {}).name)} is choosing a class…`}</p>`;
-    if (myTurn) body = `<div class="classGrid">${['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker'].map(c => `<button data-cls="${c}" class="${w.taken.includes(c) ? 'taken' : ''}" ${w.taken.includes(c) ? 'disabled' : ''}>${c}</button>`).join('')}</div>`;
+    if (myTurn) body = `<div class="classGrid">${['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker'].map(c => `<button data-cls="${c}" class="${w.taken.includes(c) ? 'taken' : ''}" ${w.taken.includes(c) ? 'disabled' : ''}>${classIcon(c, 'clsIcoBig')}${c}</button>`).join('')}</div>`;
   } else if (w.stage === 'servants') head = `<h2>Summoning</h2><p>Waiting for the other Masters to summon their servants…</p>`;
   else if (w.stage === 'over') {
     const win = M(w.winner);
@@ -228,7 +228,7 @@ function sideHTML(s, player, mine) {
   const fx = s.effects.map(e => `<span class="fx ${e.debuff ? 'bad' : 'good'} fx-${e.id}" data-tip="${esc(e.tip)}" tabindex="0" role="button" aria-label="${esc(e.tip)}">${fxBody(e)}</span>`).join('');
   return `
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
-    <div class="cname">${esc(s.name)}<small>${esc(s.cls)}</small></div>
+    <div class="cname">${classIcon(s.cls)}${esc(s.name)}<small>${esc(s.cls)}</small></div>
     <div class="who"><div class="pwrap ${s.np >= 100 ? 'npReady' : ''} ${s.effects.map(e => 'has-' + e.id).join(' ')}">${spr(s.art.img, 'portrait pimg', frame(s.id, 'base', 'battle'))}<div class="fxs">${fx}</div></div></div>
     <div class="statRow"><span>ATK <b>${s.atk}</b></span><span class="critTag" data-tip="Crit chance on your next win. It keeps banking until a crit lands, then resets." tabindex="0">${icon('crit')} Crit <b class="critnum">${s.crit}%</b></span></div>
     <div class="lbl hpLbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
@@ -267,7 +267,11 @@ function animateBars(el, from, to) {
 }
 
 // ---------- center stage ----------
-function cardBack(el, locked) { const b = el.querySelector('.back'); b.innerHTML = `${icon('cardBack', 'backImg')}${locked ? '<span class="lk">LOCKED IN</span>' : ''}`; b.classList.toggle('locked', locked); }
+function cardBack(el, locked, id) {
+  const b = el.querySelector('.back'), k = BY[id];
+  b.style.backgroundImage = k ? `url("${cardBackUrl(k.cls, k.stars)}")` : '';
+  b.innerHTML = locked ? '<span class="lk">LOCKED IN</span>' : ''; b.classList.toggle('locked', locked);
+}
 function cardFront(el, act, art, id) {
   const f = el.querySelector('.front');
   f.className = `face front ${act.type}`;
@@ -276,7 +280,7 @@ function cardFront(el, act, art, id) {
 function resetStage(st) {
   $('#resultBanner').classList.add('hidden'); document.querySelector('.cards').classList.remove('ended');
   for (const k of ['me', 'opp']) { $(`#${k}Slot`).className = 'slot'; $(`#${k}Card`).classList.remove('flipped'); }
-  cardBack($('#meCard'), !!st.waiting); cardBack($('#oppCard'), !!st.oppReady);
+  cardBack($('#meCard'), !!st.waiting, st.me && st.me.id); cardBack($('#oppCard'), !!st.oppReady, st.opp && st.opp.id);
   $('#burst').className = ''; $('#burst').textContent = '';
 }
 function callout(a) { const c = document.createElement('div'); c.className = 'callout ' + a.side; c.textContent = a.text; $(a.side === 'me' ? '#meSide' : '#oppSide').appendChild(c); setTimeout(() => c.remove(), 2600); }
@@ -293,7 +297,7 @@ function drawControls(st) {
     const a = acts[+b.dataset.i]; if (a.blocked) return;
     socket.emit('act', { kind: a.kind, type: a.type, turn: st.turn });
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
-    cardBack($('#meCard'), true);
+    cardBack($('#meCard'), true, st.me.id);
   });
   const spec = !!st.spectating, war = !!st.warFight;
   $('#actions').classList.toggle('hidden', spec);
@@ -342,7 +346,7 @@ async function playReveal(st) {
   $('#turn').textContent = `TURN ${rv.turn}`;
   $('#actions').innerHTML = ''; $('#after').classList.add('hidden');
   $('#status').textContent = 'Reveal!';
-  resetStage({ waiting: true, oppReady: true });
+  resetStage({ waiting: true, oppReady: true, me: prev.me, opp: prev.opp });
   cardFront($('#meCard'), rv.acts[0], b.art[0], prev.me.id); cardFront($('#oppCard'), rv.acts[1], b.art[1], prev.opp.id);
   await wait(350);
   $('#meCard').classList.add('flipped'); $('#oppCard').classList.add('flipped');
