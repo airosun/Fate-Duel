@@ -32,8 +32,8 @@ function effectList(p, g) {
   show('petrify', true, () => `Petrified: can't play Buster this turn.`, null);
   if (p.armor) out.push({ id: 'armor', n: p.armor, tip: `${p.f.trait.name}: takes ${p.armor} less damage from every hit${p.f.trait.armorExcept ? ` except ${CARD[p.f.trait.armorExcept]} hits` : ''}.` });
   if (p.revives > 0) out.push({ id: 'revive', n: p.revives, tip: `${p.f.trait.name}: ${p.revives} revive${p.revives > 1 ? 's' : ''} left.` });
-  const surv = (p.f.trait && p.f.trait.survive) || p.f.passive.survive;
-  if (surv && !p.survived) out.push({ id: 'guts', tip: `${p.f.trait && p.f.trait.survive ? p.f.trait.name : p.f.passive.name}: survives the next lethal hit with 1 HP (once per battle).` });
+  const surv = (p.f.trait && p.f.trait.survive) || p.f.passive.survive || p.f.cp.dataPreservation;
+  if (surv && !p.survived) out.push({ id: 'guts', tip: `${p.f.trait && p.f.trait.survive ? p.f.trait.name : p.f.passive.survive ? p.f.passive.name : 'Spirit Origin Data Preservation'}: survives the next lethal hit with 1 HP (once per battle).` });
   return out;
 }
 

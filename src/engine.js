@@ -34,7 +34,7 @@ function ustat(g, p, key, n = 1) { const st = stat(g, p); if (!st || !n) return;
 function makePlayer(f) {
   const cp = f.cp;
   return {
-    f, hp: f.hp, maxHp: f.hp, np: 0, mana: Math.min(f.maxMana, (f.mana.start || 0) + (cp.independentAction || 0)), maxMana: f.maxMana,
+    f, hp: f.hp, maxHp: f.hp, np: cp.cradleStars || 0, mana: Math.min(f.maxMana, (f.mana.start || 0) + (cp.independentAction || 0)), maxMana: f.maxMana,
     crit: cp.presenceConcealment || 0, seals: RULES.SEALS, fx: [], dots: [], mem: {},
     revives: (f.trait && f.trait.revives) || 0, survived: false, armor: (f.trait && f.trait.armor) || 0,
     dmgTurn: 0, healTurn: 0, hitTurn: false, takenTurn: 0, takenPrev: 0, dealtTurn: 0, inv: false, hist: [],
@@ -87,7 +87,7 @@ function addFx(g, p, e) { p.fx.push(e); }
 // a debuff from src: the target's Magic Resistance may stop it (Item Construction lowers that chance)
 function debuff(g, src, p, label, apply) {
   if (p.hp <= 0) return false;
-  const chance = Math.max(0, (p.f.cp.magicResistance || 0) + ((p.f.cp.coreOfGoddess || {}).resist || 0) - (src.f.cp.itemConstruction || 0));
+  const chance = Math.max(0, (p.f.cp.magicResistance || 0) + ((p.f.cp.coreOfGoddess || {}).resist || 0) + (p.f.cp.outerRealm || 0) - (src.f.cp.itemConstruction || 0));
   if (chance > 0 && g.rng() * 100 < chance) { announce(g, p, `Resist! ${nameOf(p)}'s Magic Resistance stops ${label}.`); ustat(g, p, 'Debuffs resisted'); return false; }
   apply(); return true;
 }
@@ -155,6 +155,8 @@ function hit(g, att, def, o) {
     if (nc) { add(nc.name, nc.n); att.fx = att.fx.filter(e => e !== nc); }
   }
   if (att.f.cp.coreOfGoddess && o.kind !== 'extra' && o.kind !== 'clash') add('Core of the Goddess', att.f.cp.coreOfGoddess.dmg);
+  if (att.f.cp.godArmament && o.kind === 'win') add('God-Given Armament', att.f.cp.godArmament);
+  if (att.f.cp.tamLin && def.f.gender === 'Male' && o.kind !== 'extra') add('Tam Lin', att.f.cp.tamLin);
   const takeMore = pas(def, T).takeMoreFrom; if (takeMore && takeMore.card === o.card) add(pas(def, T).name, takeMore.n);
   let crit = false;
   if (o.kind === 'win' && att.crit > 0 && g.rng() * 100 < att.crit) {
@@ -166,7 +168,8 @@ function hit(g, att, def, o) {
   // defense: Evade, damage cuts and armor (Noble Phantasms are never evaded)
   const pierce = o.kind === 'win' && att.fx.find(e => e.id === 'pierce');
   if (pierce) { att.fx = att.fx.filter(e => e !== pierce); parts.push(`ignores defensive buffs (${pierce.name})`); }
-  const ev = !pierce && o.kind !== 'np' && def.fx.find(e => e.id === 'evade' && e.n > 0);
+  let ev = !pierce && o.kind !== 'np' && def.fx.find(e => e.id === 'evade' && e.n > 0);
+  if (ev && d > 0 && att.f.cp.faeEyes && g.rng() * 100 < att.f.cp.faeEyes) { announce(g, att, `Fae Eyes! ${nameOf(att)} sees through the Evade.`); ev = null; }
   if (ev && d > 0) { ev.n--; if (!ev.n) def.fx = def.fx.filter(e => e !== ev); announce(g, def, `Evade! ${nameOf(def)} dodges ${o.label}.`); ustat(g, def, 'Hits evaded'); d = 0; }
   const ignore = o.ignoreDR;
   if (d > 0 && !ignore) {
@@ -191,9 +194,9 @@ function hit(g, att, def, o) {
   // Battle Continuation / Unyielding Will: once per battle, a lethal hit leaves them at 1 HP
   const gb = def.hp <= 0 && def.fx.find(e => e.id === 'guts');
   if (gb) { def.fx = def.fx.filter(e => e !== gb); def.hp = gb.n || 1; announce(g, def, `Guts! ${nameOf(def)} hangs on with ${def.hp} HP (${gb.name}).`); ustat(g, def, 'Guts used'); }
-  const surv = (def.f.trait && def.f.trait.survive) || pas(def, T).survive;
+  const surv = (def.f.trait && def.f.trait.survive) || pas(def, T).survive || def.f.cp.dataPreservation;
   if (def.hp <= 0 && surv && !def.survived) {
-    def.survived = true; def.hp = 1; announce(g, def, `${nameOf(def)} refuses to fall! (${def.f.trait && def.f.trait.survive ? def.f.trait.name : def.f.passive.name})`); ustat(g, def, 'Lethal hits survived');
+    def.survived = true; def.hp = 1; announce(g, def, `${nameOf(def)} refuses to fall! (${def.f.trait && def.f.trait.survive ? def.f.trait.name : pas(def, T).survive ? def.f.passive.name : 'Spirit Origin Data Preservation'})`); ustat(g, def, 'Lethal hits survived');
   }
   return { d, crit };
 }
@@ -283,6 +286,11 @@ function onWin(g, W, L, wa, la) {
     if (w.np) gainNp(g, W, w.np, s.name);
     if (w.stun && L.hp > 0 && g.rng() * 100 < w.stun) debuff(g, W, L, 'Charm', () => { addFx(g, L, { id: 'charm', start: T + 1, until: T + 1, name: s.name }); announce(g, L, `Charmed! ${nameOf(L)}'s next action automatically loses.`); });
   }
+  const cw = W.f.cp;
+  if (cw.houzaishin) bankCrit(g, W, cw.houzaishin, 'Houzaishin');
+  if (cw.thundercloud) heal(g, W, cw.thundercloud, 'Thundercloud Devourer');
+  if (cw.nagaFang) addDot(g, W, L, { kind: 'poison', x: cw.nagaFang.x, t: cw.nagaFang.t }, "Nāga's Poison Fang");
+  if (cw.meltyHeart && c === A && L.np > 0) { const b = L.np; L.np = Math.max(0, L.np - cw.meltyHeart); emit(g, `${nameOf(L)} loses ${b - L.np}% NP (Melty Heart).`); }
   if (W.f.mana.on === 'win') gainMana(g, W, 1, W.f.mana.name);
   if (L.f.mana.on === 'lose') gainMana(g, L, 1, L.f.mana.name);
 }
@@ -344,6 +352,8 @@ function resolve(g, acts) {
     for (const d of p.dots) if (d.start <= T && d.left > 0 && p.hp > 0) { selfDmg(g, p, d.x, DOT[d.kind]); d.left--; const o = P[d.by]; if (o && o !== p) ustat(g, o, `${DOT[d.kind]} damage dealt`, d.x); }
     p.dots = p.dots.filter(d => d.left > 0);
     if (p.f.cp.selfRestoration) gainNp(g, p, p.f.cp.selfRestoration);
+    if (p.f.cp.southernStar && p.hp > 0) bankCrit(g, p, p.f.cp.southernStar, 'Star of the Southern Sky');
+    if (p.f.cp.enshrinedMaiden && p.hp > 0) heal(g, p, p.f.cp.enshrinedMaiden, 'Maiden of the Enshrined Deity');
   }
   for (let i = 0; i < 2; i++) {
     const p = P[i], o = P[1 - i], m = p.f.mana, c = cardOf(acts[i]);

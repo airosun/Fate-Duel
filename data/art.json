@@ -538,5 +538,225 @@
    0.22,
    0.36
   ]
+ },
+ "bhima": {
+  "front": "bhima.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "duryodhana": {
+  "front": "duryodhana.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "durga": {
+  "front": "durga.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "medusa_saber": {
+  "front": "medusa saber.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "aesc": {
+  "front": "aesc the savior.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "artoria_caster_summer": {
+  "front": "artoria caster berserker.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "suzuka_summer": {
+  "front": "suzuka gozen vacay.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "chloe": {
+  "front": "chloe von einzbern.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "yaraandoo": {
+  "front": "cnoc na riabh yaraandoo.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "melusine": {
+  "front": "melusine.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "barghest": {
+  "front": "udk barghest.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "cait_cu": {
+  "front": "cait cu cerpriestess.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "wandjina": {
+  "front": "wandjina.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "ptolemaios": {
+  "front": "ptolemaios.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "zenjubou": {
+  "front": "sugitani zenjubo.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "theseus": {
+  "front": "theseus.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "takeda": {
+  "front": "takeda shingen.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "shinpachi": {
+  "front": "nagakura shinpachi.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "magoichi": {
+  "front": "saika magoichi.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "kenshin": {
+  "front": "uesugi kenshin.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
  }
 }
