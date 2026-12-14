@@ -229,7 +229,7 @@ function sideHTML(s, player, mine) {
   return `
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${classIcon(s.cls, 'clsIco', BY[s.id] && BY[s.id].stars)}${esc(s.name)}</div>
-    <div class="who"><div class="pwrap ${s.np >= 100 ? 'npReady' : ''} ${s.effects.map(e => 'has-' + e.id).join(' ')}">${spr(s.art.img, 'portrait pimg', frame(s.id, 'base', 'battle'))}<div class="fxs">${fx}</div></div></div>
+    <div class="who"><div class="pwrap ${s.np >= 100 ? 'npReady' : ''} ${s.effects.map(e => 'has-' + e.id).join(' ')}">${spr(s.art.img, 'portrait pimg', frame(s.id, 'base', 'battle'))}${s.effects.filter(e => ['burn', 'poison', 'curse'].includes(e.id)).map(e => `<div class="aura ${e.id}"></div>`).join('')}<div class="fxs">${fx}</div></div></div>
     <div class="statRow"><span>ATK <b>${s.atk}</b></span><span class="critTag" data-tip="Crit chance on your next win. It keeps banking until a crit lands, then resets." tabindex="0">${icon('crit')} Crit <b class="critnum">${s.crit}%</b></span></div>
     <div class="lbl hpLbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
     <div class="hp"><div class="ghost" style="width:${pct}%"></div><div class="fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}" style="width:${pct}%"></div></div>
@@ -242,7 +242,7 @@ function sideHTML(s, player, mine) {
 }
 function drawSides(st) { $('#meSide').innerHTML = sideHTML(st.me, st.names[st.seat], !st.spectating); $('#oppSide').innerHTML = sideHTML(st.opp, st.names[1 - st.seat], false); }
 function floatNum(el, diff, slot = '') {
-  if (!diff) return; const host = el.querySelector('.hpLbl'); if (!host) return;
+  if (!diff) return; const host = el.querySelector('.pwrap'); if (!host) return;
   const f = document.createElement('div'); f.className = 'floatNum ' + (diff < 0 ? 'loss' : 'gain') + (slot ? ' ' + slot : ''); f.textContent = (diff > 0 ? '+' : '−') + Math.abs(diff);
   host.appendChild(f); setTimeout(() => f.remove(), 1900);
 }
@@ -284,7 +284,14 @@ function resetStage(st) {
   $('#burst').className = ''; $('#burst').textContent = '';
 }
 function callout(a) { const c = document.createElement('div'); c.className = 'callout ' + a.side; c.textContent = a.text; $(a.side === 'me' ? '#meSide' : '#oppSide').appendChild(c); setTimeout(() => c.remove(), 2600); }
-function burst(txt, cls = '') { const b = $('#burst'); b.textContent = txt; b.className = ''; void b.offsetWidth; b.className = 'go ' + cls; }
+// the burst text shrinks to fit the stage: long Noble Phantasm names wrap onto two lines at most
+function burst(txt, cls = '') {
+  const b = $('#burst'), w = Math.min(document.querySelector('.cards').clientWidth * 0.9, 440);
+  const longest = Math.max(...txt.split(' ').map(x => x.length)), n = txt.length;
+  const size = Math.max(14, Math.min(32, w / (Math.max(longest, Math.ceil(n / 2)) * 0.82)));
+  b.style.setProperty('--bs', size.toFixed(1) + 'px');
+  b.textContent = txt; b.className = ''; void b.offsetWidth; b.className = 'go ' + cls;
+}
 function npFlash() { const f = $('#npFlash'); f.className = ''; void f.offsetWidth; f.className = 'go'; }
 
 // ---------- controls & log ----------
