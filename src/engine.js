@@ -73,6 +73,7 @@ function critBonus(cp, card) {
   let b = (cp.thousandEyes || 0) + (cp.dragonsPath ? cp.dragonsPath.crit : 0) + (cp.becomingEvil ? cp.becomingEvil.crit : 0)
     + (cp.executor || 0) + (cp.beastAuthority || 0) + (cp.waterside || 0) + (cp.heroReform ? cp.heroReform.crit : 0) + (cp.mentalMod ? cp.mentalMod.crit : 0);
   if (card === B) b += cp.tiLuQiangJi || 0;
+  if (card === A && cp.magicShow) b += cp.magicShow.crit;
   return b;
 }
 function bankCrit(g, p, n, why) {
@@ -98,12 +99,12 @@ function addFx(g, p, e) { p.fx.push(e); }
 function debuff(g, src, p, label, apply) {
   if (p.hp <= 0) return false;
   const cp = p.f.cp, mental = label === 'Stun' || label === 'Charm';
-  if ((label === 'Charm' && cp.loveGod) || (label === 'Passive Seal' && cp.ventriloquism) || ((label === 'Poison' || label === 'Burn') && cp.primitiveLimbs) || (label === 'Poison' && cp.poisonImmune)) { announce(g, p, `Immune! ${nameOf(p)} can't be hit with ${label}.`); return false; }
+  if ((label === 'Charm' && cp.loveGod) || (label === 'Passive Seal' && cp.ventriloquism) || ((label === 'Poison' || label === 'Burn') && cp.primitiveLimbs) || (label === 'Poison' && cp.poisonImmune) || (label === 'Charm' && (cp.ironFaith || cp.midsummerDream)) || (label === 'Curse' && cp.midsummerDream)) { announce(g, p, `Immune! ${nameOf(p)} can't be hit with ${label}.`); return false; }
   const sc = src.f.cp;
   if (sc.negaMessiah || (label === 'Poison' && sc.mentalCorrPoison)) { apply(); return true; }
-  const chance = Math.max(0, (cp.magicResistance || 0) + (cp.huangBond ? cp.huangBond.resist : 0) + (cp.mentalMod ? cp.mentalMod.resist : 0) + ((cp.coreOfGoddess || {}).resist || 0) + (cp.outerRealm || 0) - (cp.ephemeralFruit ? cp.ephemeralFruit.resistDown : 0)
+  const chance = Math.max(0, (cp.magicResistance || 0) + (cp.huangBond ? cp.huangBond.resist : 0) + (cp.mentalMod ? cp.mentalMod.resist : 0) + (cp.altereactor || 0) + (cp.fairyContract || 0) - (cp.masochist ? cp.masochist.resistDown : 0) + ((cp.coreOfGoddess || {}).resist || 0) + (cp.outerRealm || 0) - (cp.ephemeralFruit ? cp.ephemeralFruit.resistDown : 0)
     + (mental ? (cp.indepManifest || 0) + (cp.baptismalRite || 0) + (cp.mentalCorrPoison ? cp.mentalCorrPoison.mental : 0) : 0)
-    - (sc.itemConstruction || 0) - (sc.karakuri ? sc.karakuri.ic : 0));
+    - (sc.itemConstruction || 0) - (sc.karakuri ? sc.karakuri.ic : 0) - (sc.fairyContract || 0));
   if (chance > 0 && g.rng() * 100 < chance) { announce(g, p, `Resist! ${nameOf(p)}'s Magic Resistance stops ${label}.`); ustat(g, p, 'Debuffs resisted'); return false; }
   apply(); return true;
 }
@@ -169,7 +170,7 @@ function hit(g, att, def, o) {
     if (c === B) add('Madness Enhancement', att.f.cp.madness || 0);
     if (c === B && att.f.cp.becomingEvil) add('Becoming Evil', att.f.cp.becomingEvil.dmg);
     const ca = att.f.cp;
-    if (c === A) { add('Inn Creation', ca.innCreation || 0); add('Veteran', ca.veteran ? ca.veteran.dmg : 0); add('Hero of Reform (Strange)', ca.heroReform ? ca.heroReform.dmg : 0); }
+    if (c === A) { add('Inn Creation', ca.innCreation || 0); add('Veteran', ca.veteran ? ca.veteran.dmg : 0); add('Hero of Reform (Strange)', ca.heroReform ? ca.heroReform.dmg : 0); add('Magic Show Field', ca.magicShow ? ca.magicShow.dmg : 0); }
     if (c === B) add('Omnipotent Wisdom', ca.omnipotentWisdom || 0);
     if (c === Q) { add("Kuna's Spell", ca.kunaSpell || 0); add('Karakuri Construction', ca.karakuri ? ca.karakuri.dmg : 0); }
     if (o.aAct.kind === 'sp') { const s = att.f.special; add(s.name, s.dmg || 0); if (s.vs && def.f.traits.includes(s.vs.trait)) add(`${s.name} vs ${s.vs.trait}`, s.vs.n); }
@@ -178,6 +179,7 @@ function hit(g, att, def, o) {
   }
   if (att.f.cp.coreOfGoddess && o.kind !== 'extra' && o.kind !== 'clash') add('Core of the Goddess', att.f.cp.coreOfGoddess.dmg);
   if (att.f.cp.loveGod && o.kind !== 'extra' && o.kind !== 'clash') add('Core of the Love God', att.f.cp.loveGod.dmg);
+  if (att.f.cp.masochist && debuffed(att, g.T)) add("Masochistic Medium's Nature", att.f.cp.masochist.dmg);
   if (att.f.cp.godArmament && o.kind === 'win') add('God-Given Armament', att.f.cp.godArmament);
   if (att.f.cp.tamLin && def.f.gender === 'Male' && o.kind !== 'extra') add('Tam Lin', att.f.cp.tamLin);
   const takeMore = pas(def, T).takeMoreFrom; if (takeMore && takeMore.card === o.card) add(pas(def, T).name, takeMore.n);
@@ -198,6 +200,7 @@ function hit(g, att, def, o) {
   if (d > 0 && !ignore) {
     if (!pierce) { const cut = sumFx(def, 'cut', T); if (cut) { add('damage cut', -Math.min(cut, d)); } }
     if (def.armor && def.f.trait && def.f.trait.armorExcept !== o.card) add(def.f.trait.name, -Math.min(def.armor, Math.max(0, d)));
+    if (def.f.cp.ironFaith && o.card === B) add('Iron Faith', -Math.min(def.f.cp.ironFaith, Math.max(0, d)));
     if (def.f.cp.selfModSummer) add('Self-Modification', -Math.min(def.f.cp.selfModSummer, Math.max(0, d)));
     const g2 = pas(def, T).guardOnCard; if (g2 && cardOf(o.dAct || {}) === g2.card) add(pas(def, T).name, -Math.min(g2.n, Math.max(0, d)));
   } else if (d > 0 && ignore) parts.push('ignores damage reduction');
@@ -235,6 +238,7 @@ function npHit(g, i, act, blocked) {
   announce(g, att, `${n.name}!`);
   const st = stat(g, att); if (st) st.npUses++;
   if (!blocked && n.removeBuffs) removeBuffs(g, def, n.name);
+  if (!blocked && n.removeGuts && def.fx.some(e => e.id === 'guts')) { def.fx = def.fx.filter(e => e.id !== 'guts'); announce(g, def, `${n.name} removes ${nameOf(def)}'s Guts.`); }
   let base = n.dmg;
   if (n.reflect) base = Math.max(n.reflect.min, n.reflect.mult * att.takenPrev);
   if (n.missingPer) base += Math.floor((att.maxHp - Math.max(0, att.hp)) / n.missingPer);
@@ -245,7 +249,7 @@ function npHit(g, i, act, blocked) {
     if (blocked) { announce(g, def, `Invincible! The Command Seal stops ${n.name}.`); ustat(g, def, 'Noble Phantasms stopped'); }
     else {
       if (base > 0) {
-      let bonus = (mode.bonus || 0) + (att.f.cp.divinity || 0) + (att.f.cp.dragonsPath ? att.f.cp.dragonsPath.np : 0);
+      let bonus = (mode.bonus || 0) + (att.f.cp.divinity || 0) + (att.f.cp.npStrength || 0) + (att.f.cp.dragonsPath ? att.f.cp.dragonsPath.np : 0);
       if (n.vs && ((n.vs.trait && def.f.traits.includes(n.vs.trait)) || (n.vs.id && def.f.id === n.vs.id) || (n.vs.cls && [].concat(n.vs.cls).includes(def.f.cls)))) bonus += n.vs.n;
       if (n.vsPoisoned && def.dots.some(d => d.kind === 'poison' && d.left > 0)) bonus += n.vsPoisoned;
       const card = act.type;
