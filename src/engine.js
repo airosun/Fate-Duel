@@ -98,7 +98,7 @@ function addFx(g, p, e) { p.fx.push(e); }
 // a debuff from src: the target's Magic Resistance may stop it (Item Construction lowers that chance)
 function debuff(g, src, p, label, apply) {
   if (p.hp <= 0) return false;
-  const cp = p.f.cp, mental = label === 'Stun' || label === 'Charm';
+  const cp = p.f.cp, mental = label === 'Stun' || label === 'Charm' || label === 'Sleep';
   if ((label === 'Charm' && cp.loveGod) || (label === 'Passive Seal' && cp.ventriloquism) || ((label === 'Poison' || label === 'Burn') && cp.primitiveLimbs) || (label === 'Poison' && cp.poisonImmune) || (label === 'Charm' && (cp.ironFaith || cp.midsummerDream)) || (label === 'Curse' && cp.midsummerDream)) { announce(g, p, `Immune! ${nameOf(p)} can't be hit with ${label}.`); return false; }
   const sc = src.f.cp;
   if (sc.negaMessiah || (label === 'Poison' && sc.mentalCorrPoison)) { apply(); return true; }
@@ -131,7 +131,7 @@ function cleanse(g, p, why) {
 
 // ---------- actions ----------
 // { kind: 'basic'|'sp'|'np'|'seal'|'stunned', type: 'B'|'A'|'Q'|'CS'|'X' }
-const stunned = (p, T) => hasFx(p, 'stun', T) || hasFx(p, 'charm', T) || hasFx(p, 'bind', T);
+const stunned = (p, T) => hasFx(p, 'stun', T) || hasFx(p, 'charm', T) || hasFx(p, 'bind', T) || hasFx(p, 'sleep', T);
 const petrified = (p, T) => hasFx(p, 'petrify', T);
 function legalActions(g, i) {
   const p = g.p[i], T = g.T, acts = [];
@@ -244,7 +244,7 @@ function npHit(g, i, act, blocked) {
   if (n.missingPer) base += Math.floor((att.maxHp - Math.max(0, att.hp)) / n.missingPer);
   if (n.perMana) { const m = att.mana; base += m * n.perMana; if (m) { att.mana = 0; emit(g, `${nameOf(att)} pours ${m} Mana into ${n.name}.`); } }
   // a no-damage NP can still debuff the opponent (Zhuge Liang, Mozart)
-  const oppFx = n.atkDown || mode.atkDown || n.defDown || n.dot || n.noHeal || n.npDrain || n.manaDrainAll || n.passiveOff || n.stun || n.bind || n.charm;
+  const oppFx = n.atkDown || mode.atkDown || n.defDown || n.dot || n.noHeal || n.npDrain || n.manaDrainAll || n.passiveOff || n.stun || n.bind || n.charm || n.sleep;
   if (base > 0 || oppFx) {
     if (blocked) { announce(g, def, `Invincible! The Command Seal stops ${n.name}.`); ustat(g, def, 'Noble Phantasms stopped'); }
     else {
@@ -264,6 +264,7 @@ function npHit(g, i, act, blocked) {
       if (n.manaDrainAll && def.mana) gainMana(g, def, -def.mana, n.name);
       if (n.passiveOff) debuff(g, att, def, 'Passive Seal', () => { addFx(g, def, { id: 'passiveOff', start: T + 1, until: T + n.passiveOff, name: n.name }); emit(g, `${nameOf(def)}'s ${def.f.passive.name} is sealed for ${n.passiveOff} turns.`); });
       if (n.stun && def.hp > 0 && g.rng() * 100 < n.stun) debuff(g, att, def, 'Stun', () => { addFx(g, def, { id: 'stun', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Stunned! ${nameOf(def)}'s next action automatically loses.`); });
+      if (n.sleep && def.hp > 0 && g.rng() * 100 < n.sleep) debuff(g, att, def, 'Sleep', () => { addFx(g, def, { id: 'sleep', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Asleep! ${nameOf(def)}'s next action automatically loses.`); });
       if (n.bind && def.hp > 0 && g.rng() * 100 < n.bind) debuff(g, att, def, 'Bind', () => { addFx(g, def, { id: 'bind', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Bound! ${nameOf(def)}'s next action automatically loses.`); });
       if (n.charm && def.hp > 0 && g.rng() * 100 < n.charm) debuff(g, att, def, 'Charm', () => { addFx(g, def, { id: 'charm', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Charmed! ${nameOf(def)}'s next action automatically loses.`); });
       if (n.kill && def.hp > 0 && def.hp <= n.kill.at && g.rng() * 100 < n.kill.chance - (def.f.cp.indepManifest || 0)) { def.hp = 0; announce(g, def, `Instant death! ${n.name} finishes ${nameOf(def)}.`); ustat(g, att, 'Instant kills'); }

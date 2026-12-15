@@ -1337,8 +1337,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "romulus": {
   "front": "romulus.webp",
@@ -1348,8 +1347,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "georgios": {
   "front": "georgios.webp",
@@ -1359,8 +1357,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "teach": {
   "front": "edward teach.webp",
@@ -1370,8 +1367,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "boudica": {
   "front": "boudica.webp",
@@ -1381,8 +1377,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "ushiwakamaru": {
   "front": "ushiwakamaru.webp",
@@ -1392,8 +1387,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "alexander": {
   "front": "alexander.webp",
@@ -1403,8 +1397,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "marie": {
   "front": "marie antoinette.webp",
@@ -1414,8 +1407,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "martha": {
   "front": "martha.webp",
@@ -1425,8 +1417,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "andersen": {
   "front": "hans christian andersen.webp",
@@ -1436,8 +1427,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "mephistopheles": {
   "front": "mephistopheles.webp",
@@ -1447,8 +1437,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "mozart": {
   "front": "wolfgang amadeus mozart.webp",
@@ -1458,8 +1447,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "zhuge_liang": {
   "front": "zhuge liang.webp",
@@ -1469,8 +1457,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "cu_caster": {
   "front": "cu chulainn caster.webp",
@@ -1480,8 +1467,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "karna_santa": {
   "front": "karna santa.webp",
@@ -1491,8 +1477,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "muramasa": {
   "front": "senji muramasa.webp",
@@ -1502,8 +1487,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "kagekiyo": {
   "front": "taira no kagekiyo.webp",
@@ -1513,8 +1497,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "kiichi": {
   "front": "kiichi hogen.webp",
@@ -1524,8 +1507,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "caren": {
   "front": "amor caren.webp",
@@ -1535,8 +1517,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "galatea": {
   "front": "galatea.webp",
@@ -1546,8 +1527,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "miss_crane": {
   "front": "miss crane.webp",
@@ -1557,8 +1537,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "mixa": {
   "front": "mysterious idol x alter.webp",
@@ -1568,8 +1547,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "morgan": {
   "front": "morgan.webp",
@@ -1579,8 +1557,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "barghest_saber": {
   "front": "barghest.webp",
@@ -1590,8 +1567,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "baobhan_sith": {
   "front": "baobhan sith.webp",
@@ -1601,19 +1577,17 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "melusine_lancer": {
-  "front": "melusine lancer.webp",
+  "front": "melusine.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "percival": {
   "front": "percival.webp",
@@ -1623,8 +1597,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "koyanskaya_light": {
   "front": "koyanskaya of light.webp",
@@ -1634,8 +1607,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "habetrot": {
   "front": "habetrot.webp",
@@ -1645,8 +1617,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "oberon": {
   "front": "oberon.webp",
@@ -1656,30 +1627,27 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "okita_alter": {
-  "front": "okita soji alter.webp",
+  "front": "okita soji alter saber.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "anastasia_viy": {
-  "front": "anastasia viy.webp",
+  "front": "anastasia & viy.webp",
   "w": 512,
   "h": 724,
   "box": [
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "charlotte_caster": {
   "front": "charlotte corday caster.webp",
@@ -1689,8 +1657,7 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  },
  "davinci_ruler": {
   "front": "leonardo da vinci ruler.webp",
@@ -1700,7 +1667,6 @@
    0.5,
    0.22,
    0.36
-  ],
-  "pending": true
+  ]
  }
 }

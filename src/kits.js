@@ -996,7 +996,7 @@ const K = [
     passive: { name: 'Ending of Dreams', text: 'Buster Attack deals +2 damage.', card: 'B', winDmg: 2 },
     mana: { name: 'Evening Shroud', text: '+1 Mana every time he wins an exchange.', on: 'win' },
     special: { name: 'Morning Lark', card: 'A', cost: 4, dmg: 0, use: { np: 30 }, text: 'Charges 30% NP when used.' },
-    np: { name: 'Rye Rhyme Goodfellow', card: 'B', dmg: 32, removeBuffs: true, stun: 40, text: "Removes the opponent's buffs before the hit. 40% chance to put them to Sleep (works like Stun)." } },
+    np: { name: 'Rye Rhyme Goodfellow', card: 'B', dmg: 32, removeBuffs: true, sleep: 40, text: "Removes the opponent's buffs before the hit. 40% chance to put them to Sleep: their next action automatically loses." } },
   { id: 'okita_alter', no: 317, name: 'Okita Souji (Alter)', cls: 'Saber', stars: 5, pro: 'they/them', gender: 'Unknown', fav: 'Q', fgoHp: 13635, fgoAtk: 12465, manaRank: 'B',
     classP: [['magicResistance', 'A'], ['independentAction', 'A']],
     passive: { name: 'Majinken', text: 'Quick wins deal +1 damage and bank +10% crit chance.', card: 'Q', winDmg: 1, winCrit: 10 },
