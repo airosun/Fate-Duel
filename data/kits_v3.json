@@ -298,7 +298,7 @@
     "name": "Invictus Spiritus EX",
     "cd": 10,
     "icon": "guts",
-    "text": "Guts (7 HP) (3 times, 6 turns); when Guts triggers (6 turns): [NP damage +20% (6 turns); remove own debuffs]; chance of chance-based buffs +40% (6 turns); NP gain +50% (6 turns)",
+    "text": "Guts (4 HP) (3 times, 6 turns); when Guts triggers (6 turns): [NP damage +20% (6 turns); remove own debuffs]; chance of chance-based buffs +40% (6 turns); NP gain +50% (6 turns)",
     "effects": [
      {
       "who": "self",
@@ -308,7 +308,7 @@
        "unknown"
       ],
       "kind": "guts",
-      "hp": 7
+      "hp": 4
      },
      {
       "who": "self",
@@ -1381,7 +1381,7 @@
     "name": "Ath nGabla A",
     "cd": 6,
     "icon": "guts",
-    "text": "Guts (32 HP) (1 time, 5 turns); ATK up to +30% (more as HP drops) (3 turns)",
+    "text": "Guts (16 HP) (1 time, 5 turns); ATK up to +30% (more as HP drops) (3 turns)",
     "effects": [
      {
       "who": "self",
@@ -1391,7 +1391,7 @@
        "unknown"
       ],
       "kind": "guts",
-      "hp": 32
+      "hp": 16
      },
      {
       "who": "self",
@@ -1407,11 +1407,11 @@
     "name": "Protection from Arrows B",
     "cd": 5,
     "icon": "evade",
-    "text": "Evade (3 times); DEF +16% (3 turns)",
+    "text": "Evade (3 times, 3 turns); DEF +16% (3 turns)",
     "effects": [
      {
       "who": "self",
-      "turns": -1,
+      "turns": 3,
       "times": 3,
       "kind": "evade"
      },
@@ -2192,7 +2192,7 @@
     "name": "Endurance of the Three Hundred A+",
     "cd": 6,
     "icon": "guts",
-    "text": "Guts (70 HP) (1 time, 5 turns); when Guts triggers (3 turns): [ATK +20% (3 turns)]",
+    "text": "Guts (35 HP) (1 time, 5 turns); when Guts triggers (3 turns): [ATK +20% (3 turns)]",
     "effects": [
      {
       "who": "self",
@@ -2202,7 +2202,7 @@
        "unknown"
       ],
       "kind": "guts",
-      "hp": 70
+      "hp": 35
      },
      {
       "who": "self",
@@ -2382,7 +2382,7 @@
     "name": "Septem Colles EX",
     "cd": 7,
     "icon": "guts",
-    "text": "Guts (37 HP) (1 time, 3 turns); Buster +30% (3 turns); ATK +20% (3 turns); chance of chance-based buffs +40% (3 turns); healing received +100% (3 turns)",
+    "text": "Guts (18 HP) (1 time, 3 turns); Buster +30% (3 turns); ATK +20% (3 turns); chance of chance-based buffs +40% (3 turns); healing received +100% (3 turns)",
     "effects": [
      {
       "who": "self",
@@ -2392,7 +2392,7 @@
        "unknown"
       ],
       "kind": "guts",
-      "hp": 37
+      "hp": 18
      },
      {
       "who": "self",
@@ -2552,7 +2552,7 @@
     "name": "Battle Continuation A",
     "cd": 7,
     "icon": "guts",
-    "text": "Guts (32 HP) (1 time, 5 turns)",
+    "text": "Guts (16 HP) (1 time, 5 turns)",
     "effects": [
      {
       "who": "self",
@@ -2562,7 +2562,7 @@
        "unknown"
       ],
       "kind": "guts",
-      "hp": 32
+      "hp": 16
      }
     ]
    }
@@ -2874,7 +2874,7 @@
     "name": "Nourishment for the Battlefield A+",
     "cd": 6,
     "icon": "guts",
-    "text": "Guts (31 HP) (1 time, 5 turns); max HP +25 (5 turns)",
+    "text": "Guts (16 HP) (1 time, 5 turns); max HP +25 (5 turns)",
     "effects": [
      {
       "who": "self",
@@ -2884,7 +2884,7 @@
        "unknown"
       ],
       "kind": "guts",
-      "hp": 31
+      "hp": 16
      },
      {
       "who": "self",
@@ -3395,11 +3395,11 @@
     "name": "Beautiful Princess A",
     "cd": 6,
     "icon": "invul",
-    "text": "Invincible (3 times); heal 3 HP each turn (5 turns)",
+    "text": "Invincible (3 times, 3 turns); heal 3 HP each turn (5 turns)",
     "effects": [
      {
       "who": "self",
-      "turns": -1,
+      "turns": 3,
       "times": 3,
       "kind": "invincible"
      },

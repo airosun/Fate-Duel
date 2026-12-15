@@ -9,7 +9,9 @@ const CARD = { B: 'Buster', A: 'Arts', Q: 'Quick' };
 const TRAIT_NAMES = { dragon: 'Dragon', roman: 'Roman', wildbeast: 'Wild Beast', divinity: 'Divinity', humanoid: 'Humanoid', king: 'King', riding: 'Riding',
   saberface: 'Saberface', arthur: 'Arthur', greekmythologymales: 'Greek Mythology Male', demonic: 'Demonic', oni: 'Oni' };
 
-const SERVANTS = RAW.map(k => ({ ...k, tset: new Set(k.traits.map(t => t.toLowerCase().replace(/[^a-z]/g, ''))) }));
+// skill cooldowns are FGO's × CD_MULT: one exchange per turn would otherwise let defensive skills (Evade, Guts) come back far too often
+const CD_MULT = 2;
+const SERVANTS = RAW.map(k => ({ ...k, skills: k.skills.map(s => ({ ...s, fgoCd: s.cd, cd: Math.round(s.cd * CD_MULT) })), tset: new Set(k.traits.map(t => t.toLowerCase().replace(/[^a-z]/g, ''))) }));
 const BY_ID = Object.fromEntries(SERVANTS.map(s => [s.id, s]));
 
 // traits an effect in the roster looks for
@@ -36,4 +38,4 @@ function publicKit(s) {
   };
 }
 const PUBLIC = SERVANTS.map(publicKit).sort((a, b) => a.no - b.no);
-module.exports = { SERVANTS, BY_ID, PUBLIC, CARD, TRAIT_NAMES, TRAIT_TIPS };
+module.exports = { CD_MULT, SERVANTS, BY_ID, PUBLIC, CARD, TRAIT_NAMES, TRAIT_TIPS };

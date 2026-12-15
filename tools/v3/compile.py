@@ -48,6 +48,18 @@ def scale_heals(k):
     for s in k['skills']: walk(s['effects'])
     walk(k['np']['effects']); walk(k['bond']['effects'])
 
+# Defensive buffs, tuned so they can't stall a duel: Guts revives with half its HP-scaled amount, and an
+# Evade / Invincible that only counts uses ("3 times") also wears off after 3 turns.
+GUTS_SCALE = 0.5
+def tame_defense(k):
+    def walk(lst):
+        for e in lst or []:
+            if e['kind'] == 'guts' and e.get('hp', 0) > 1: e['hp'] = max(1, round(e['hp'] * GUTS_SCALE))
+            if e['kind'] in ('evade', 'invincible') and e.get('turns', -1) == -1 and e.get('times', -1) > 0: e['turns'] = 3
+            walk(e.get('effects')); walk(e.get('then'))
+    for s in k['skills']: walk(s['effects'])
+    walk(k['np']['effects'])
+
 def strip_oc(lst):
     for e in lst:
         e.pop('oc', None); e.pop('ocVs', None)
@@ -60,7 +72,7 @@ def main(src, manual):
     for k in K:
         no = k['no']; m = MAN.get(str(no), {})
         d = json.load(open(f'/tmp/atljp/{no}.json'))
-        k = copy.deepcopy(k); scale_heals(k)
+        k = copy.deepcopy(k); scale_heals(k); tame_defense(k)
         traits = [t['name'] for t in d['traits']]
         text = {'skills': [m.get(f's{i + 1}') or f"{pretty(R.effects(s['effects'], k))}" for i, s in enumerate(k['skills'])],
                 'np': pretty(R.effects(k['np']['effects'], k, np=True)), 'bond': m.get('bond') or pretty(R.effects(k['bond']['effects'], k)),
