@@ -8,7 +8,9 @@ const CARD = { B: 'Buster', A: 'Arts', Q: 'Quick' };
 // same class order as the Spirit Origin List filter
 const CLASSES = ['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker', 'Ruler', 'Avenger', 'Moon Cancer', 'Alter Ego', 'Foreigner', 'Pretender', 'Shielder', 'Beast'];
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, warMode = null;
+let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, warMode = null, WAR_CLASSES = ['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker'];
+let selSkills = new Set(), selTurn = 0;   // skills picked for this turn
+const skillIco = (ic, cls = 'skIco') => ic ? `<img class="${cls}" src="icons/skills/${encodeURIComponent(ic)}.webp" alt="" onerror="this.style.visibility='hidden'">` : `<span class="${cls}"></span>`;
 let shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, opened = false, reported = null;
 
 const screens = ['home', 'room', 'select', 'war', 'battle'];
@@ -31,7 +33,7 @@ const showLevel = () => { $('#cpuLevel').textContent = `CPU level ${Math.round(g
 showLevel();
 
 fetch('/api/kits').then(r => r.json()).then(d => {
-  KITS = d.kits.slice(); BY = Object.fromEntries(KITS.map(k => [k.id, k])); ART = d.art; TRAIT_TIPS = d.traitTips || {};
+  KITS = d.kits.slice(); BY = Object.fromEntries(KITS.map(k => [k.id, k])); ART = d.art; TRAIT_TIPS = d.traitTips || {}; if (d.warClasses) WAR_CLASSES = d.warClasses;
   const classes = [...CLASSES, ...[...new Set(KITS.map(k => k.cls))].filter(c => !CLASSES.includes(c))];
   $('#classFilter').innerHTML = '<option value="">All classes</option>' + classes.map(c => `<option>${c}</option>`).join('');
   renderGrid();
@@ -44,7 +46,7 @@ $('#warBtn').onclick = () => socket.emit('cpuWar', { name: nameVal() });
 $('#createBtn').onclick = () => socket.emit('create', { name: nameVal() });
 $('#joinBtn').onclick = () => socket.emit('join', { name: nameVal(), code: $('#code').value });
 $('#howBtn').onclick = () => $('#how').showModal();
-// Random: roll here and show who came up before confirming (Amakusa still gets to pick a hand)
+// Random: roll here and show who came up before confirming
 const rollRandom = () => { const pool = KITS.filter(k => !warMode || k.cls === warMode.cls); return pool[(Math.random() * pool.length) | 0].id; };
 $('#randomBtn').onclick = () => confirmPick(rollRandom(), null, { random: true });
 $('#search').oninput = renderGrid; $('#classFilter').onchange = renderGrid; $('#starFilter').onchange = renderGrid;
@@ -79,12 +81,11 @@ function resetBattle() { shown = null; queued = null; animating = false; lastAni
 
 // ---------- servant select ----------
 function kitBlock(k) {
-  const s = k.special, n = k.np;
+  const n = k.np;
   return `<div class="kit">
-    <div><b>${esc(k.passive.name)}</b> <span class="kt">Unique Passive</span><br>${esc(k.passive.text)}</div>
-    <div><b>${esc(k.mana.name)}</b> <span class="kt">Mana · max ${k.maxMana} (rank ${esc(k.manaRank)})</span><br>${esc(k.mana.text)}</div>
-    <div><b>${esc(s.name)}</b> ${tag(s.card)} <span class="kt">Special · ${s.cost} Mana</span><br>${esc(s.text)}</div>
-    <div><b>${esc(n.name)}</b> ${n.card === 'A/B' ? tag('A') + ' / ' + tag('B') : tag(n.card)} <span class="kt">Noble Phantasm${n.dmg ? ` · ${n.dmg} damage` : ''}</span><br>${esc(n.text)}</div>
+    ${k.skills.map((s, i) => `<div class="skRow">${skillIco(s.icon)}<div><b>${esc(s.name)}</b> <span class="kt">Skill ${i + 1} · Cooldown ${s.cd}</span><br>${esc(s.text)}</div></div>`).join('')}
+    <div><b>${esc(n.name)}</b> ${tag(n.card)} <span class="kt">Noble Phantasm${n.dmg ? ` · ${n.dmg} damage before buffs` : ''}</span><br>${esc(n.text)}</div>
+    <div><b>${esc(k.bond.name)}</b> <span class="kt">Unique Passive (Bond CE)</span><br>${esc(k.bond.text)}</div>
     <div class="cpList">${k.classPassives.map(c => `<b>${esc(c.name)}</b>: ${esc(c.text)}`).join('<br>')}</div>
   </div>`;
 }
@@ -94,7 +95,7 @@ function groups() {
   for (const g of out) g.main = g.forms.find(f => f.groupDefault) || g.forms[0];
   return out;
 }
-const kitMatches = (k, q, c, s) => (!q || [k.name, k.passive.name, k.special.name, k.np.name, k.cls].some(x => x.toLowerCase().includes(q))) && (!c || k.cls === c) && (s === '' || k.stars === +s);
+const kitMatches = (k, q, c, s) => (!q || [k.name, k.bond.name, k.np.name, k.cls, ...k.skills.map(x => x.name)].some(x => x.toLowerCase().includes(q))) && (!c || k.cls === c) && (s === '' || k.stars === +s);
 function renderGrid() {
   if (!KITS.length) return;
   $('#randomBtn').classList.toggle('picked', myPick === 'random');
@@ -123,22 +124,19 @@ function confirmPick(id, g, opt = {}) {
   const forms = warMode ? g.forms.filter(f => f.cls === warMode.cls) : g.forms;
   let m = $('#confirm'); if (!m) { m = document.createElement('div'); m.id = 'confirm'; document.body.appendChild(m); }
   const picker = !opt.random && forms.length > 1 ? `<label class="formPick"><span>Version</span><select id="cForm">${forms.map(f => `<option value="${esc(f.id)}" ${f.id === id ? 'selected' : ''}>No.${f.no} · ${esc(f.name)} (${esc(f.cls)})</option>`).join('')}</select></label>` : '';
-  const ch = k.choice, cur = pickChoice[id] || (ch && ch.options[0].id);
-  const choiceHTML = ch ? `<div class="choicePick"><span class="kt">${esc(ch.label)}</span>${ch.options.map(o => `<label class="choiceOpt ${o.id === cur ? 'on' : ''}"><input type="radio" name="cChoice" value="${esc(o.id)}" ${o.id === cur ? 'checked' : ''}><b>${esc(o.name)}</b><small>${esc(o.text)}</small></label>`).join('')}</div>` : '';
+  const choiceHTML = '';
   m.innerHTML = `<div class="cpanel parch">
     <div class="chead"><div>${opt.random ? '<span class="randTag">🎲 Random pick</span>' : ''}<span class="rosterNo inline">${classIcon(k.cls, 'clsIco', k.stars)}No.${k.no} · ${stars(k.stars)}</span><h2>${esc(k.name)}</h2></div><button class="ghost" id="cClose">✕</button></div>
     ${picker}${choiceHTML}
     <div class="cbody">
       <div><div class="cbig">${a ? spr(a.front, 'pimg', frame(id, 'base', 'confirm')) : ''}</div></div>
-      <div><div class="statline"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana</span><span>Favored ${tag(k.fav)}</span></div>${traitsHTML(k)}${kitBlock(k)}</div>
+      <div><div class="statline"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.deathRate}%</b> death rate</span></div>${traitsHTML(k)}${kitBlock(k)}</div>
     </div>
     <div class="cfoot"><button class="ghost" id="cCancel">Back</button>${opt.random ? '<button class="ghost" id="cReroll">🎲 Re-roll</button>' : ''}<button class="primary" id="cOk">Choose ${esc(k.name)}</button></div></div>`;
   const close = () => { m.classList.add('hidden'); document.removeEventListener('keydown', key); };
   const key = e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.tagName !== 'SELECT') $('#cOk').click(); };
   $('#cClose').onclick = $('#cCancel').onclick = close; m.onclick = e => { if (e.target === m) close(); };
-  const hand = () => { const r = m.querySelector('input[name="cChoice"]:checked'); return r ? r.value : undefined; };
-  m.querySelectorAll('input[name="cChoice"]').forEach(r => r.onchange = () => { pickChoice[id] = r.value; m.querySelectorAll('.choiceOpt').forEach(l => l.classList.toggle('on', l.contains(m.querySelector('input[name="cChoice"]:checked')))); });
-  $('#cOk').onclick = () => { close(); myPick = opt.random ? 'random' : id; socket.emit(warMode ? 'warPick' : 'pick', { id, random: !!opt.random, hand: hand() }); renderGrid(); };
+  $('#cOk').onclick = () => { close(); myPick = opt.random ? 'random' : id; socket.emit(warMode ? 'warPick' : 'pick', { id, random: !!opt.random }); renderGrid(); };
   if ($('#cReroll')) $('#cReroll').onclick = () => { document.removeEventListener('keydown', key); confirmPick(rollRandom(), null, opt); };
   if ($('#cForm')) $('#cForm').onchange = e => { document.removeEventListener('keydown', key); confirmPick(e.target.value, g, opt); };
   document.addEventListener('keydown', key); m.classList.remove('hidden'); ($('#cForm') || $('#cOk')).focus();
@@ -195,7 +193,7 @@ socket.on('war', w => {
   if (w.stage === 'draft') {
     const myTurn = w.drafter === w.me;
     head = `<h2>Class draft</h2><p>${myTurn ? 'Your turn: claim a class.' : `${esc((M(w.drafter) || {}).name)} is choosing a class…`}</p>`;
-    if (myTurn) body = `<div class="classGrid">${['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker'].map(c => `<button data-cls="${c}" class="${w.taken.includes(c) ? 'taken' : ''}" ${w.taken.includes(c) ? 'disabled' : ''}>${classIcon(c, 'clsIcoBig')}${c}</button>`).join('')}</div>`;
+    if (myTurn) body = `<div class="classGrid">${WAR_CLASSES.map(c => `<button data-cls="${c}" class="${w.taken.includes(c) ? 'taken' : ''}" ${w.taken.includes(c) ? 'disabled' : ''}>${classIcon(c, 'clsIcoBig')}${c}</button>`).join('')}</div>`;
   } else if (w.stage === 'servants') head = `<h2>Summoning</h2><p>Waiting for the other Masters to summon their servants…</p>`;
   else if (w.stage === 'over') {
     const win = M(w.winner);
@@ -230,11 +228,12 @@ function kitToggle(el) { kitOpen[el.dataset.side] = el.open; }
 function kitHTML(s, key) {
   const k = BY[s.id]; if (!k) return '';
   const open = kitOpen[key] ?? false;
-  return `<details class="kitBox" data-side="${key}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.special.name)} · ${esc(k.np.name)}</summary>${kitBlock(k)}</details>`;
+  return `<details class="kitBox" data-side="${key}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · skills, ${esc(k.np.name)}, ${esc(k.bond.name)}</summary>${kitBlock(k)}</details>`;
 }
-const fxBody = e => `${icon(e.icon || e.id)}${e.n !== undefined && e.n !== null ? `<b>${esc(e.n)}</b>` : ''}${e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : ''}`;
-const manaPips = (n, max) => `<div class="manaBar" title="Mana ${n}/${max}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-const sealsHTML = (n, max = 3) => `<div class="seals" title="Command Seals: ${n} left">${Array.from({ length: max }, (_, i) => i).map(i => `<span class="sealIco ${i < n ? '' : 'used'}">${icon('CS', 'fxImg')}</span>`).join('')}<span>Command Seals</span></div>`;
+const fxBody = e => `${icon(e.icon || e.id)}${e.n !== undefined && e.n !== null ? `<b>${esc(e.n)}</b>` : ''}${e.t ? `<span class="fxT" title="turns / uses left">${esc(e.t)}</span>` : ''}`;
+const sealsHTML = (n, max = 3, cd = 0) => `<div class="seals" title="Command Seals: ${n} left">${Array.from({ length: max }, (_, i) => i).map(i => `<span class="sealIco ${i < n ? '' : 'used'}">${icon('CS', 'fxImg')}</span>`).join('')}<span>Command Seals${cd > 0 && n > 0 ? ` · ready in ${cd}` : ''}</span></div>`;
+// the servant's three skills with their cooldowns (tap one in the action bar to use it this turn)
+const skillStrip = s => `<div class="skStrip">${s.skills.map(k => `<span class="skPip ${k.cd > 0 ? 'cd' : ''}" data-tip="${esc(`${k.name} · Cooldown ${k.maxCd}${k.cd > 0 ? ` · ready in ${k.cd}` : ' · ready'}: ${k.text}`)}" tabindex="0">${skillIco(k.icon, 'skImg')}${k.cd > 0 ? `<b class="skCd">${k.cd}</b>` : ''}</span>`).join('')}</div>`;
 function sideHTML(s, player, mine) {
   const pct = 100 * s.hp / s.maxHp;
   const fx = s.effects.map(e => `<span class="fx ${e.debuff ? 'bad' : 'good'} fx-${e.id}" data-tip="${esc(e.tip)}" tabindex="0" role="button" aria-label="${esc(e.tip)}">${fxBody(e)}</span>`).join('');
@@ -248,9 +247,8 @@ function sideHTML(s, player, mine) {
     <div class="hp"><div class="ghost" style="width:${pct}%"></div><div class="fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}" style="width:${pct}%"></div></div>
     <div class="lbl"><span>NP gauge</span></div>
     <div class="npRow ${s.np >= 100 ? 'full' : ''}"><div class="npBar"><div class="nfill" style="width:${s.np}%"></div></div><span class="npPct">${s.np}%</span></div>
-    <div class="lbl"><span>Mana</span><span class="mnum">${s.mana} / ${s.maxMana}</span></div>
-    ${manaPips(s.mana, s.maxMana)}
-    ${sealsHTML(s.seals, s.maxSeals)}
+    ${skillStrip(s)}
+    ${sealsHTML(s.seals, s.maxSeals, s.sealCd)}
     ${kitHTML(s, mine ? 'me' : 'opp')}`;
 }
 function drawSides(st) { $('#meSide').innerHTML = sideHTML(st.me, st.names[st.seat], !st.spectating); $('#oppSide').innerHTML = sideHTML(st.opp, st.names[1 - st.seat], false); }
@@ -283,8 +281,6 @@ function animateBars(el, from, to, crit) {
   row.querySelector('.nfill').style.width = to.np + '%'; row.querySelector('.npPct').textContent = to.np + '%';
   row.classList.remove('gain'); void row.offsetWidth; if (to.np > from.np) row.classList.add('gain'); row.classList.toggle('full', to.np >= 100);
   el.querySelector('.pwrap').classList.toggle('npReady', to.np >= 100);
-  el.querySelectorAll('.manaBar i').forEach((d, i) => { const on = i < to.mana, was = d.classList.contains('on'); d.classList.toggle('on', on); if (on && !was) { d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); } });
-  el.querySelector('.mnum').textContent = `${to.mana} / ${to.maxMana}`;
   el.querySelector('.critnum').textContent = `${to.crit}%`;
   el.querySelectorAll('.seals .sealIco').forEach((d, i) => d.classList.toggle('used', i >= to.seals));
 }
@@ -295,10 +291,10 @@ function cardBack(el, locked, id) {
   b.style.backgroundImage = k ? `url("${cardBackUrl(k.clsArt || k.cls, k.stars)}")` : '';
   b.innerHTML = locked ? '<span class="lk">LOCKED IN</span>' : ''; b.classList.toggle('locked', locked);
 }
-function cardFront(el, act, art, id) {
+function cardFront(el, act, art, id, skills) {
   const f = el.querySelector('.front');
   f.className = `face front ${act.type}`;
-  f.innerHTML = `${act.sp ? '<div class="spTag">SPECIAL</div>' : ''}<div class="faceWrap">${spr(art.img, 'pimg', frame(id, 'base', 'face'))}</div><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
+  f.innerHTML = `${skills && skills.length ? `<div class="spTag skTag">${skills.map(k => skillIco(k.icon, 'skMini')).join('')}</div>` : ''}<div class="faceWrap">${spr(art.img, 'pimg', frame(id, 'base', 'face'))}</div><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
   fitFace(f);
 }
 // shrink a revealed card's name (and subtitle) until it fits inside the card on any screen
@@ -340,11 +336,19 @@ function npFlash() { const f = $('#npFlash'); f.className = ''; void f.offsetWid
 function drawControls(st) {
   $('#turn').textContent = st.over ? 'BATTLE FINISH' : `TURN ${st.turn}`;
   const acts = st.over ? [] : st.actions;
-  $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.kind === 'basic' ? a.type : a.kind === 'sp' ? 'sp ' + a.type : a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
-      <span class="btnTitle">${icon(a.kind === 'seal' ? 'CS' : a.kind === 'stunned' ? 'X' : a.type, 'btnIco')}${esc(a.title)}</span><small>${esc(a.blocked || a.sub)}</small></button>`).join('');
-  document.querySelectorAll('#actions button').forEach(b => b.onclick = () => {
-    const a = acts[+b.dataset.i]; if (a.blocked) return;
-    socket.emit('act', { kind: a.kind, type: a.type, turn: st.turn });
+  if (selTurn !== st.turn) { selSkills = new Set(); selTurn = st.turn; }
+  for (const k of [...selSkills]) if (!st.me.skills[k] || !st.me.skills[k].ready) selSkills.delete(k);
+  // an NP card that only exists with a skill (Circuit Connect) brings that skill along
+  const shownActs = acts.filter(a => a.needsSkill === null || a.needsSkill === undefined || selSkills.has(a.needsSkill));
+  const skillRow = st.over || st.spectating ? '' : `<div class="skillBar"><span class="skLbl">Skills <small>fire before the cards flip</small></span>${st.me.skills.map((k, j) => `<button class="skBtn ${selSkills.has(j) ? 'on' : ''}" data-sk="${j}" ${st.waiting || !k.ready ? 'disabled' : ''} title="${esc(`${k.name} · Cooldown ${k.maxCd}: ${k.text}`)}">${skillIco(k.icon, 'skImg')}<span class="skName">${esc(k.name)}</span><small>${k.ready ? (selSkills.has(j) ? 'Will use' : 'Ready') : k.cd > 0 ? `Ready in ${k.cd}` : 'Sealed'}</small></button>`).join('')}</div>
+    <div class="skDesc">${[...selSkills].sort().map(j => `<div>${skillIco(st.me.skills[j].icon, 'skMini')}<b>${esc(st.me.skills[j].name)}</b>: ${esc(st.me.skills[j].text)}</div>`).join('') || '<div class="small">Tap skills to use them this turn, then pick your card.</div>'}</div>`;
+  $('#actions').innerHTML = skillRow + '<div class="cardBtns">' + shownActs.map((a, i) => `<button class="${a.kind === 'basic' ? a.type : a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
+      <span class="btnTitle">${icon(a.kind === 'seal' ? 'CS' : a.kind === 'stunned' ? 'X' : a.type, 'btnIco')}${esc(a.title)}</span><small>${esc(a.blocked || (a.needsSkill !== null && a.needsSkill !== undefined ? `${a.sub} · uses ${st.me.skills[a.needsSkill].name}` : a.sub))}</small></button>`).join('') + '</div>';
+  document.querySelectorAll('#actions .skBtn').forEach(b => b.onclick = () => { const j = +b.dataset.sk; if (selSkills.has(j)) selSkills.delete(j); else selSkills.add(j); drawControls(st); });
+  document.querySelectorAll('#actions .cardBtns button').forEach(b => b.onclick = () => {
+    const a = shownActs[+b.dataset.i]; if (a.blocked) return;
+    const skills = new Set(selSkills); if (a.needsSkill !== null && a.needsSkill !== undefined) skills.add(a.needsSkill);
+    socket.emit('act', { kind: a.kind, type: a.type, turn: st.turn, skills: [...skills] });
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true, st.me.id);
   });
@@ -374,7 +378,7 @@ function drawControls(st) {
   }
   $('#rematchBtn').textContent = st.rematch && st.rematch[st.seat] ? 'Waiting for rematch…' : 'Rematch';
 }
-const SKILL_LINE = /spends \d+ Mana on |NOBLE PHANTASM|Command Seal/;
+const SKILL_LINE = /^★ [^!]+!$|NOBLE PHANTASM|Command Seal/;
 const HL = /wins the exchange|CLASH|BATTLE FINISH|Invincible|critical/i;
 function drawLog(st, upTo) {
   const entries = st.log.filter(e => e.turn <= upTo);
@@ -389,14 +393,14 @@ function drawLog(st, upTo) {
 async function playReveal(st) {
   animating = true;
   const rv = st.reveal, prev = shown || st, b = rv.before;
-  const meB = { ...prev.me, hp: b.hp[0], np: b.np[0], mana: b.mana[0], crit: b.crit[0], seals: b.seals[0], art: b.art[0] };
-  const oppB = { ...prev.opp, hp: b.hp[1], np: b.np[1], mana: b.mana[1], crit: b.crit[1], seals: b.seals[1], art: b.art[1] };
+  const meB = { ...prev.me, hp: b.hp[0], maxHp: b.maxHp[0], np: b.np[0], crit: b.crit[0], seals: b.seals[0], art: b.art[0] };
+  const oppB = { ...prev.opp, hp: b.hp[1], maxHp: b.maxHp[1], np: b.np[1], crit: b.crit[1], seals: b.seals[1], art: b.art[1] };
   drawSides({ ...st, me: meB, opp: oppB });
   $('#turn').textContent = `TURN ${rv.turn}`;
   $('#actions').innerHTML = ''; $('#after').classList.add('hidden');
   $('#status').textContent = 'Reveal!';
   resetStage({ waiting: true, oppReady: true, me: prev.me, opp: prev.opp });
-  cardFront($('#meCard'), rv.acts[0], b.art[0], prev.me.id); cardFront($('#oppCard'), rv.acts[1], b.art[1], prev.opp.id);
+  cardFront($('#meCard'), rv.acts[0], b.art[0], prev.me.id, rv.skills[0]); cardFront($('#oppCard'), rv.acts[1], b.art[1], prev.opp.id, rv.skills[1]);
   await wait(350);
   $('#meCard').classList.add('flipped'); $('#oppCard').classList.add('flipped');
   await wait(750);
@@ -454,9 +458,8 @@ function renderStats(st) {
     ['Hit damage dealt', p => p.dealt], ['Damage taken', p => p.hitTaken + p.otherTaken, null, true], ['HP healed', p => p.healed],
     ['Biggest hit', p => p.biggest, p => p.biggest ? `${p.biggestWith}, turn ${p.biggestTurn}` : ''],
     ['Exchanges won', p => p.wins, p => `${pct(p.wins, exch(p))} of turns`], ['Longest win streak', p => p.bestStreak], ['Critical hits', p => p.crits],
-    ['Specials', p => p.spUses, p => p.spUses ? `${p.spWins} won (${pct(p.spWins, p.spUses)})` : ''],
+    ['Skills used', p => p.skills],
     ['Noble Phantasms', p => p.npUses, p => p.npDamage ? `${p.npDamage} damage` : ''], ['Command Seals used', p => p.seals],
-    ['Mana gained', p => p.manaGained], ['Mana spent', p => p.manaSpent],
   ];
   const statRows = rows.map(([label, f, sub, lowGood]) => {
     const a = f(P[me]), b = f(P[op]), m = Math.max(a, b, 1);
@@ -464,10 +467,10 @@ function renderStats(st) {
     const cell = (v, p, side) => `<div class="sv ${side}"><div class="sbar ${leads(v, side === 'l' ? b : a) ? 'lead' : ''}" style="width:${100 * v / m}%"></div><b>${v}</b>${sub && sub(p) ? `<small>${esc(sub(p))}</small>` : ''}</div>`;
     return `<div class="srow">${cell(a, P[me], 'l')}<div class="slabel">${label}</div>${cell(b, P[op], 'r')}</div>`;
   }).join('');
-  const mix = p => { const t = p.acts.B + p.acts.A + p.acts.Q + p.spUses + p.npUses + p.seals || 1;
+  const mix = p => { const t = p.acts.B + p.acts.A + p.acts.Q + p.npUses + p.seals || 1;
     const seg = (n, c, l) => n ? `<div class="mseg ${c}" style="flex:${n}" title="${l}: ${n}">${Math.round(100 * n / t) >= 12 ? c : ''}</div>` : '';
-    return `<div class="mix">${seg(p.acts.B, 'B', 'Buster')}${seg(p.acts.A, 'A', 'Arts')}${seg(p.acts.Q, 'Q', 'Quick')}${seg(p.spUses, 'SP', 'Special')}${seg(p.npUses, 'NP', 'Noble Phantasm')}${seg(p.seals, 'CS', 'Command Seal')}</div>
-      <div class="mixLegend">Buster ${p.acts.B} · Arts ${p.acts.A} · Quick ${p.acts.Q} · Special ${p.spUses} · NP ${p.npUses} · Seals ${p.seals}</div>`; };
+    return `<div class="mix">${seg(p.acts.B, 'B', 'Buster')}${seg(p.acts.A, 'A', 'Arts')}${seg(p.acts.Q, 'Q', 'Quick')}${seg(p.npUses, 'NP', 'Noble Phantasm')}${seg(p.seals, 'CS', 'Command Seal')}</div>
+      <div class="mixLegend">Buster ${p.acts.B} · Arts ${p.acts.A} · Quick ${p.acts.Q} · NP ${p.npUses} · Seals ${p.seals}</div>`; };
   const T = S.timeline, W = 640, H = 200, pad = 30, maxHp = Math.max(sides[0].maxHp, sides[1].maxHp);
   const x = i => pad + (W - pad - 10) * i / Math.max(1, T.length - 1), y = v => 10 + (H - 40) * (1 - v / maxHp);
   const line = (k, cls) => `<polyline class="${cls}" points="${T.map((t, i) => `${x(i)},${y(t.hp[k])}`).join(' ')}"/>`;

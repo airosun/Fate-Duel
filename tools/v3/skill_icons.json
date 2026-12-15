@@ -1,0 +1,102 @@
+{
+"2": [
+"attack up",
+"buster up",
+"np charge"
+],
+"5": [
+"np charge",
+"heal",
+"guts"
+],
+"6": [
+"np charge",
+"debuff cleanse",
+"damage up"
+],
+"11": [
+"evade",
+"crit gen",
+"all type up"
+],
+"12": [
+"attack up",
+"np gain up",
+"star absorb"
+],
+"13": [
+"attack down",
+"np charge",
+"evade"
+],
+"14": [
+"quick up",
+"star absorb",
+"evade"
+],
+"17": [
+"guts",
+"evade",
+"debuff cleanse"
+],
+"23": [
+"stun",
+"attack up",
+"np charge"
+],
+"31": [
+"np charge",
+"heal",
+"arts up"
+],
+"32": [
+"debuff up",
+"np damage down",
+"stun"
+],
+"21": [
+"taunt",
+"guts",
+"buster up"
+],
+"22": [
+"debuff res",
+"heal",
+"guts"
+],
+"24": [
+"taunt",
+"debuff res",
+"guts"
+],
+"25": [
+"np damage up",
+"attack up",
+"heal"
+],
+"26": [
+"damage up",
+"guts",
+"arts up"
+],
+"27": [
+"np gain up",
+"attack up",
+"evade"
+],
+"28": [
+"attack up",
+"charm",
+"quick up"
+],
+"29": [
+"charm",
+"invul",
+"debuff up"
+],
+"30": [
+"debuff res",
+"heal",
+"defense down"
+]
+}

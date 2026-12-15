@@ -42,11 +42,11 @@
 </header>
 <main class="dex">
   <div class="dexBar">
-    <input id="q" placeholder="Search name, trait, gender, Special, Noble Phantasm, passive…">
+    <input id="q" placeholder="Search name, trait, gender, skill, Noble Phantasm, Bond CE…">
     <select id="cls"><option value="">All classes</option></select>
     <select id="stars"><option value="">All rarities</option><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option><option value="0">0★</option></select>
-    <select id="fav"><option value="">Any favored card</option><option value="B">Buster</option><option value="A">Arts</option><option value="Q">Quick</option></select>
-    <select id="sort"><option value="no">FGO ID</option><option value="name">Name</option><option value="hp">HP</option><option value="atk">ATK</option><option value="mana">Mana</option><option value="np">NP damage</option></select>
+    <select id="fav"><option value="">Any NP card</option><option value="B">Buster</option><option value="A">Arts</option><option value="Q">Quick</option></select>
+    <select id="sort"><option value="no">FGO ID</option><option value="name">Name</option><option value="hp">HP</option><option value="atk">ATK</option><option value="death">Death rate</option><option value="np">NP damage</option></select>
     <span class="dexCount" id="count"></span>
   </div>
   <div class="dexGrid" id="grid"></div>
@@ -63,28 +63,28 @@ let KITS = [], ART = {}, shown = [];
 const img = id => { const a = ART[id]; return a ? `<img src="art/${encodeURI(a.front)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''; };
 function draw() {
   const q = $('#q').value.trim().toLowerCase(), c = $('#cls').value, s = $('#stars').value, f = $('#fav').value, so = $('#sort').value;
-  shown = KITS.filter(k => (!c || k.cls === c) && (s === '' || k.stars === +s) && (!f || k.fav === f) &&
-    (!q || [k.name, k.cls, k.gender, ...k.traits, k.passive.name, k.special.name, k.np.name, k.mana.name, ...k.classPassives.map(p => p.name)].some(x => x.toLowerCase().includes(q))));
-  const key = { no: k => k.no, name: k => k.name, hp: k => -k.hp, atk: k => -k.atk, mana: k => -k.maxMana, np: k => -k.np.dmg }[so];
+  shown = KITS.filter(k => (!c || k.cls === c) && (s === '' || k.stars === +s) && (!f || k.np.card === f) &&
+    (!q || [k.name, k.cls, k.gender, ...k.traits, k.bond.name, k.np.name, ...k.skills.map(x => x.name), ...k.classPassives.map(p => p.name)].some(x => x.toLowerCase().includes(q))));
+  const key = { no: k => k.no, name: k => k.name, hp: k => -k.hp, atk: k => -k.atk, death: k => -k.deathRate, np: k => -k.np.dmg }[so];
   shown.sort((x, y) => { const a = key(x), b = key(y); return typeof a === 'string' ? a.localeCompare(b) : a - b; });
   $('#count').textContent = `${shown.length} of ${KITS.length} servants`;
   $('#grid').innerHTML = shown.map((k, i) => `<div class="dexCard" data-i="${i}"><div class="pic">${img(k.id)}</div><div class="dexNo">No.${k.no}</div><h3>${esc(k.name)}</h3>
-    <div class="mini">${classIcon(k.cls, 'clsIco', k.stars)}<span class="stars">${stars(k.stars)}</span></div><div class="statCol"><div><b>${k.hp}</b> HP</div><div><b>${k.atk}</b> ATK</div><div><b>${k.maxMana}</b> Mana</div></div></div>`).join('');
+    <div class="mini">${classIcon(k.cls, 'clsIco', k.stars)}<span class="stars">${stars(k.stars)}</span></div><div class="statCol"><div><b>${k.hp}</b> HP</div><div><b>${k.atk}</b> ATK</div><div><b>${k.np.dmg}</b> NP</div></div></div>`).join('');
   document.querySelectorAll('.dexCard').forEach(el => el.onclick = () => open(+el.dataset.i));
 }
 function open(i) {
   const k = shown[i]; if (!k) return;
   location.hash = k.id;
-  const n = k.np, sp = k.special;
+  const n = k.np;
+  const skIco = ic => ic ? `<img class="skIco" src="icons/skills/${encodeURIComponent(ic)}.webp" alt="" onerror="this.style.visibility='hidden'">` : '';
   $('#dPanel').innerHTML = `<div class="dHead"><h2><span class="dexNo">No.${k.no}</span> ${esc(k.name)}</h2><button class="ghost" id="dClose">✕</button></div>
     <div class="dBody"><div class="dPic">${img(k.id)}</div><div>
-      <div class="statline"><span>${classIcon(k.cls, 'clsIco', k.stars)}</span><span class="stars">${stars(k.stars)}</span><span class="statCol big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana (${esc(k.manaRank)})</span></span><span>Favored ${tag(k.fav)}</span></div>
+      <div class="statline"><span>${classIcon(k.cls, 'clsIco', k.stars)}</span><span class="stars">${stars(k.stars)}</span><span class="statCol big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.deathRate}%</b> death rate</span></span></div>
       <div class="dTraits"><span class="kt">Gender</span> <span class="trait g">${esc(k.gender)}</span> <span class="kt" style="margin-left:8px">Traits</span> ${k.traits.length ? k.traits.map(t => `<span class="trait ${t.toLowerCase()}">${esc(t)}</span>`).join(' ') : '<span class="small">None</span>'}</div>
       <div class="kit">
-        <div><b>${esc(k.passive.name)}</b> <span class="kt">Unique Passive</span><br>${esc(k.passive.text)}</div>
-        <div><b>${esc(k.mana.name)}</b> <span class="kt">Mana gain</span><br>${esc(k.mana.text)}</div>
-        <div><b>${esc(sp.name)}</b> ${tag(sp.card)} <span class="kt">Special · ${sp.cost} Mana</span><br>${esc(sp.text)}</div>
-        <div><b>${esc(n.name)}</b> ${n.card === 'A/B' ? tag('A') + ' / ' + tag('B') : tag(n.card)} <span class="kt">Noble Phantasm${n.dmg ? ` · ${n.dmg} damage` : ''}</span><br>${esc(n.text)}</div>
+        ${k.skills.map((x, j) => `<div class="skRow">${skIco(x.icon)}<div><b>${esc(x.name)}</b> <span class="kt">Skill ${j + 1} · Cooldown ${x.cd}</span><br>${esc(x.text)}</div></div>`).join('')}
+        <div><b>${esc(n.name)}</b> ${tag(n.card)} <span class="kt">Noble Phantasm${n.dmg ? ` · ${n.dmg} damage before buffs` : ''}</span><br>${esc(n.text)}</div>
+        <div><b>${esc(k.bond.name)}</b> <span class="kt">Unique Passive (Bond CE)</span><br>${esc(k.bond.text)}</div>
         <div class="cpList">${k.classPassives.map(c => `<b>${esc(c.name)}</b>: ${esc(c.text)}`).join('<br>')}</div>
       </div>
       <div class="dWr"><a href="/studio#${esc(k.id)}">Edit framing in the Studio</a></div>

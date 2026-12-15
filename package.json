@@ -1,6 +1,6 @@
 {
   "name": "fate-duel",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Fate/Duel: Buster / Arts / Quick servant battler with Specials, Noble Phantasms and Command Seals",
   "main": "server.js",
   "scripts": {

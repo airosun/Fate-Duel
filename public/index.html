@@ -32,7 +32,7 @@
         <span class="triNode A" style="left:18%;top:82%">Arts</span>
       </div>
       <h2>Read your opponent. Win the exchange.</h2>
-      <p>Every servant has a Special that spends their Mana, a Unique Passive built from their FGO skills, class passives from FGO, and a Noble Phantasm for a full NP gauge. Both Masters lock in at once, then the cards flip.</p>
+      <p>Every servant brings their three FGO skills (on FGO cooldowns), their Noble Phantasm, their Bond CE as a Unique Passive and their FGO class passives. Both Masters lock in at once: skills go off, then the cards flip.</p>
     </div>
     <div class="homeCard parch">
       <label class="nameField"><span>Master name</span><input id="name" maxlength="16" placeholder="Master"></label>
@@ -48,7 +48,7 @@
       <div class="rB"><b>Buster</b><span>Beats Quick. A win deals 1.2× ATK and banks 10% crit chance. Buster vs Buster clashes: each side takes half the other's ATK.</span></div>
       <div class="rA"><b>Arts</b><span>Beats Buster. A win deals 1× ATK and charges 20% NP.</span></div>
       <div class="rQ"><b>Quick</b><span>Beats Arts. A win deals 0.9× ATK, charges 10% NP and banks 25% crit chance.</span></div>
-      <div class="rNP"><b>Noble Phantasm</b><span>At 100% NP. It always hits, unless the other Master spends a Command Seal for Invincibility.</span></div>
+      <div class="rNP"><b>Noble Phantasm</b><span>At 100% NP, with its FGO effects. It always fires; Evade or Invincible from a skill stop its damage, a Command Seal stops all of it.</span></div>
     </div>
   </section>
 
@@ -121,13 +121,14 @@
 
 <dialog id="how">
   <h2>How to play</h2>
-  <p>Each turn, both Masters secretly pick an action. <b class="B">Buster</b> beats <b class="Q">Quick</b>, <b class="Q">Quick</b> beats <b class="A">Arts</b>, <b class="A">Arts</b> beats <b class="B">Buster</b>. The winner hits the loser. Buster against Buster is a clash: each side takes half the other's ATK. Any other matching pair cancels out.</p>
+  <p>Each turn, both Masters secretly pick skills and an action. <b class="B">Buster</b> beats <b class="Q">Quick</b>, <b class="Q">Quick</b> beats <b class="A">Arts</b>, <b class="A">Arts</b> beats <b class="B">Buster</b>. The winner hits the loser. Buster against Buster is a clash: each side takes half the other's ATK. Any other matching pair cancels out.</p>
   <p>Each card rewards a win differently. <b class="B">Buster</b>: 1.2× ATK and +10% crit chance. <b class="A">Arts</b>: 1× ATK and +20% NP. <b class="Q">Quick</b>: 0.9× ATK, +10% NP and +25% crit chance.</p>
   <p><b>Crit chance</b> banks up, win after win, until a crit lands: then it resets to 0 and starts banking again. A crit multiplies the card's damage by 1.5: <b class="B">Buster</b> 1.8× ATK, <b class="A">Arts</b> 1.5× ATK (and +10% extra NP), <b class="Q">Quick</b> 1.35× ATK (and +10% extra crit chance banked for the next one). Noble Phantasms never crit.</p>
   <p><b>NP gauge</b>: Arts and Quick wins charge it, and every hit you take adds 5%. At 100%, use your <b class="NP">Noble Phantasm</b>. It always hits, whatever the other side picked.</p>
-  <p><b>Command Seals</b>: every Master has 3. Using one replaces your servant's action: they're Invincible that turn and take no damage. It's the only way to stop a Noble Phantasm.</p>
-  <p><b>Mana</b> (pink pips) fills in each servant's own way. Spend it on their <b>Special</b>, which counts as Buster, Arts or Quick, beats a basic attack of its own type, and has its own effect. Max Mana comes from the servant's FGO Mana rank. On a turn you use your Special, Mana doesn't refill, unless the Special itself gives Mana back.</p>
-  <p>Every servant also has a <b>Unique Passive</b> drawn from their FGO skills: it powers up their favored card and adds an effect of its own (a skill on a cooldown, a battle-start buff, Guts, Debuff Immune…), plus their <b>class passives</b> from FGO (Magic Resistance, Riding, Territory Creation…).</p>
+  <p><b>Skills</b>: every servant has their three FGO skills with their FGO cooldowns. Before you lock in your card, tap any skills that are ready: you can use all three in one turn. Both Masters' skills go off during the reveal, before the cards are compared, so a buff counts for this turn's card, and a Stun, Charm or Petrify from a skill makes the other side's card lose this turn.</p>
+  <p><b>Buffs and debuffs</b> work like FGO: ATK, DEF, card and NP damage buffs are percentages, Evade and Invincible stop hits (Sure Hit and Pierce Invincible go through), Guts saves you from a lethal hit, and debuffs can be resisted (debuff success against debuff resist). Crit stars become crit chance: star gain banks crit chance, star drop rate adds crit chance on every win, stars per turn add it each turn, and star gather multiplies what you bank.</p>
+  <p><b>Command Seals</b>: every Master has 3. Using one replaces your servant's card: they're Invincible that turn and nothing gets through, not even a Noble Phantasm. After using one, the next is ready in 5 turns.</p>
+  <p>Every servant's <b>Unique Passive</b> is their FGO Bond CE, and they keep their FGO <b>class passives</b> (Magic Resistance, Riding, Independent Action…). Both are always on.</p>
   <button onclick="this.closest('dialog').close()">Got it</button>
 </dialog>
 

@@ -14,8 +14,9 @@
 const { SERVANTS } = require('./kits');
 const ROSTER = SERVANTS.map(s => ({ ...s, class: s.cls }));
 
-const WAR_CLASSES = ['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker'];
-const WAR_SIZE = 7;
+// one master per class that has servants (all seven once the roster covers them)
+const WAR_CLASSES = ['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker'].filter(c => ROSTER.some(s => s.class === c));
+const WAR_SIZE = WAR_CLASSES.length;
 const LOSS_PENALTY = [10, 20, 30, 40];
 
 const CPU_NAMES = ['Kiritsugu', 'Kirei', 'Tokiomi', 'Kayneth', 'Waver', 'Ryuunosuke', 'Ilya', 'Shinji', 'Sola-Ui', 'Bazett', 'Fiore', 'Darnic', 'Shirou', 'Rin', 'Sakura'];
@@ -60,7 +61,7 @@ const currentDrafter = war => (war.stage === 'draft' ? war.draftOrder[war.draftT
 function draftClass(war, id, cls) {
   if (war.stage !== 'draft') throw new WarError('The class draft is over.');
   if (currentDrafter(war) !== id) throw new WarError("It's not your turn to choose a class.");
-  if (!WAR_CLASSES.includes(cls)) throw new WarError('Choose Saber, Archer, Lancer, Rider, Caster, Assassin or Berserker.');
+  if (!WAR_CLASSES.includes(cls)) throw new WarError(`Choose ${WAR_CLASSES.join(', ')}.`);
   if (takenClasses(war).includes(cls)) throw new WarError(`${cls} is already taken.`);
   master(war, id).cls = cls;
   war.log.push({ type: 'draft', id, cls });

@@ -7,9 +7,10 @@ const { Server } = require('socket.io');
 const E = require('./src/engine');
 const AI = require('./src/ai');
 const GW = require('./src/grailwar');
-const { SERVANTS, BY_ID, PUBLIC: KITS, CP, TRAIT_TIPS } = require('./src/kits');
+const { SERVANTS, BY_ID, PUBLIC: KITS, TRAIT_TIPS } = require('./src/kits');
 const ART = require('./data/art.json');
 const { view, actLabel, snapshot } = require('./src/view');
+const E_label = actLabel;
 
 const app = express();
 const server = http.createServer(app);
@@ -25,28 +26,22 @@ const rooms = new Map();
 const MAX_MEMBERS = 7;
 const WAR_CPU = 0.6;   // CPU strength inside a Holy Grail War
 const newStats = () => ({ dealt: 0, hitTaken: 0, otherTaken: 0, healed: 0, biggest: 0, biggestWith: '', biggestTurn: 0, npDamage: 0,
-  wins: 0, losses: 0, clashes: 0, whiffs: 0, acts: { B: 0, A: 0, Q: 0 }, spUses: 0, spWins: 0, npUses: 0, seals: 0, crits: 0,
-  manaGained: 0, manaSpent: 0, streak: 0, bestStreak: 0 });
+  wins: 0, losses: 0, clashes: 0, whiffs: 0, acts: { B: 0, A: 0, Q: 0 }, skills: 0, npUses: 0, seals: 0, crits: 0, streak: 0, bestStreak: 0 });
 const code = () => { let c; do c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[(Math.random() * 24) | 0]).join(''); while (rooms.has(c)); return c; };
 const randomPick = (cls) => { const pool = cls ? SERVANTS.filter(s => s.cls === cls) : SERVANTS; return pool[(Math.random() * pool.length) | 0].id; };
 const clamp01 = x => Math.max(0, Math.min(1, Number(x) || 0));
 
 // ---------- battles (one per duel; several at once in a war) ----------
 function newBattle(seats, picks, opts = {}) {
-  const b = { id: opts.id || 'duel', seats, picks, game: E.newGame(BY_ID[picks[0]], BY_ID[picks[1]], (Math.random() * 2 ** 31) | 0, { hands: opts.hands }),
+  const b = { id: opts.id || 'duel', seats, picks, game: E.newGame(BY_ID[picks[0]], BY_ID[picks[1]], (Math.random() * 2 ** 31) | 0),
     pending: [null, null], reveal: null, log: [], rematch: [false, false], strength: opts.strength || [1, 1], war: !!opts.war, final: !!opts.final };
   b.game.stats = [newStats(), newStats()];
   b.timeline = [{ turn: 0, hp: b.game.p.map(p => p.hp) }];
   const names = seats.map(s => s.name);
   b.log = [{ turn: 0, lines: [`The battle begins! ${who(b.game, names, 0)} vs ${who(b.game, names, 1)}`] }];
-  b.game.p.forEach((p, i) => { if (p.pv.hands && p.mem.hand) b.log[0].lines.push(`${who(b.game, names, i)} raises the ${p.mem.hand === 'left' ? 'Left Hand: Xanadu Matrix (removing buffs powers up his next win)' : 'Right Hand: Evil Eater (removing buffs charges his NP)'}.`); });
-  autoStun(b);
   return b;
 }
 const who = (g, names, i) => E.nameOf(g.p[0]) === E.nameOf(g.p[1]) ? `${names[i]}'s ${E.nameOf(g.p[i])}` : E.nameOf(g.p[i]);
-// a stunned player has only one "action": against a human it's chosen for them. Against a CPU the human
-// presses it themselves, because only a human's move makes the server resolve the turn (otherwise it would stall).
-function autoStun(b) { for (let i = 0; i < 2; i++) if (!b.pending[i] && !b.game.over && !b.seats[1 - i].cpu && E.stunned(b.game.p[i], b.game.T)) b.pending[i] = { kind: 'stunned', type: 'X' }; }
 function cpuMoves(b) {
   const g = b.game;
   if (g.over) return;
@@ -59,31 +54,32 @@ function resolveBattle(b) {
   const g = b.game;
   cpuMoves(b);
   if (!b.pending[0] || !b.pending[1]) return false;
-  const acts = b.pending.map(a => ({ kind: a.kind, type: a.type }));
+  const acts = b.pending.map(a => ({ kind: a.kind, type: a.type, skills: a.skills || [] }));
   const turn = g.T, names = b.seats.map(s => s.name);
   const before = snapshot(g);
   const labels = acts.map((a, i) => actLabel(g, i, a));
   g.events = []; g.announce = [];
   labels.forEach((l, i) => g.events.push(`${who(g, names, i)} chose ${l.title} (${l.sub}).`));
   const out = E.resolve(g, acts);
+  const skillNames = out.used.map((ks, i) => ks.map(k => g.p[i].f.skills[k].name));
   acts.forEach((a, i) => {
     const st = g.stats[i];
     if (a.kind === 'basic') st.acts[a.type]++;
-    if (a.kind === 'sp') { st.spUses++; if (out.winner === i) st.spWins++; }
     if (out.kind === 'win') { if (out.winner === i) { st.wins++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); } else { st.losses++; st.streak = 0; } }
     else { st.streak = 0; if (out.kind === 'clash') st.clashes++; if (out.kind === 'whiff') st.whiffs++; }
   });
   b.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)) });
   for (let i = 0; i < 2; i++) {
     const p = g.p[i], dh = Math.max(0, p.hp) - before.hp[i];
-    g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), NP ${p.np}%, Mana ${p.mana}/${p.maxMana}, crit ${p.crit}%.`);
+    g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), NP ${p.np}%, crit ${p.crit}%.`);
   }
   if (g.over) g.events.push(g.winner === -1 ? 'BATTLE FINISH! It\'s a draw.' : `BATTLE FINISH! ${who(g, names, g.winner)} wins!`);
-  b.reveal = { turn, kind: out.kind, winner: out.winner, acts: labels, before, events: g.events, announce: g.announce };
+  // a card that was lost to a Stun this turn shows as Stunned
+  out.acts.forEach((a, i) => { if (a.kind === 'stunned' && acts[i].kind !== 'stunned') labels[i] = E_label(g, i, a); });
+  b.reveal = { turn, kind: out.kind, winner: out.winner, acts: labels, skills: skillNames.map((n, i) => n.map((name, j) => ({ name, icon: g.p[i].f.skills[out.used[i][j]].icon }))), before, events: g.events, announce: g.announce };
   b.log.push({ turn, lines: g.events });
   g.events = null; g.announce = null;
   b.pending = [null, null];
-  autoStun(b);
   return true;
 }
 function battleMsg(b, seat, r, extra = {}) {
@@ -97,12 +93,12 @@ function battleMsg(b, seat, r, extra = {}) {
 // ---------- rooms ----------
 function newRoom(cpu, m) {
   const r = { code: code(), cpu, members: [m], hostPid: m.pid, phase: cpu ? 'select' : 'lobby', seats: cpu ? [m, { cpu: true, name: 'CPU' }] : [null, null],
-    picks: [null, null], random: [false, false], hands: [null, null], battle: null, war: null, fights: {} };
+    picks: [null, null], random: [false, false], battle: null, war: null, fights: {} };
   rooms.set(r.code, r);
   return r;
 }
 const sockOf = m => m && !m.cpu && m.id && io.sockets.sockets.get(m.id);
-function resetPicks(r) { r.battle = null; r.picks = [null, null]; r.random = [false, false]; r.hands = [null, null]; }
+function resetPicks(r) { r.battle = null; r.picks = [null, null]; r.random = [false, false]; }
 function roomMsg(r, me) {
   return { code: r.code, phase: r.phase, host: me.pid === r.hostPid,
     members: r.members.map(m => ({ name: m.name, away: !!m.away, host: m.pid === r.hostPid, me: m === me, seat: r.seats.indexOf(m) })),
@@ -132,8 +128,8 @@ function toLobby(r) {
   r.phase = 'lobby'; r.seats = [null, null]; r.war = null; r.fights = {}; resetPicks(r);
 }
 function start(r) {
-  r.random.forEach((rnd, i) => { if (rnd && r.battle) { r.picks[i] = randomPick(); r.hands[i] = null; } });   // a rematch re-rolls Random
-  r.battle = newBattle(r.seats, r.picks, { strength: [1, r.cpu ? r.strength : 1], hands: r.hands });
+  r.random.forEach((rnd, i) => { if (rnd && r.battle) r.picks[i] = randomPick(); });   // a rematch re-rolls Random
+  r.battle = newBattle(r.seats, r.picks, { strength: [1, r.cpu ? r.strength : 1] });
   r.phase = 'battle';
   push(r);
 }
@@ -156,7 +152,7 @@ function warAdvance(r) {
     const A = GW.master(w, f.a), B2 = GW.master(w, f.b);
     const seat = M => (M.cpu ? { cpu: true, name: M.name } : memberOf(r, M.id) || { cpu: true, name: M.name });
     const seats = [seat(A), seat(B2)];
-    const b = newBattle(seats, [A.servant, B2.servant], { id: f.id, war: true, final: f.final, strength: [WAR_CPU, WAR_CPU], hands: [A.hand, B2.hand] });
+    const b = newBattle(seats, [A.servant, B2.servant], { id: f.id, war: true, final: f.final, strength: [WAR_CPU, WAR_CPU] });
     b.masters = [A.id, B2.id];
     r.fights[f.id] = b;
     if (seats.every(s => s.cpu)) { while (!b.game.over) { b.pending = [null, null]; resolveBattle(b); } b.reveal = null; finishFight(r, b); }
@@ -266,11 +262,11 @@ io.on('connection', sock => {
     startWar(room, room.members); push(room);
   });
   // the client rolls Random itself and shows the servant before confirming, so the pick arrives with an id
-  sock.on('pick', ({ id, random, hand }) => {
+  sock.on('pick', ({ id, random }) => {
     if (!room || room.phase !== 'select') return;
     const i = seat(); if (i < 0) return;
     if (!BY_ID[id]) { if (!random) return sock.emit('err', 'Unknown servant.'); id = randomPick(); }
-    room.picks[i] = id; room.random[i] = !!random; room.hands[i] = hand === 'left' || hand === 'right' ? hand : null;
+    room.picks[i] = id; room.random[i] = !!random;
     if (room.cpu) room.picks[1] = randomPick();
     if (room.picks.every(Boolean)) start(room); else push(room);
   });
@@ -281,10 +277,11 @@ io.on('connection', sock => {
     if (!b || b.game.over) return;
     const i = b.seats.indexOf(m); if (i < 0 || b.pending[i]) return;
     if (a.turn !== b.game.T) return;
+    const skills = Array.isArray(a.skills) ? [...new Set(a.skills.map(Number).filter(k => Number.isInteger(k) && E.canSkill(b.game, i, k)))] : [];
     const want = { kind: a.kind, type: a.type };
-    const legal = E.legalActions(b.game, i).find(l => E.sameAct(l, want));
+    const legal = E.legalActions(b.game, i, skills).find(l => E.sameAct(l, want));
     if (!legal) return sock.emit('err', 'You can’t do that this turn.');
-    b.pending[i] = legal;
+    b.pending[i] = { ...legal, skills };
     resolveBattle(b);
     if (room.phase === 'war' && b.game.over) finishFight(room, b);
     push(room);
@@ -302,9 +299,8 @@ io.on('connection', sock => {
   const war = () => room && room.phase === 'war' && room.war;
   const warTry = fn => { try { fn(); } catch (e) { if (e instanceof GW.WarError) sock.emit('err', e.message); else throw e; } };
   sock.on('warDraft', ({ cls }) => { const m = me(); if (!m || !war()) return; warTry(() => GW.draftClass(room.war, warId(m), cls)); warAdvance(room); push(room); });
-  sock.on('warPick', ({ id, random, hand }) => {
+  sock.on('warPick', ({ id, random }) => {
     const m = me(); if (!m || !war()) return; const M = GW.master(room.war, warId(m)); if (!M) return;
-    M.hand = hand === 'left' || hand === 'right' ? hand : null;
     warTry(() => GW.pickServant(room.war, warId(m), BY_ID[id] && BY_ID[id].cls === M.cls ? id : random ? randomPick(M.cls) : id)); warAdvance(room); push(room);
   });
   sock.on('warWatch', ({ id }) => { const m = me(); if (!m || !war()) return; m.watch = id && room.fights[id] && !room.fights[id].game.over ? id : null; push(room); });

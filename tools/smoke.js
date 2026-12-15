@@ -18,7 +18,7 @@ server.listen(0, async () => {
     s.on('connect', () => s.emit(event, payload));
     s.on('lobby', () => s.emit('pick', { random: true }));
     s.on('war', w => {
-      if (w.stage === 'draft' && w.drafter === w.me) s.emit('warDraft', { cls: ['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker'].find(c => !w.taken.includes(c)) });
+      if (w.stage === 'draft' && w.drafter === w.me) s.emit('warDraft', { cls: require('../src/grailwar').WAR_CLASSES.find(c => !w.taken.includes(c)) });
       if (w.stage === 'servants') s.emit('warPick', { random: true });
       if (w.stage === 'results') s.emit('warNext');
       if (w.stage === 'over' && !done) { done = true; clearTimeout(timer); s.close(); res(`war over after ${w.round} rounds, winner ${w.winner}`); }
@@ -26,8 +26,8 @@ server.listen(0, async () => {
     s.on('state', st => {
       if (st.over) { if (st.warFight) return s.emit('warDone'); if (!done) { done = true; clearTimeout(timer); s.close(); res(`duel over in ${st.turn - 1} turns, winner seat ${st.winner}`); } return; }
       if (st.waiting) return;
-      const ok = st.actions.filter(a => !a.blocked); const a = ok[(turns++ * 5) % ok.length];
-      s.emit('act', { kind: a.kind, type: a.type, turn: st.turn });
+      const ok = st.actions.filter(a => !a.blocked && (a.needsSkill === null || a.needsSkill === undefined)); const a = ok[(turns++ * 5) % ok.length];
+      s.emit('act', { kind: a.kind, type: a.type, turn: st.turn, skills: st.me.skills.map((k, j) => j).filter(j => st.me.skills[j].ready && (turns + j) % 2) });
     });
     s.on('err', m => console.log('server said:', m));
   });

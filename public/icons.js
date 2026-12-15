@@ -22,7 +22,9 @@
   const TRAIT_FILE = { dragon: 'dragon' };
   function icon(id, cls = 'fxImg') {
     if (id && id.startsWith('mark_')) { const t = id.slice(5); return img(`${TRAIT_FILE[t] || t} trait.webp`, '◎', cls); }
-    const e = ICONS[id]; return e ? img(e[0], e[1], cls) : '';
+    const e = ICONS[id]; if (e) return img(e[0], e[1], cls);
+    // v3 effects are named after their icon file (public/icons/<name>.webp)
+    return id ? img(`${id}.webp`, id.split(' ').map(w => w[0]).join('').toUpperCase(), cls, id) : '';
   }
   // class icon (saber.webp, archer.webp, …)
   // rarity color: 4-5★ gold, 3★ silver, 1-2★ bronze, 0★ black

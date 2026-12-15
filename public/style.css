@@ -400,3 +400,34 @@ img.tier-black { filter: grayscale(1) brightness(.32) contrast(1.4) drop-shadow(
 .choiceOpt.on { border-color: var(--NP, #f2c14e); box-shadow: 0 0 0 1px var(--NP, #f2c14e) inset, 0 0 14px #f2c14e44; background: #f2c14e14; }
 .choiceOpt small { opacity: .8; }
 .randTag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 99px; background: #f2c14e22; color: var(--NP, #f2c14e); font-size: .8em; }
+
+/* ---------- v3: skills ---------- */
+.skRow { display: flex; gap: 8px; align-items: flex-start; }
+.skIco { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 7px; background: #060912; border: 1px solid var(--line); object-fit: contain; }
+.skStrip { display: flex; gap: 6px; margin: 6px 0 2px; }
+.skPip { position: relative; display: inline-flex; width: 34px; height: 34px; border-radius: 7px; border: 1px solid var(--gold); background: #060912; }
+.skPip.cd { border-color: var(--line); }
+.skPip.cd .skImg { filter: grayscale(1) brightness(.45); }
+.skImg { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+.skCd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+#actions .skillBar { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; justify-content: center; width: 100%; margin-bottom: 4px; }
+#actions .skLbl { flex: 1 1 100%; text-align: center; font-weight: 700; color: var(--gold2); font-size: 14px; }
+#actions .skLbl small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+#actions .skBtn { display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 6px 10px 6px 6px; min-width: 0; flex: 1 1 170px; max-width: 260px; }
+#actions .skBtn .skImg { grid-row: 1 / 3; width: 36px; height: 36px; }
+#actions .skBtn .skName { font-size: 13px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#actions .skBtn small { font-size: 11px; color: var(--muted); font-weight: 500; }
+#actions .skBtn.on { border-color: var(--gold2); background: #3a2c0b; box-shadow: 0 0 0 1px var(--gold2) inset, 0 0 10px #d8b45a66; }
+#actions .skBtn.on small { color: var(--gold2); }
+#actions .skBtn:disabled .skImg { filter: grayscale(1) brightness(.5); }
+#actions .skDesc { flex: 1 1 100%; font-size: 13px; line-height: 1.35; color: var(--text); background: #060912; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; margin-bottom: 6px; }
+#actions .skDesc > div { margin: 2px 0; }
+#actions .skDesc b { color: var(--gold2); margin-right: 4px; }
+.skMini { width: 20px; height: 20px; vertical-align: -5px; margin-right: 4px; border-radius: 4px; object-fit: contain; }
+#actions .cardBtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+.spTag.skTag { display: flex; gap: 2px; background: #000a; padding: 2px 4px; border-radius: 6px; }
+.spTag.skTag .skMini { margin: 0; width: 18px; height: 18px; }
+.fxT { font-size: 10px; }
+#battle .stage #actions .skBtn { flex: 1 1 calc(33% - 8px); padding: 5px 6px; font-size: 13px; }
+#battle .stage #actions .skillBar, #battle .stage #actions .cardBtns { gap: 6px; }
+@media (max-width: 700px) { #actions .skBtn { flex: 1 1 30%; grid-template-columns: 30px 1fr; padding: 4px; } #actions .skBtn .skImg { width: 30px; height: 30px; } #actions .skBtn .skName { font-size: 11px; } }
