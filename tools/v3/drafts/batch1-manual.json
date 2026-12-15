@@ -1,0 +1,7 @@
+{"2":{"s2":"Dragon's Core B (CD 5): Buster +50% (1 turn); NP damage +30% (1 turn); this turn, whatever card you play hits as a Buster (Buster damage and Buster win bonus), but the matchup still uses the card you revealed","notes":"Card type change → 'hits as Buster' this turn."},
+"11":{"s3":"Circuit Connect EX (CD 5): Quick +50%, Arts +50%, Buster +50% (1 turn); choose: your NP counts as Arts or Buster this turn","notes":"NP type change → choose Arts or Buster when the skill is used."},
+"24":{"bond":"What Can Be Left Behind: the first time he is defeated, he survives with 1 HP, gains Invincible (1 time) and takes 10 less damage (3 turns)","notes":"FGO bond CE protects the other allies after he dies; a duel has no other allies, so it becomes a one-time last stand."},
+"25":{"notes":"Gentlemanly Love's extra heal for female allies is dropped (other allies only)."},
+"32":{"s3":"Evil Eye of the Abyss C (CD 8): opponent: Fear (5 turns): at the start of each turn, 50% chance to be Stunned","notes":"Fear written as its own status."},
+"21":{"notes":"NP taunt dropped (no taunt in a duel); NP deals no damage, as in FGO."},
+"26":{"notes":"NP deals no damage, as in FGO."}}

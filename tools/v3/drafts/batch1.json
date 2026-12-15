@@ -1,0 +1,3190 @@
+[
+ {
+  "no": 2,
+  "name": "Artoria Pendragon",
+  "id": "artoria",
+  "hp": 156,
+  "atk": 13,
+  "stars": 5,
+  "cls": "Saber",
+  "deathRate": 21.0,
+  "cards": "QAABB",
+  "skills": [
+   {
+    "name": "Charisma B",
+    "cd": 5,
+    "fgo": "Increase all allies' ATK (3 turns)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 18.0
+     }
+    ]
+   },
+   {
+    "name": "Dragon's Core B",
+    "cd": 5,
+    "fgo": "Increase Buster Card effectiveness (1 turn) & NP Strength (1 turn) ▲ & change all Command Cards to Buster type (1 turn) ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "card",
+      "card": "B",
+      "value": 50.0
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "npDmg",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "raw",
+      "buff": "changeCommandCardType",
+      "name": "Command Card Type Change",
+      "value": 2
+     }
+    ]
+   },
+   {
+    "name": "Shining Path EX",
+    "cd": 5,
+    "fgo": "Increase NP Gauge ▲ & gain a large amount of C. Stars for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "kind": "crit",
+      "value": 30
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Excalibur",
+   "card": "B",
+   "fgo": "Deal heavy damage to all enemies ▲ + Restore your NP Gauge <effect increases with Overcharge>",
+   "level": 1,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 400.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "self",
+     "kind": "np",
+     "value": 20.0,
+     "oc": [
+      2000,
+      2750,
+      3500,
+      4250,
+      5000
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance A",
+    "fgo": "Increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 20.0
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill B",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 8.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Crown of the Star",
+   "fgo": "Increase all allies' ATK by 15% only if Altria (Saber) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "atk",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": [
+   "Dragon's Core B: Command Card Type Change (changeCommandCardType)"
+  ]
+ },
+ {
+  "no": 5,
+  "name": "Nero Claudius",
+  "id": "nero",
+  "hp": 135,
+  "atk": 12,
+  "stars": 4,
+  "cls": "Saber",
+  "deathRate": 24.5,
+  "cards": "QAABB",
+  "skills": [
+   {
+    "name": "Chalice of Wealth B",
+    "cd": 5,
+    "fgo": "Increase NP Gauge ▲ & increase Arts Card effectiveness when on a [Near Water] or [City] field (3 turns) ▲ & increase Mental Debuff Resist (3 turns) & recover HP for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "card",
+      "card": "A",
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "Mental"
+      ],
+      "kind": "resist",
+      "value": 100.0
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 23
+     }
+    ]
+   },
+   {
+    "name": "Imperial Privilege (Applause) EX",
+    "cd": 5,
+    "fgo": "Chance to increase ATK (3 turns) & chance to increase DEF (3 turns) & restore HP & increase Arts Card effectiveness (3 turns) ▲ & gain C. Stars each turn (3 turns) ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "chance": 60.0,
+      "kind": "atk",
+      "value": 44.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "chance": 60.0,
+      "kind": "def",
+      "value": 44.0
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 39
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "card",
+      "card": "A",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critTurn",
+      "value": 10
+     }
+    ]
+   },
+   {
+    "name": "Invictus Spiritus EX",
+    "cd": 10,
+    "fgo": "Apply Guts (3 times, 6 turns ▲) & apply a state where \"when Guts is activated, increase NP Strength (6 turns) & remove Debuffs for yourself\" (6 turns) ▲ & increase Buff Success Rate (6 turns) ▲ & increase NP Gain (6 turns) ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 6,
+      "times": 3,
+      "kind": "guts",
+      "hp": 7
+     },
+     {
+      "who": "self",
+      "turns": 6,
+      "times": -1,
+      "kind": "trigger",
+      "on": "onGuts",
+      "effects": [
+       {
+        "who": "self",
+        "turns": 6,
+        "times": -1,
+        "kind": "npDmg",
+        "value": 20.0
+       },
+       {
+        "who": "self",
+        "kind": "cleanse"
+       }
+      ]
+     },
+     {
+      "who": "self",
+      "turns": 6,
+      "times": -1,
+      "kind": "buffChance",
+      "value": 40.0
+     },
+     {
+      "who": "self",
+      "turns": 6,
+      "times": -1,
+      "kind": "npGain",
+      "value": 50.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Laus St. Claudius",
+   "card": "A",
+   "fgo": "Deal heavy DEF-ignoring damage to all enemies ▲ & decrease DEF (1 turn) <effect increases with Overcharge> for all enemies",
+   "level": 2,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 750.0,
+     "aoe": true,
+     "type": "damageNpPierce",
+     "pierceDef": true
+    },
+    {
+     "who": "opp",
+     "turns": 1,
+     "times": -1,
+     "kind": "def",
+     "value": -20.0,
+     "oc": [
+      200,
+      250,
+      300,
+      350,
+      400
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance C",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 15.0
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill B",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 8.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Thunderous Applause",
+   "fgo": "Increase all allies' Arts Card effectiveness by 15% only if Nero (Saber) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "A",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 6,
+  "name": "Siegfried",
+  "id": "siegfried",
+  "hp": 150,
+  "atk": 11,
+  "stars": 4,
+  "cls": "Saber",
+  "deathRate": 28.0,
+  "cards": "QAABB",
+  "skills": [
+   {
+    "name": "Avaricious Gold A",
+    "cd": 6,
+    "fgo": "Increase NP Gauge ▲ & NP Gain (3 turns) & ATK (3 turns) ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npGain",
+      "value": 37.5
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 30.0
+     }
+    ]
+   },
+   {
+    "name": "Disengage A",
+    "cd": 5,
+    "fgo": "Remove Debuffs & restore HP for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "cleanse"
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 26
+     }
+    ]
+   },
+   {
+    "name": "Dragon-Slayer A++",
+    "cd": 5,
+    "fgo": "Apply Special Attack [Dragon] (3 turns) & Special Defense [Dragon] (3 turns) & increase Buster Card effectiveness ▲ (1 turn) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "dragon"
+      ],
+      "kind": "power",
+      "value": 80.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "dragon"
+      ],
+      "kind": "def",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "card",
+      "card": "B",
+      "value": 50.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Balmung",
+   "card": "B",
+   "fgo": "Deal heavy Special Attack damage to all [Dragon] enemies ▲ <Special Attack damage increases with Overcharge> + Increase NP Gain ▲ (3 turns) for yourself",
+   "level": 2,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 500.0,
+     "aoe": true,
+     "type": "damageNpIndividual",
+     "pierceDef": false,
+     "vsMult": 150.0,
+     "vsTrait": [],
+     "ocVs": [
+      150.0,
+      162.5,
+      175.0,
+      187.5,
+      200.0
+     ]
+    },
+    {
+     "who": "self",
+     "turns": 3,
+     "times": -1,
+     "kind": "npGain",
+     "value": 20.0
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Riding Skill B",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 8.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Das Rheingold",
+   "fgo": "Increase all allies' NP Gain by 15% only if Siegfried (Saber) is equipped with this Craft Essence when he is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "npGain",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 11,
+  "name": "EMIYA",
+  "id": "emiya",
+  "hp": 134,
+  "atk": 12,
+  "stars": 4,
+  "cls": "Archer",
+  "deathRate": 31.5,
+  "cards": "QAAAB",
+  "skills": [
+   {
+    "name": "Mind's Eye (True) EX",
+    "cd": 6,
+    "fgo": "Apply Evade (1 turn) & increase ATK (3 turns) ▲ & DEF ▲ (3 turns) + Gain a large amount of C. Stars ▲",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "evade"
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "def",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "kind": "crit",
+      "value": 80
+     }
+    ]
+   },
+   {
+    "name": "Hawkeye B+",
+    "cd": 6,
+    "fgo": "Increase C. Star Drop Rate ▲ (3 turns) & Critical Strength ▲ (3 turns) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critGain",
+      "value": 12.5
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 100.0
+     }
+    ]
+   },
+   {
+    "name": "Circuit Connect EX",
+    "cd": 5,
+    "fgo": "Increase Quick Card effectiveness (1 turn) ▲▲ & Arts Card effectiveness ▲▲ (1 turn) & Buster Card effectiveness (1 turn) ▲▲ & switch NP Card type to either Arts or Buster (1 turn) ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 50.0
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "card",
+      "card": "A",
+      "value": 50.0
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "card",
+      "card": "B",
+      "value": 50.0
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "raw",
+      "buff": "tdTypeChange",
+      "name": "NP Type Change",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Unlimited Blade Works",
+   "card": "A",
+   "fgo": "Deal heavy DEF-ignoring damage & decrease ATK (3 turns) <effect increases with Overcharge> for all enemies",
+   "level": 2,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 600.0,
+     "aoe": true,
+     "type": "damageNpPierce",
+     "pierceDef": true
+    },
+    {
+     "who": "opp",
+     "turns": 3,
+     "times": -1,
+     "kind": "atk",
+     "value": -10.0,
+     "oc": [
+      100,
+      150,
+      200,
+      250,
+      300
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance D",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 12.5
+     }
+    ]
+   },
+   {
+    "name": "Independent Action B",
+    "fgo": "Increase your Critical Strength",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 8.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Hunter of the Red Plains",
+   "fgo": "Increase NP Strength by 30% & chance to gain 5 C. Stars when attacking for himself only if Emiya (Archer) is equipped with this Craft Essence.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "npDmg",
+     "value": 30.0
+    },
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "trigger",
+     "on": "onAttack",
+     "effects": [
+      {
+       "who": "self",
+       "kind": "crit",
+       "value": 10
+      }
+     ]
+    }
+   ]
+  },
+  "notes": [
+   "Circuit Connect EX: NP Type Change (tdTypeChange)"
+  ]
+ },
+ {
+  "no": 12,
+  "name": "Gilgamesh",
+  "id": "gilgamesh",
+  "hp": 143,
+  "atk": 14,
+  "stars": 5,
+  "cls": "Archer",
+  "deathRate": 31.5,
+  "cards": "QAABB",
+  "skills": [
+   {
+    "name": "He Who Saw the Deep EX",
+    "cd": 5,
+    "fgo": "Increase ATK (3 turns) for all allies + Increase NP Strength (3 turns) ▲ for all allies that are [Servants with Heaven Attribute] + Gain C. Stars ▲",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 21.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npDmg",
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "kind": "crit",
+      "value": 40
+     }
+    ]
+   },
+   {
+    "name": "Golden Rule A",
+    "cd": 6,
+    "fgo": "Increase your NP Gain (3 turns)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npGain",
+      "value": 50.0
+     }
+    ]
+   },
+   {
+    "name": "Treasury of Babylon EX",
+    "cd": 5,
+    "fgo": "Greatly increase C. Star Gather Rate (3 turns) & increase NP Gauge ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critMult",
+      "value": 0.6
+     },
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 30.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Enuma Elish",
+   "card": "B",
+   "fgo": "Increase NP Strength (1 turn)▲ for yourself + Deal heavy Special Attack damage to all [Servant] enemies (Servants with Power of the Star are immune to the Special Attack) ▲ <Special Attack damage increases with Overcharge>",
+   "level": 1,
+   "effects": [
+    {
+     "who": "self",
+     "turns": 1,
+     "times": -1,
+     "kind": "npDmg",
+     "value": 30.0
+    },
+    {
+     "kind": "damage",
+     "mult": 400.0,
+     "aoe": true,
+     "type": "damageNpIndividual",
+     "pierceDef": false,
+     "vsMult": 150.0,
+     "vsTrait": [],
+     "ocVs": [
+      150.0,
+      162.5,
+      175.0,
+      187.5,
+      200.0
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance E",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 10.0
+     }
+    ]
+   },
+   {
+    "name": "Independent Action A+",
+    "fgo": "Increase your Critical Strength",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 11.0
+     }
+    ]
+   },
+   {
+    "name": "Divinity B",
+    "fgo": "Apply Damage Plus for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "flatDmg",
+      "value": 0.65
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Key of the King's Law",
+   "fgo": "Increase NP Strength by 30% & chance to increase Critical Strength by 10% (3 turns) when attacking for himself only if Gilgamesh (Archer) is equipped with this Craft Essence.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "npDmg",
+     "value": 30.0
+    },
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "trigger",
+     "on": "onAttack",
+     "effects": [
+      {
+       "who": "self",
+       "turns": 3,
+       "times": -1,
+       "kind": "critDmg",
+       "value": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 13,
+  "name": "Robin Hood",
+  "id": "robin",
+  "hp": 125,
+  "atk": 9,
+  "stars": 3,
+  "cls": "Archer",
+  "deathRate": 31.5,
+  "cards": "QQAAB",
+  "skills": [
+   {
+    "name": "Sabotage A",
+    "cd": 5,
+    "fgo": "Decrease ATK (3 turns) & inflict Poison (5 turns) for all enemies",
+    "effects": [
+     {
+      "who": "opp",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": -15.0
+     },
+     {
+      "who": "opp",
+      "turns": 5,
+      "times": -1,
+      "kind": "dot",
+      "dot": "poison",
+      "value": 5
+     }
+    ]
+   },
+   {
+    "name": "Golden Rule E",
+    "cd": 6,
+    "fgo": "Increase your NP Gain (3 turns)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npGain",
+      "value": 30.0
+     }
+    ]
+   },
+   {
+    "name": "May King B",
+    "cd": 6,
+    "fgo": "Apply Sure Hit (1 turn) & Evade (1 turn) & gain C. Stars for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "sureHit"
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "evade"
+     },
+     {
+      "who": "self",
+      "kind": "crit",
+      "value": 40
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Yew Bow",
+   "card": "A",
+   "fgo": "Deal significant Special Attack damage to a [Poisoned] enemy <Special Attack damage increases with Overcharge>",
+   "level": 5,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 1500.0,
+     "aoe": false,
+     "type": "damageNpStateIndividualFix",
+     "pierceDef": false,
+     "vsMult": 200.0,
+     "vsTrait": [],
+     "ocVs": [
+      200.0,
+      212.5,
+      225.0,
+      237.5,
+      250.0
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance D",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 12.5
+     }
+    ]
+   },
+   {
+    "name": "Independent Action A",
+    "fgo": "Increase your Critical Strength",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 10.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "No Face May King",
+   "fgo": "Increase all allies' Arts Card effectiveness by 15% only if Robin Hood (Archer) is equipped with this Craft Essence when he is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "A",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 14,
+  "name": "Atalanta",
+  "id": "atalanta",
+  "hp": 140,
+  "atk": 11,
+  "stars": 4,
+  "cls": "Archer",
+  "deathRate": 31.5,
+  "cards": "QQAAB",
+  "skills": [
+   {
+    "name": "Beyond Arcadia A",
+    "cd": 5,
+    "fgo": "Increase Quick Card effectiveness for all allies ▲(1 turn)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 50.0
+     }
+    ]
+   },
+   {
+    "name": "Hunter's Aesthetic C",
+    "cd": 4,
+    "fgo": "Greatly increase your C. Star Gather Rate (1 turn)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "critMult",
+      "value": 1.0
+     }
+    ]
+   },
+   {
+    "name": "Calydonian Hunt A",
+    "cd": 6,
+    "fgo": "Apply Evade (1 turn) & increase NP Gain (3 turns) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "evade"
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npGain",
+      "value": 50.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Phoebus Catastrophe",
+   "card": "Q",
+   "fgo": "Deal heavy damage to all enemies ▲ + Gain C. Stars ▲ <effect increases with Overcharge>",
+   "level": 2,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 1000.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "self",
+     "kind": "crit",
+     "value": 30,
+     "oc": [
+      15,
+      20,
+      25,
+      30,
+      35
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance D",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 12.5
+     }
+    ]
+   },
+   {
+    "name": "Independent Action A",
+    "fgo": "Increase your Critical Strength",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 10.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Golden Apple",
+   "fgo": "Increase all allies' Quick Card effectiveness by 15% only if Atalante (Archer) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "Q",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 17,
+  "name": "Cú Chulainn",
+  "id": "cu",
+  "hp": 121,
+  "atk": 10,
+  "stars": 3,
+  "cls": "Lancer",
+  "deathRate": 32.0,
+  "cards": "QQABB",
+  "skills": [
+   {
+    "name": "Ath nGabla A",
+    "cd": 6,
+    "fgo": "Apply Guts (1 time, 5 turns) & increase ATK the less HP you have (3 turns) ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 5,
+      "times": 1,
+      "kind": "guts",
+      "hp": 32
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 20.0
+     }
+    ]
+   },
+   {
+    "name": "Protection from Arrows B",
+    "cd": 5,
+    "fgo": "Apply Evade (3 times) & increase DEF (3 turns) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": 3,
+      "kind": "evade"
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "def",
+      "value": 16.0
+     }
+    ]
+   },
+   {
+    "name": "Disengage C",
+    "cd": 5,
+    "fgo": "Remove Debuffs & restore HP for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "cleanse"
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 19
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Gáe Bolg",
+   "card": "Q",
+   "fgo": "Apply Sure Hit for yourself (1 turn) ▲ + Deal significant damage ▲ & decrease DEF (3 turns) <effect increases with Overcharge> & medium chance ▲ to inflict Death <chance increases with Overcharge> to a single enemy ",
+   "level": 5,
+   "effects": [
+    {
+     "who": "self",
+     "turns": 1,
+     "times": -1,
+     "kind": "sureHit"
+    },
+    {
+     "kind": "damage",
+     "mult": 2400.0,
+     "aoe": false,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "opp",
+     "turns": 3,
+     "times": -1,
+     "kind": "def",
+     "value": -10.0,
+     "oc": [
+      100,
+      150,
+      200,
+      250,
+      300
+     ]
+    },
+    {
+     "who": "opp",
+     "kind": "death",
+     "value": 60.0,
+     "force": false
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance C",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 15.0
+     }
+    ]
+   },
+   {
+    "name": "Divinity B",
+    "fgo": "Apply Damage Plus for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "flatDmg",
+      "value": 0.65
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Star of Prophecy",
+   "fgo": "Increase NP Strength by 30% & chance to increase Critical Strength by 10% (3 turns) when attacking for himself only if Cú Chulainn (Lancer) is equipped with this Craft Essence.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "npDmg",
+     "value": 30.0
+    },
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "trigger",
+     "on": "onAttack",
+     "effects": [
+      {
+       "who": "self",
+       "turns": 3,
+       "times": -1,
+       "kind": "critDmg",
+       "value": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 23,
+  "name": "Medusa",
+  "id": "medusa",
+  "hp": 117,
+  "atk": 10,
+  "stars": 3,
+  "cls": "Rider",
+  "deathRate": 35.0,
+  "cards": "QQAAB",
+  "skills": [
+   {
+    "name": "Mystic Eyes A+",
+    "cd": 6,
+    "fgo": "Chance to immobilize a single enemy (1 turn)",
+    "effects": [
+     {
+      "who": "opp",
+      "turns": 1,
+      "times": -1,
+      "kind": "status",
+      "status": "petrify"
+     }
+    ]
+   },
+   {
+    "name": "Monstrous Strength B",
+    "cd": 5,
+    "fgo": "Increase your ATK (2 turns)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 2,
+      "times": -1,
+      "kind": "atk",
+      "value": 30.0
+     }
+    ]
+   },
+   {
+    "name": "Blood Fort Andromeda B",
+    "cd": 6,
+    "fgo": "Increase NP Gauge & NP Gain (3 turns) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npGain",
+      "value": 30.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Bellerophon",
+   "card": "Q",
+   "fgo": "Deal heavy damage ▲ & decrease Critical Rate (3 turns) ▲ to all enemies + Increase C. Star Drop Rate ▲ (3 turns) <effect increases with Overcharge> for all allies ",
+   "level": 5,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 1200.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "opp",
+     "turns": 3,
+     "times": -1,
+     "kind": "critGain",
+     "value": -2.5
+    },
+    {
+     "who": "self",
+     "turns": 3,
+     "times": -1,
+     "kind": "critGain",
+     "value": 6.2,
+     "oc": [
+      500,
+      625,
+      750,
+      875,
+      1000
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance B",
+    "fgo": "Increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 17.5
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill A+",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 11.0
+     }
+    ]
+   },
+   {
+    "name": "Independent Action C",
+    "fgo": "Slightly increase your Critical Strength",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 6.0
+     }
+    ]
+   },
+   {
+    "name": "Divinity E-",
+    "fgo": "Apply Damage Plus for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "flatDmg",
+      "value": 0.35
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Shapeless Isle",
+   "fgo": "Increase all allies' NP Gain by 15% only if Medusa (Rider) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "npGain",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 31,
+  "name": "Medea",
+  "id": "medea",
+  "hp": 115,
+  "atk": 10,
+  "stars": 3,
+  "cls": "Caster",
+  "deathRate": 34.5,
+  "cards": "QAAAB",
+  "skills": [
+   {
+    "name": "Rapid Words of Divine A",
+    "cd": 7,
+    "fgo": "Significantly increase your NP Gauge ",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 150.0
+     }
+    ]
+   },
+   {
+    "name": "Argon Coin",
+    "cd": 4,
+    "fgo": "Admire the fleece and restore HP ",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 33
+     }
+    ]
+   },
+   {
+    "name": "Circe's Teaching A",
+    "cd": 6,
+    "fgo": "Remove Debuffs & increase NP Gain (1 turn) for one ally",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "cleanse"
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "npGain",
+      "value": 50.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Rule Breaker",
+   "card": "A",
+   "fgo": "Deal heavy damage to a single enemy ▲ & remove all buffs + Restore NP Gauge to yourself <effect increases with Overcharge>",
+   "level": 5,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 900.0,
+     "aoe": false,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "opp",
+     "kind": "strip"
+    },
+    {
+     "who": "self",
+     "kind": "np",
+     "value": 20.0,
+     "oc": [
+      2000,
+      4000,
+      6000,
+      8000,
+      10000
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Territory Creation A",
+    "fgo": "Increase your Arts Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "A",
+      "value": 10.0
+     }
+    ]
+   },
+   {
+    "name": "Item Construction A",
+    "fgo": "Increase your Debuff Success Rate",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "ifSelf": [
+       "buffNegativeEffect"
+      ],
+      "kind": "success",
+      "value": 10.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Hekate's Staff",
+   "fgo": "Increase all allies' Arts Card effectiveness by 15% only if Medea (Caster) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "A",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 32,
+  "name": "Gilles de Rais",
+  "id": "gilles",
+  "hp": 121,
+  "atk": 9,
+  "stars": 3,
+  "cls": "Caster",
+  "deathRate": 48.0,
+  "cards": "QAAAB",
+  "skills": [
+   {
+    "name": "Mental Corruption A",
+    "cd": 5,
+    "fgo": "Increase Mental Debuff Success Rate (3 turns) & Mental Debuff Resist (3 turns) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "ifSelf": [
+       "buffMentalEffect"
+      ],
+      "kind": "success",
+      "value": 25.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "Mental"
+      ],
+      "kind": "resist",
+      "value": 100.0
+     }
+    ]
+   },
+   {
+    "name": "Sacrilegious Appreciation C+++",
+    "cd": 5,
+    "fgo": "Decrease NP Strength ▲ (1 turn) & Arts Card Resistance (3 turns) ▲ & Buster Card Resistance (3 turns) ▲ for all enemies ▲",
+    "effects": [
+     {
+      "who": "opp",
+      "turns": 1,
+      "times": -1,
+      "kind": "npDmg",
+      "value": -20.0
+     },
+     {
+      "who": "opp",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "cardArts"
+      ],
+      "kind": "cardDef",
+      "value": -20.0
+     },
+     {
+      "who": "opp",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "cardBuster"
+      ],
+      "kind": "cardDef",
+      "value": -20.0
+     }
+    ]
+   },
+   {
+    "name": "Evil Eye of the Abyss C",
+    "cd": 8,
+    "fgo": "Inflict Fear on all enemies (5 turns)",
+    "effects": [
+     {
+      "who": "opp",
+      "turns": 5,
+      "times": 1,
+      "kind": "trigger",
+      "on": "turnEnd",
+      "effects": [
+       {
+        "who": "self",
+        "turns": 1,
+        "times": -1,
+        "kind": "status",
+        "status": "stun"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Prelati's Spellbook",
+   "card": "B",
+   "fgo": "Deal heavy damage ▲ & decrease ATK (3 turns) <effect increases with Overcharge> & DEF (3 turns) <effect increases with Overcharge> ▲ for all enemies + Increase NP Gauge ▲ for all [Foreigner] allies",
+   "level": 5,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 600.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "opp",
+     "turns": 3,
+     "times": -1,
+     "kind": "atk",
+     "value": -20.0,
+     "oc": [
+      200,
+      250,
+      300,
+      350,
+      400
+     ]
+    },
+    {
+     "who": "opp",
+     "turns": 3,
+     "times": -1,
+     "kind": "def",
+     "value": -20.0,
+     "oc": [
+      200,
+      250,
+      300,
+      350,
+      400
+     ]
+    },
+    {
+     "who": "self",
+     "kind": "np",
+     "value": 30.0
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Territory Creation B",
+    "fgo": "Increase your Arts Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "A",
+      "value": 8.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Letter From a Friend",
+   "fgo": "Increase Buster Card effectiveness by 20% & decrease C. Star Drop Rate by 20% [Demerit] for all allies only if Gilles de Rais (Caster) is equipped with this Craft Essence when he is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "B",
+     "value": 20.0
+    },
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "critGain",
+     "value": -2.5
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 21,
+  "name": "Leonidas I",
+  "id": "leonidas",
+  "hp": 111,
+  "atk": 9,
+  "stars": 2,
+  "cls": "Lancer",
+  "deathRate": 32.0,
+  "cards": "QQABB",
+  "skills": [
+   {
+    "name": "Rear Guard's Pride A",
+    "cd": 6,
+    "fgo": "Apply Target Focus (1 turn) & increase NP Gain (3 turns) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npGain",
+      "value": 100.0
+     }
+    ]
+   },
+   {
+    "name": "Endurance of the Three Hundred A+",
+    "cd": 6,
+    "fgo": "Apply Guts (1 time, 5 turns, stackable with other Guts) ▲ & apply a state that \"increases ATK (3 turns) for all allies when Guts is activated\" (3 turns) ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 5,
+      "times": 1,
+      "kind": "guts",
+      "hp": 70
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "trigger",
+      "on": "onGuts",
+      "effects": [
+       {
+        "who": "self",
+        "turns": 3,
+        "times": -1,
+        "kind": "atk",
+        "value": 20.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Warrior's War Cry B",
+    "cd": 5,
+    "fgo": "Increase all allies' Buster Card effectiveness (3 turns)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "card",
+      "card": "B",
+      "value": 25.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Thermopylae Enomotia",
+   "card": "B",
+   "fgo": "Greatly increase DEF (3 turns) <effect increases with Overcharge> & apply Target Focus status (3 turns) <effect increases with Overcharge> for yourself + Gain C. Stars ",
+   "level": 5,
+   "effects": [
+    {
+     "who": "self",
+     "turns": 3,
+     "times": -1,
+     "kind": "def",
+     "value": 30.0,
+     "oc": [
+      300,
+      350,
+      400,
+      450,
+      500
+     ]
+    },
+    {
+     "who": "self",
+     "kind": "crit",
+     "value": 50
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance C",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 15.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Hot Gate",
+   "fgo": "Increase all allies' Buster Card effectiveness by 15% only if Leonidas (Lancer) is equipped with this Craft Essence when he is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "B",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 22,
+  "name": "Romulus",
+  "id": "romulus",
+  "hp": 123,
+  "atk": 10,
+  "stars": 3,
+  "cls": "Lancer",
+  "deathRate": 32.0,
+  "cards": "QQABB",
+  "skills": [
+   {
+    "name": "Wind of Romance B+",
+    "cd": 5,
+    "fgo": "Increase Attack Debuff Resist (3 turns) & greatly restore HP ▲ & increase NP Gauge ▲ for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "DecreaseDamage"
+      ],
+      "kind": "resist",
+      "value": 100.0
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 50
+     },
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 20.0
+     }
+    ]
+   },
+   {
+    "name": "Imperial Privilege EX",
+    "cd": 5,
+    "fgo": "Chance to increase ATK (3 turns) & chance to increase DEF (3 turns) & restore HP for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "chance": 60.0,
+      "kind": "atk",
+      "value": 44.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "chance": 60.0,
+      "kind": "def",
+      "value": 44.0
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 42
+     }
+    ]
+   },
+   {
+    "name": "Septem Colles A",
+    "cd": 7,
+    "fgo": "Apply Guts (1 time, 1 turn) & increase Buster Card effectiveness (1 turn) for one ally",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": 1,
+      "kind": "guts",
+      "hp": 12
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "card",
+      "card": "B",
+      "value": 30.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Magna Voluisse Magnum",
+   "card": "B",
+   "fgo": "Deal heavy damage to all enemies + Increase ATK (3 turns) <effect increases with Overcharge> for all allies",
+   "level": 5,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 500.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "self",
+     "turns": 3,
+     "times": -1,
+     "kind": "atk",
+     "value": 10.0,
+     "oc": [
+      100,
+      150,
+      200,
+      250,
+      300
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance B",
+    "fgo": "Increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 17.5
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Rome",
+   "fgo": "Increase all allies' NP Strength by 20% only if Romulus (Lancer) is equipped with this Craft Essence when he is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "npDmg",
+     "value": 20.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 24,
+  "name": "Georgios",
+  "id": "georgios",
+  "hp": 119,
+  "atk": 8,
+  "stars": 2,
+  "cls": "Rider",
+  "deathRate": 45.0,
+  "cards": "QQAAB",
+  "skills": [
+   {
+    "name": "Guardian Knight A+",
+    "cd": 5,
+    "fgo": "Apply Target Focus (3 turns) & increase DEF (3 turns) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "def",
+      "value": 40.0
+     }
+    ]
+   },
+   {
+    "name": "Martyr's Soul B+",
+    "cd": 5,
+    "fgo": "Greatly increase Mental Debuff Resist (3 turns) & restore HP to yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "Mental"
+      ],
+      "kind": "resist",
+      "value": 100.0
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 26
+     }
+    ]
+   },
+   {
+    "name": "Battle Continuation A",
+    "cd": 7,
+    "fgo": "Apply Guts for yourself (1 time, 5 turns) ",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 5,
+      "times": 1,
+      "kind": "guts",
+      "hp": 32
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Ascalon",
+   "card": "A",
+   "fgo": "Apply trait [Dragon] (3 turns) & deal significant damage to a single enemy + Greatly increase DEF (1 turn) <effect increases with Overcharge> for yourself",
+   "level": 5,
+   "effects": [
+    {
+     "who": "opp",
+     "turns": 3,
+     "times": -1,
+     "kind": "mark",
+     "trait": "Apply Trait [Dragon]"
+    },
+    {
+     "kind": "damage",
+     "mult": 1500.0,
+     "aoe": false,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "self",
+     "turns": 1,
+     "times": -1,
+     "kind": "def",
+     "value": 20.0,
+     "oc": [
+      200,
+      250,
+      300,
+      350,
+      400
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance A",
+    "fgo": "Increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 20.0
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill B",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 8.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "What Can Be Left Behind",
+   "fgo": "Apply Invincible (1 time) & reduce damage received by 1000 (3 turns) for all allies except himself only if Georgios (Rider) is equipped with this Craft Essence when he is defeated.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "trigger",
+     "on": "onDeath",
+     "effects": []
+    }
+   ]
+  },
+  "notes": [
+   "What Can Be Left Behind: dropped (targets other allies only)",
+   "What Can Be Left Behind: dropped (targets other allies only)"
+  ]
+ },
+ {
+  "no": 25,
+  "name": "Edward Teach",
+  "id": "teach",
+  "hp": 111,
+  "atk": 9,
+  "stars": 2,
+  "cls": "Rider",
+  "deathRate": 45.0,
+  "cards": "QAABB",
+  "skills": [
+   {
+    "name": "Voyager of the Storm A",
+    "cd": 5,
+    "fgo": "Increase NP Strength (1 turn) & ATK (1 turn) for all allies",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "npDmg",
+      "value": 16.0
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "atk",
+      "value": 16.0
+     }
+    ]
+   },
+   {
+    "name": "Pirate's Glory B",
+    "cd": 5,
+    "fgo": "Increase ATK (3 turns) & apply Guts (1 time) & decrease Debuff Resist (3 turns) [Demerit] for yourself  ",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 27.0
+     },
+     {
+      "who": "self",
+      "turns": -1,
+      "times": 1,
+      "kind": "guts",
+      "hp": 1
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "buffNegativeEffect"
+      ],
+      "kind": "resist",
+      "value": -50.0
+     }
+    ]
+   },
+   {
+    "name": "Gentlemanly Love C",
+    "cd": 6,
+    "fgo": "Restore all allies' HP + except yourself, restore HP for all [Female] allies ",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 28
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Queen Anne's Revenge",
+   "card": "B",
+   "fgo": "Deal heavy damage ▲ & low chance ▲ to decrease Charge <chance increases with Overcharge> to all enemies + Gain C. Stars ▲",
+   "level": 5,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 600.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "opp",
+     "kind": "np",
+     "value": -20.0,
+     "chance": 40.0
+    },
+    {
+     "who": "self",
+     "kind": "crit",
+     "value": 20
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance E",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 10.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Glory of Past Days",
+   "fgo": "Increase all allies' Buster Card effectiveness by 15% only if Teach (Rider) is equipped with this Craft Essence when he is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "B",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": [
+   "Gentlemanly Love C: dropped (targets other allies only)"
+  ]
+ },
+ {
+  "no": 26,
+  "name": "Boudica",
+  "id": "boudica",
+  "hp": 125,
+  "atk": 9,
+  "stars": 3,
+  "cls": "Rider",
+  "deathRate": 45.0,
+  "cards": "QQAAB",
+  "skills": [
+   {
+    "name": "Queen of Victory A",
+    "cd": 5,
+    "fgo": "Apply [Roman] Special Attack ▲ (3 turns) & increase Critical Strength (3 turns) ▲ for all allies",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "roman"
+      ],
+      "kind": "power",
+      "value": 60.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 50.0
+     }
+    ]
+   },
+   {
+    "name": "Nourishment for the Battlefield A+",
+    "cd": 6,
+    "fgo": "Apply Guts (1 time, 5 turns) & increase Max HP (5 turns) ▲ for one ally ▲",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 5,
+      "times": 1,
+      "kind": "guts",
+      "hp": 31
+     },
+     {
+      "who": "self",
+      "turns": 5,
+      "times": -1,
+      "kind": "maxHp",
+      "value": 25
+     }
+    ]
+   },
+   {
+    "name": "Andraste's Protection A",
+    "cd": 5,
+    "fgo": "Increase all allies' Arts Card effectiveness (3 turns)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "card",
+      "card": "A",
+      "value": 20.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Chariot of Boudica",
+   "card": "A",
+   "fgo": "Increase DEF (3 turns) & greatly increase DEF (1 turn) <effect increases with Overcharge> & increase ATK ▲ (3 turns) <effect increases with Overcharge> for all allies",
+   "level": 5,
+   "effects": [
+    {
+     "who": "self",
+     "turns": 3,
+     "times": -1,
+     "kind": "def",
+     "value": 20.0
+    },
+    {
+     "who": "self",
+     "turns": 1,
+     "times": -1,
+     "kind": "def",
+     "value": 20.0,
+     "oc": [
+      200,
+      250,
+      300,
+      350,
+      400
+     ]
+    },
+    {
+     "who": "self",
+     "turns": 3,
+     "times": -1,
+     "kind": "atk",
+     "value": 20.0,
+     "oc": [
+      200,
+      250,
+      300,
+      350,
+      400
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance D",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 12.5
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill A",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 10.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Thirst for Victory",
+   "fgo": "Increase all allies' C. Star Drop Rate by 20% only if Boudica (Rider) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "critGain",
+     "value": 2.5
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 27,
+  "name": "Ushiwakamaru",
+  "id": "ushiwakamaru",
+  "hp": 118,
+  "atk": 10,
+  "stars": 3,
+  "cls": "Rider",
+  "deathRate": 35.0,
+  "cards": "QQAAB",
+  "skills": [
+   {
+    "name": "Tengu's Strategy EX",
+    "cd": 5,
+    "fgo": "Increase NP Gain for all allies (3 turns) + Increase your Quick Card effectiveness (3 turns) ▲",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npGain",
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 20.0
+     }
+    ]
+   },
+   {
+    "name": "Rikutou Secret Technique, Rapid Change A",
+    "cd": 5,
+    "fgo": "Increase ATK ▲ (3 turns) for all allies + Increase Critical Strength (3 turns) ▲ for yourself + Gain C. Stars ▲",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 50.0
+     },
+     {
+      "who": "self",
+      "kind": "crit",
+      "value": 40
+     }
+    ]
+   },
+   {
+    "name": "Art of the Swallow B",
+    "cd": 6,
+    "fgo": "Apply Evade (1 turn) & increase C. Star Drop Rate (1 turn) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "evade"
+     },
+     {
+      "who": "self",
+      "turns": 1,
+      "times": -1,
+      "kind": "critGain",
+      "value": 12.5
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Dan-No-Ura Eight-Boat Leap",
+   "card": "Q",
+   "fgo": "Deal significant damage to a single enemy ▲ + Greatly increase C. Star Drop Rate (3 turns) <effect increases with Overcharge> for yourself",
+   "level": 5,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 2400.0,
+     "aoe": false,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "self",
+     "turns": 3,
+     "times": -1,
+     "kind": "critGain",
+     "value": 6.2,
+     "oc": [
+      500,
+      600,
+      700,
+      800,
+      900
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance C",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 15.0
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill A+",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 11.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Usumidori",
+   "fgo": "Increase all allies' Quick Card effectiveness by 15% only if Ushiwakamaru (Rider) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "Q",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 28,
+  "name": "Alexander",
+  "id": "alexander",
+  "hp": 115,
+  "atk": 10,
+  "stars": 3,
+  "cls": "Rider",
+  "deathRate": 40.0,
+  "cards": "QQAAB",
+  "skills": [
+   {
+    "name": "Charisma C",
+    "cd": 5,
+    "fgo": "Increase all allies' ATK (3 turns)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 16.0
+     }
+    ]
+   },
+   {
+    "name": "Fair Youth (Thunder) A",
+    "cd": 7,
+    "fgo": "Chance ▲ to inflict Charm to one [Humanoid] enemy (1 turn) + Remove Buffs ▲ for one enemy",
+    "effects": [
+     {
+      "who": "opp",
+      "turns": 1,
+      "times": -1,
+      "kind": "status",
+      "status": "charm",
+      "ifTarget": [
+       "humanoid"
+      ]
+     },
+     {
+      "who": "opp",
+      "kind": "strip"
+     }
+    ]
+   },
+   {
+    "name": "Omen of the Conqueror A",
+    "cd": 5,
+    "fgo": "Increase all allies' Quick Card effectiveness (3 turns)",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 20.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Bucephalus",
+   "card": "Q",
+   "fgo": "Deal heavy damage to all enemies ▲ + Gain C. Stars ▲ <effect increases with Overcharge>",
+   "level": 5,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 1200.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "self",
+     "kind": "crit",
+     "value": 30,
+     "oc": [
+      15,
+      20,
+      25,
+      30,
+      35
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance D",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 12.5
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill A+",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 11.0
+     }
+    ]
+   },
+   {
+    "name": "Divinity E",
+    "fgo": "Apply Damage Plus for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "flatDmg",
+      "value": 0.37
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "Cask of the Wise",
+   "fgo": "Increase all allies' Quick Card effectiveness by 15% only if Alexander (Rider) is equipped with this Craft Essence when he is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "card",
+     "card": "Q",
+     "value": 15.0
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 29,
+  "name": "Marie Antoinette",
+  "id": "marie",
+  "hp": 139,
+  "atk": 11,
+  "stars": 4,
+  "cls": "Rider",
+  "deathRate": 35.0,
+  "cards": "QQAAB",
+  "skills": [
+   {
+    "name": "Royal Melody B+",
+    "cd": 6,
+    "fgo": "Chance to inflict Charm to one enemy ▲ (1 turn) + Increase ATK (3 turns) ▲ for all allies ",
+    "effects": [
+     {
+      "who": "opp",
+      "turns": 1,
+      "times": -1,
+      "chance": 80.0,
+      "kind": "status",
+      "status": "charm"
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 20.0
+     }
+    ]
+   },
+   {
+    "name": "Beautiful Princess A",
+    "cd": 6,
+    "fgo": "Apply Invincible (3 times) & restore HP per turn (5 turns) for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": 3,
+      "kind": "invincible"
+     },
+     {
+      "who": "self",
+      "turns": 5,
+      "times": -1,
+      "kind": "healTurn",
+      "value": 7
+     }
+    ]
+   },
+   {
+    "name": "God's Grace B",
+    "cd": 5,
+    "fgo": "Increase Mental Debuff Success Rate (3 turns) & greatly restore HP for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "ifSelf": [
+       "buffMentalEffect"
+      ],
+      "kind": "success",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 28
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Guillotine Breaker",
+   "card": "Q",
+   "fgo": "Deal heavy damage to all enemies ▲ + Restore HP ▲ <effect increases with Overcharge> & remove Debuffs & increase Critical Strength ▲ (3 turns) for all allies",
+   "level": 2,
+   "effects": [
+    {
+     "kind": "damage",
+     "mult": 1000.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "self",
+     "kind": "heal",
+     "value": 11,
+     "oc": [
+      1000,
+      1500,
+      2000,
+      2500,
+      3000
+     ]
+    },
+    {
+     "who": "self",
+     "kind": "cleanse"
+    },
+    {
+     "who": "self",
+     "turns": 3,
+     "times": -1,
+     "kind": "critDmg",
+     "value": 20.0
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance C",
+    "fgo": "Slightly increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 15.0
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill A+",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 11.0
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "My Necklace",
+   "fgo": "Increase all allies' C. Star Drop Rate by 20% only if Marie Antoinette (Rider) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "critGain",
+     "value": 2.5
+    }
+   ]
+  },
+  "notes": []
+ },
+ {
+  "no": 30,
+  "name": "Martha",
+  "id": "martha",
+  "hp": 143,
+  "atk": 10,
+  "stars": 4,
+  "cls": "Rider",
+  "deathRate": 30.0,
+  "cards": "QAAAB",
+  "skills": [
+   {
+    "name": "Protection of the Faith A",
+    "cd": 5,
+    "fgo": "Increase Debuff Resist (3 turns) & greatly restore HP for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 100.0
+     },
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 27
+     }
+    ]
+   },
+   {
+    "name": "Miracle D+",
+    "cd": 6,
+    "fgo": "Restore HP ▲ & remove Debuffs for all allies",
+    "effects": [
+     {
+      "who": "self",
+      "kind": "heal",
+      "value": 22
+     },
+     {
+      "who": "self",
+      "kind": "cleanse"
+     }
+    ]
+   },
+   {
+    "name": "Oath of the Holy Maiden C",
+    "cd": 5,
+    "fgo": "Remove Buffs & decrease DEF (3 turns) for one enemy",
+    "effects": [
+     {
+      "who": "opp",
+      "kind": "strip"
+     },
+     {
+      "who": "opp",
+      "turns": 3,
+      "times": -1,
+      "kind": "def",
+      "value": -30.0
+     }
+    ]
+   }
+  ],
+  "np": {
+   "name": "Tarasque",
+   "card": "B",
+   "fgo": "Increase Buster Card effectiveness ▲ (1 turn) for yourself + Deal heavy damage to all enemies ▲ & greatly decrease DEF (3 turns) <effect increases with Overcharge> for all enemies",
+   "level": 2,
+   "effects": [
+    {
+     "who": "self",
+     "turns": 1,
+     "times": -1,
+     "kind": "card",
+     "card": "B",
+     "value": 20.0
+    },
+    {
+     "kind": "damage",
+     "mult": 500.0,
+     "aoe": true,
+     "type": "damageNp",
+     "pierceDef": false
+    },
+    {
+     "who": "opp",
+     "turns": 3,
+     "times": -1,
+     "kind": "def",
+     "value": -20.0,
+     "oc": [
+      200,
+      250,
+      300,
+      350,
+      400
+     ]
+    }
+   ]
+  },
+  "cp": [
+   {
+    "name": "Magic Resistance A",
+    "fgo": "Increase your Debuff Resist",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "vsTrait": [
+       "Negative"
+      ],
+      "kind": "resist",
+      "value": 20.0
+     }
+    ]
+   },
+   {
+    "name": "Riding Skill A++",
+    "fgo": "Increase your Quick Card effectiveness",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "card",
+      "card": "Q",
+      "value": 11.5
+     }
+    ]
+   },
+   {
+    "name": "Divinity C",
+    "fgo": "Apply Damage Plus for yourself",
+    "effects": [
+     {
+      "who": "self",
+      "turns": -1,
+      "times": -1,
+      "kind": "flatDmg",
+      "value": 0.56
+     }
+    ]
+   }
+  ],
+  "bond": {
+   "name": "The Staff He Gave Me",
+   "fgo": "Increase all allies' HP Recovery amount by 30% only if Martha (Rider) is equipped with this Craft Essence when she is on the field.",
+   "effects": [
+    {
+     "who": "self",
+     "turns": -1,
+     "times": -1,
+     "kind": "healRecv",
+     "value": 30.0
+    }
+   ]
+  },
+  "notes": []
+ }
+]
