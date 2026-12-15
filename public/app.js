@@ -16,9 +16,9 @@ const nameVal = () => $('#name').value.trim() || 'Master';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const tag = t => `<span class="tag ${t}">${t === 'NP' ? 'NP' : CARD[t] || t}</span>`;
 const stars = n => starsHTML(n);
-const TRAIT_TIPS = { Divinity: 'Divinity: Enuma Elish deals extra damage to them.', Dragon: 'Dragon: Balmung deals extra damage to them.', Demonic: 'Demonic: Brahmastra and Mystic Slayer deal extra damage to them.' };
+let TRAIT_TIPS = {};
 const GENDER_TIP = { Female: 'Female: Maria the Ripper deals extra damage to them.', Male: 'Male', Unknown: 'Gender unknown' };
-const traitsHTML = k => k ? `<div class="traits"><span class="trait g" data-tip="${esc(GENDER_TIP[k.gender] || k.gender)}" tabindex="0">${esc(k.gender)}</span>${k.traits.map(t => `<span class="trait ${t.toLowerCase()}" data-tip="${esc(TRAIT_TIPS[t] || t)}" tabindex="0">${esc(t)}</span>`).join('')}</div>` : '';
+const traitsHTML = k => k ? `<div class="traits"><span class="trait g" data-tip="${esc(TRAIT_TIPS[k.gender] || GENDER_TIP[k.gender] || k.gender)}" tabindex="0">${esc(k.gender)}</span>${k.traits.map(t => `<span class="trait ${t.toLowerCase()}" data-tip="${esc(TRAIT_TIPS[t] || `FGO trait: ${t}. Some attacks deal bonus damage against it.`)}" tabindex="0">${esc(t)}</span>`).join('')}</div>` : '';
 const frame = (id, v, ctx) => ART[id] ? `style="${PF.style(PF.get(PORT[id], ART[id], v, ctx))}"` : '';
 const spr = (src, cls = '', st = '') => src ? `<img class="${cls}" ${st} src="art/${encodeURI(src)}" alt="" onerror="this.style.visibility='hidden'">` : '';
 const face = id => ART[id] ? `<div class="faceWrap">${spr(ART[id].front, 'pimg', frame(id, 'base', 'face'))}</div>` : '<div class="faceWrap"></div>';
@@ -30,7 +30,7 @@ const showLevel = () => { $('#cpuLevel').textContent = `CPU level ${Math.round(g
 showLevel();
 
 fetch('/api/kits').then(r => r.json()).then(d => {
-  KITS = d.kits.slice(); BY = Object.fromEntries(KITS.map(k => [k.id, k])); ART = d.art;
+  KITS = d.kits.slice(); BY = Object.fromEntries(KITS.map(k => [k.id, k])); ART = d.art; TRAIT_TIPS = d.traitTips || {};
   $('#classFilter').innerHTML = '<option value="">All classes</option>' + CLASSES.filter(c => KITS.some(k => k.cls === c)).map(c => `<option>${c}</option>`).join('');
   renderGrid();
 });

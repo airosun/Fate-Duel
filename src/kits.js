@@ -1,3 +1,5 @@
+const FGO_TRAITS = require('../data/fgo_traits.json');
+let FLAVOR = {}; try { FLAVOR = require('./flavor.js'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
 // Fate/Duel v2 kits. Text is what players read; the other fields are what the engine runs.
 // Stats come from FGO max HP/ATK (Atlas Academy); Mana from the FGO Mana rank (E 2, D 3, C 4, B 5, A 6, EX 8).
 //
@@ -1099,7 +1101,19 @@ const CP = {
   itemConstruction:    { name: 'Item Construction', v: { EX: 20, A: 15, B: 10, C: 5, D: 3, E: 2 }, text: v => `Lowers the enemy's Magic Resistance against your debuffs by ${v}%.` },
 };
 
+// FGO flavor pass (src/flavor.js): the passive and unique trait are replaced whole; Special and NP fields are merged in
+function flavored(k) {
+  const fl = FLAVOR[k.id]; if (!fl) return k;
+  const o = { ...k };
+  if (fl.passive) o.passive = fl.passive;
+  if (fl.trait !== undefined) o.trait = fl.trait;
+  if (fl.special) o.special = { ...k.special, ...fl.special };
+  if (fl.np) o.np = { ...k.np, ...fl.np };
+  if (fl.mana) o.mana = { ...k.mana, ...fl.mana };
+  return o;
+}
 function build(k) {
+  k = flavored(k);
   const cp = {}, classPassives = [];
   for (const [key, rank, label] of k.classP) {
     const t = CP[key], v = t.v[baseRank(rank)];
@@ -1109,24 +1123,39 @@ function build(k) {
   }
   // gender as FGO lists it (pronouns alone don't always match: Astolfo is Unknown, Hundred Faces Female)
   const gender = k.gender || (k.pro === 'she/her' ? 'Female' : k.pro === 'he/him' ? 'Male' : 'Unknown');
-  const traits = new Set(k.traits || []);
+  const traits = new Set([...(k.traits || []), ...(FGO_TRAITS[k.no] || [])]);
   if (cp.divinity) traits.add('divinity');
   if (gender === 'Female') traits.add('female');
+  if (gender === 'Male') traits.add('male');
   const hp = Math.round(hpOf(k.fgoHp) * (k.hpMult || 1)), atk = atkOf(k.fgoAtk), maxMana = MANA[baseRank(k.manaRank)];
   return { ...k, gender, hp, atk, maxMana, cp, classPassives, traits: [...traits], group: k.group || k.id };
 }
 
 const SERVANTS = K.map(build);
+// traits that some effect actually checks (shown on the Spirit Origin List and in battle)
+const USED_TRAITS = new Set(['divinity', 'dragon', 'demonic']);
+for (const s of SERVANTS) for (const v of [s.np.vs, s.special.vs, s.passive.vs, s.trait && s.trait.vs, s.trait && s.trait.cutVs, s.np.applyTrait, s.special.win && s.special.win.applyTrait])
+  for (const x of [].concat(v || [])) if (x.trait) USED_TRAITS.add(x.trait);
+
 const BY_ID = Object.fromEntries(SERVANTS.map(s => [s.id, s]));
 for (const s of SERVANTS) if (s.special.cost > s.maxMana) throw new Error(`${s.id}: Special costs more than max Mana`);
 
 // what the client needs (no engine internals)
 // traits the game checks (gender is shown on its own)
-const TRAIT_NAMES = { divinity: 'Divinity', dragon: 'Dragon', demonic: 'Demonic' };
+const TRAIT_NAMES = { divinity: 'Divinity', dragon: 'Dragon', demonic: 'Demonic', oni: 'Oni', king: 'King', roman: 'Roman', riding: 'Riding', saberface: 'Saberface', arthur: 'Arthur',
+  greekMale: 'Greek Mythology Male', brynhild: "Brynhild's Beloved", fae: 'Fae', roundTable: 'Knight of the Round Table', wildBeast: 'Wild Beast', mechanical: 'Mechanical', giant: 'Giant',
+  genji: 'Genji', shinsengumi: 'Shinsengumi', child: 'Child Servant', evil: 'Evil', good: 'Good', lawful: 'Lawful', chaotic: 'Chaotic', neutral: 'Neutral', balanced: 'Balanced',
+  earth: 'Earth', sky: 'Sky', man: 'Man', star: 'Star', beastAttr: 'Beast', threatToHumanity: 'Threat to Humanity', valkyrie: 'Valkyrie', male: 'Male', female: 'Female' };
+// tooltip per trait: which servants hit it for bonus damage
+const TRAIT_TIPS = {};
+for (const t of USED_TRAITS) {
+  const users = SERVANTS.filter(s => [s.np.vs, s.special.vs, s.passive.vs, s.trait && s.trait.vs, s.np.applyTrait].some(v => [].concat(v || []).some(x => x.trait === t))).map(s => s.name);
+  TRAIT_TIPS[TRAIT_NAMES[t] || t] = `${TRAIT_NAMES[t] || t}: ${users.length ? `${users.slice(0, 8).join(', ')}${users.length > 8 ? ` and ${users.length - 8} more` : ''} deal extra damage to them.` : 'an FGO trait.'}`;
+}
 function publicKit(s) {
   return {
     id: s.id, no: s.no, name: s.name, cls: s.cls, clsArt: s.clsArt || null, stars: s.stars, pro: s.pro, fav: s.fav, hp: s.hp, atk: s.atk,
-    manaRank: s.manaRank, maxMana: s.maxMana, gender: s.gender, traits: s.traits.filter(t => TRAIT_NAMES[t]).map(t => TRAIT_NAMES[t]), group: s.group, form: s.form || null, groupDefault: s.no === Math.min(...SERVANTS.filter(x => x.group === s.group).map(x => x.no)),
+    manaRank: s.manaRank, maxMana: s.maxMana, gender: s.gender, traits: s.traits.filter(t => TRAIT_NAMES[t] && USED_TRAITS.has(t) && t !== 'male' && t !== 'female').map(t => TRAIT_NAMES[t]), group: s.group, form: s.form || null, groupDefault: s.no === Math.min(...SERVANTS.filter(x => x.group === s.group).map(x => x.no)),
     classPassives: s.classPassives,
     passive: { name: s.passive.name, text: s.passive.text, boosts: CARD[s.passive.card] },
     mana: { name: s.mana.name, text: s.mana.text },
@@ -1136,4 +1165,4 @@ function publicKit(s) {
   };
 }
 const PUBLIC = SERVANTS.map(publicKit).sort((a, b) => a.no - b.no);
-module.exports = { SERVANTS, BY_ID, PUBLIC, CP, CARD, MANA };
+module.exports = { SERVANTS, BY_ID, PUBLIC, CP, CARD, MANA, TRAIT_NAMES, TRAIT_TIPS };

@@ -7,7 +7,7 @@ const { Server } = require('socket.io');
 const E = require('./src/engine');
 const AI = require('./src/ai');
 const GW = require('./src/grailwar');
-const { SERVANTS, BY_ID, PUBLIC: KITS, CP } = require('./src/kits');
+const { SERVANTS, BY_ID, PUBLIC: KITS, CP, TRAIT_TIPS } = require('./src/kits');
 const ART = require('./data/art.json');
 const { view, actLabel, snapshot } = require('./src/view');
 
@@ -15,7 +15,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
-app.get('/api/kits', (_, res) => res.json({ kits: KITS, art: ART, rules: E.RULES, warClasses: GW.WAR_CLASSES }));
+app.get('/api/kits', (_, res) => res.json({ kits: KITS, art: ART, rules: E.RULES, warClasses: GW.WAR_CLASSES, traitTips: TRAIT_TIPS }));
 const studioStore = require('./src/studio').mountStudio(app, new Set(KITS.map(k => k.id)));
 if (studioStore.kind === 'memory' && process.env.NODE_ENV === 'production') console.warn('DATABASE_URL is not set: portrait framing is kept in memory and lost on restart.');
 app.get('/studio', (_, res) => res.sendFile(path.join(__dirname, 'public', 'studio.html')));

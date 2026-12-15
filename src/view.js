@@ -3,6 +3,7 @@
 const E = require('./engine');
 const ART = require('../data/art.json');
 const { CARD } = E;
+const { TRAIT_NAMES: TRAIT_LABEL } = require('./kits');
 
 const art = p => ({ img: (ART[p.f.id] || {}).front || null, v: 'base' });
 const left = (e, T) => (e.until === Infinity ? null : e.until - T + 1);
@@ -29,6 +30,7 @@ function effectList(p, g) {
   show('guts', false, es => `Guts (${es[0].name}): survives the next lethal hit with ${es[0].n} HP.`, null);
   show('stun', true, () => `Stunned: this turn's action automatically loses.`, null);
   show('charm', true, () => `Charmed: this turn's action automatically loses.`, null);
+  for (const e of p.fx.filter(e => e.id === 'mark' && E.active(e, T))) out.push({ id: 'mark', n: null, tip: `Marked as ${TRAIT_LABEL[e.trait] || e.trait} (${e.name}): counts as that trait for attacks, ${turns(e.until - T + 1)}.` });
   show('sleep', true, () => `Asleep: this turn's action automatically loses.`, null);
   show('bind', true, () => `Bound: this turn's action automatically loses.`, null);
   show('petrify', true, () => `Petrified: can't play Buster this turn.`, null);
