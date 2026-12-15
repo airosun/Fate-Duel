@@ -391,3 +391,12 @@ img.tier-black { filter: grayscale(1) brightness(.32) contrast(1.4) drop-shadow(
   color: #fff3c4; text-shadow: 0 0 12px #ffd34d, 0 0 26px #f2a900, 0 3px 0 #6b4700; white-space: nowrap; animation: critPop 1.7s cubic-bezier(.2,1.6,.4,1) forwards; }
 @keyframes critPop { 0% { opacity: 0; transform: translate(-50%, 0) scale(.3) rotate(-8deg); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.25) rotate(-4deg); }
   32% { transform: translate(-50%, 0) scale(1) rotate(-4deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -18px) scale(1.05) rotate(-4deg); } }
+
+/* servant choices in the confirm popup (Amakusa's Left Hand / Right Hand) and the Random tag */
+.choicePick { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; margin: 6px 0 10px; }
+.choicePick > .kt { width: 100%; }
+.choiceOpt { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid #ffffff2e; border-radius: 10px; cursor: pointer; background: #ffffff0a; }
+.choiceOpt input { position: absolute; opacity: 0; pointer-events: none; }
+.choiceOpt.on { border-color: var(--NP, #f2c14e); box-shadow: 0 0 0 1px var(--NP, #f2c14e) inset, 0 0 14px #f2c14e44; background: #f2c14e14; }
+.choiceOpt small { opacity: .8; }
+.randTag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 99px; background: #f2c14e22; color: var(--NP, #f2c14e); font-size: .8em; }

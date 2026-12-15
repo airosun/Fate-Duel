@@ -42,7 +42,9 @@ $('#warBtn').onclick = () => socket.emit('cpuWar', { name: nameVal() });
 $('#createBtn').onclick = () => socket.emit('create', { name: nameVal() });
 $('#joinBtn').onclick = () => socket.emit('join', { name: nameVal(), code: $('#code').value });
 $('#howBtn').onclick = () => $('#how').showModal();
-$('#randomBtn').onclick = () => { myPick = 'random'; socket.emit(warMode ? 'warPick' : 'pick', { random: true }); renderGrid(); };
+// Random: roll here and show who came up before confirming (Amakusa still gets to pick a hand)
+const rollRandom = () => { const pool = KITS.filter(k => !warMode || k.cls === warMode.cls); return pool[(Math.random() * pool.length) | 0].id; };
+$('#randomBtn').onclick = () => confirmPick(rollRandom(), null, { random: true });
 $('#search').oninput = renderGrid; $('#classFilter').onchange = renderGrid; $('#starFilter').onchange = renderGrid;
 $('#statsBtn').onclick = () => { if (lastStats) { renderStats(lastStats); $('#statsDlg').showModal(); } };
 $('#rematchBtn').onclick = () => socket.emit('rematch');
@@ -112,25 +114,31 @@ function renderGrid() {
     confirmPick((cur || match[0] || g.main).id, g);
   });
 }
-function confirmPick(id, g) {
+let pickChoice = {};
+function confirmPick(id, g, opt = {}) {
   g = g || groups().find(x => x.forms.some(f => f.id === id));
   const k = BY[id], a = ART[id];
   const forms = warMode ? g.forms.filter(f => f.cls === warMode.cls) : g.forms;
   let m = $('#confirm'); if (!m) { m = document.createElement('div'); m.id = 'confirm'; document.body.appendChild(m); }
-  const picker = forms.length > 1 ? `<label class="formPick"><span>Version</span><select id="cForm">${forms.map(f => `<option value="${esc(f.id)}" ${f.id === id ? 'selected' : ''}>No.${f.no} · ${esc(f.name)} (${esc(f.cls)})</option>`).join('')}</select></label>` : '';
+  const picker = !opt.random && forms.length > 1 ? `<label class="formPick"><span>Version</span><select id="cForm">${forms.map(f => `<option value="${esc(f.id)}" ${f.id === id ? 'selected' : ''}>No.${f.no} · ${esc(f.name)} (${esc(f.cls)})</option>`).join('')}</select></label>` : '';
+  const ch = k.choice, cur = pickChoice[id] || (ch && ch.options[0].id);
+  const choiceHTML = ch ? `<div class="choicePick"><span class="kt">${esc(ch.label)}</span>${ch.options.map(o => `<label class="choiceOpt ${o.id === cur ? 'on' : ''}"><input type="radio" name="cChoice" value="${esc(o.id)}" ${o.id === cur ? 'checked' : ''}><b>${esc(o.name)}</b><small>${esc(o.text)}</small></label>`).join('')}</div>` : '';
   m.innerHTML = `<div class="cpanel parch">
-    <div class="chead"><div><span class="rosterNo inline">${classIcon(k.cls, 'clsIco', k.stars)}No.${k.no} · ${stars(k.stars)}</span><h2>${esc(k.name)}</h2></div><button class="ghost" id="cClose">✕</button></div>
-    ${picker}
+    <div class="chead"><div>${opt.random ? '<span class="randTag">🎲 Random pick</span>' : ''}<span class="rosterNo inline">${classIcon(k.cls, 'clsIco', k.stars)}No.${k.no} · ${stars(k.stars)}</span><h2>${esc(k.name)}</h2></div><button class="ghost" id="cClose">✕</button></div>
+    ${picker}${choiceHTML}
     <div class="cbody">
       <div><div class="cbig">${a ? spr(a.front, 'pimg', frame(id, 'base', 'confirm')) : ''}</div></div>
       <div><div class="statline"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana</span><span>Favored ${tag(k.fav)}</span></div>${traitsHTML(k)}${kitBlock(k)}</div>
     </div>
-    <div class="cfoot"><button class="ghost" id="cCancel">Back</button><button class="primary" id="cOk">Choose ${esc(k.name)}</button></div></div>`;
+    <div class="cfoot"><button class="ghost" id="cCancel">Back</button>${opt.random ? '<button class="ghost" id="cReroll">🎲 Re-roll</button>' : ''}<button class="primary" id="cOk">Choose ${esc(k.name)}</button></div></div>`;
   const close = () => { m.classList.add('hidden'); document.removeEventListener('keydown', key); };
   const key = e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.tagName !== 'SELECT') $('#cOk').click(); };
   $('#cClose').onclick = $('#cCancel').onclick = close; m.onclick = e => { if (e.target === m) close(); };
-  $('#cOk').onclick = () => { close(); myPick = id; socket.emit(warMode ? 'warPick' : 'pick', { id }); renderGrid(); };
-  if ($('#cForm')) $('#cForm').onchange = e => { document.removeEventListener('keydown', key); confirmPick(e.target.value, g); };
+  const hand = () => { const r = m.querySelector('input[name="cChoice"]:checked'); return r ? r.value : undefined; };
+  m.querySelectorAll('input[name="cChoice"]').forEach(r => r.onchange = () => { pickChoice[id] = r.value; m.querySelectorAll('.choiceOpt').forEach(l => l.classList.toggle('on', l.contains(m.querySelector('input[name="cChoice"]:checked')))); });
+  $('#cOk').onclick = () => { close(); myPick = opt.random ? 'random' : id; socket.emit(warMode ? 'warPick' : 'pick', { id, random: !!opt.random, hand: hand() }); renderGrid(); };
+  if ($('#cReroll')) $('#cReroll').onclick = () => { document.removeEventListener('keydown', key); confirmPick(rollRandom(), null, opt); };
+  if ($('#cForm')) $('#cForm').onchange = e => { document.removeEventListener('keydown', key); confirmPick(e.target.value, g, opt); };
   document.addEventListener('keydown', key); m.classList.remove('hidden'); ($('#cForm') || $('#cOk')).focus();
 }
 socket.on('err', m => alert(m));

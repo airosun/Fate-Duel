@@ -46,7 +46,7 @@ function clonePlayer(p) {
 }
 // Unique Passive set-up: Works of Art picks a work, Ea seals the opponent's passive, Trace On copies it
 const NO_COPY = new Set(['revives', 'revivePct', 'classic', 'works', 'copy', 'name', 'lastStand']);
-function setupPassives(g) {
+function setupPassives(g, opts = {}) {
   const [p0, p1] = g.p;
   for (const p of g.p) if (p.pv.works) {
     const ws = p.pv.works, tot = ws.reduce((a, w) => a + (w.weight || 1), 0); let r = g.rng() * tot, w = ws[0];
@@ -71,11 +71,13 @@ function setupPassives(g) {
     p.mem.fore = v.foresight || 0; if (v.extraSeal) p.seals += v.extraSeal;
     if (v.awaken) { const rest = {}; for (const [k, x] of Object.entries(v.awaken)) if (!ONE_SHOT.has(k)) rest[k] = x; p.pvAw = { ...v, ...rest }; }
   }
+  // Left Hand & Right Hand: the Master chose before the battle (a CPU picks at random)
+  g.p.forEach((p, i) => { if (p.pv.hands) p.mem.hand = (opts.hands && ['left', 'right'].includes(opts.hands[i])) ? opts.hands[i] : (g.rng() < 0.5 ? 'left' : 'right'); });
   for (const p of g.p) if (!sealed(p, 0)) trig(g, p, p.pv.start, p.pv.name);
 }
-function newGame(fA, fB, seed) {
+function newGame(fA, fB, seed, opts) {
   const g = { T: 0, p: [makePlayer(fA), makePlayer(fB)], rng: makeRng(seed), over: false, winner: null };
-  setupPassives(g);
+  setupPassives(g, opts);
   g.T = 1; return g;
 }
 function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sim: true }; }
@@ -592,16 +594,12 @@ function resolve(g, acts) {
   const T = g.T, P = g.p, res = ['tie', 'tie'];
   acts = acts.map(a => ({ ...a }));
   for (const p of P) { p.dmgTurn = 0; p.healTurn = 0; p.hitTurn = false; p.takenTurn = 0; p.dealtTurn = 0; p.inv = false; }
-  // Madness (Hamlet): the action is random; Left Hand & Right Hand: the first action picks the hand
+  // Madness (Hamlet): the action is random
   acts.forEach((a, i) => {
     const p = P[i];
     if (hasFx(p, 'madness', T) && a.kind !== 'stunned' && p.mem.lastStand !== T) {
       const opts = [B, A, Q].filter(t => !(petrified(p, T) && t === B)), t = opts[(g.rng() * opts.length) | 0];
       acts[i] = { kind: 'basic', type: t }; announce(g, p, `Madness! ${nameOf(p)} lashes out with a ${CARD[t]} Attack.`);
-    }
-    if (pas(p, T).hands && !p.mem.hand) {
-      p.mem.hand = cardOf(acts[i]) === B ? 'right' : 'left';
-      announce(g, p, p.mem.hand === 'right' ? `Right Hand: Evil Eater! ${nameOf(p)}'s debuffs last 1 turn longer.` : `Left Hand: Xanadu Matrix! ${nameOf(p)}'s buffs last 1 turn longer.`);
     }
   });
   acts.forEach((a, i) => { P[i].spentTurn = a.kind === 'sp'; });

@@ -33,12 +33,13 @@ const clamp01 = x => Math.max(0, Math.min(1, Number(x) || 0));
 
 // ---------- battles (one per duel; several at once in a war) ----------
 function newBattle(seats, picks, opts = {}) {
-  const b = { id: opts.id || 'duel', seats, picks, game: E.newGame(BY_ID[picks[0]], BY_ID[picks[1]], (Math.random() * 2 ** 31) | 0),
+  const b = { id: opts.id || 'duel', seats, picks, game: E.newGame(BY_ID[picks[0]], BY_ID[picks[1]], (Math.random() * 2 ** 31) | 0, { hands: opts.hands }),
     pending: [null, null], reveal: null, log: [], rematch: [false, false], strength: opts.strength || [1, 1], war: !!opts.war, final: !!opts.final };
   b.game.stats = [newStats(), newStats()];
   b.timeline = [{ turn: 0, hp: b.game.p.map(p => p.hp) }];
   const names = seats.map(s => s.name);
   b.log = [{ turn: 0, lines: [`The battle begins! ${who(b.game, names, 0)} vs ${who(b.game, names, 1)}`] }];
+  b.game.p.forEach((p, i) => { if (p.pv.hands && p.mem.hand) b.log[0].lines.push(`${who(b.game, names, i)} raises the ${p.mem.hand === 'left' ? 'Left Hand: Xanadu Matrix (his buffs last 1 turn longer)' : 'Right Hand: Evil Eater (his debuffs last 1 turn longer)'}.`); });
   autoStun(b);
   return b;
 }
@@ -96,12 +97,12 @@ function battleMsg(b, seat, r, extra = {}) {
 // ---------- rooms ----------
 function newRoom(cpu, m) {
   const r = { code: code(), cpu, members: [m], hostPid: m.pid, phase: cpu ? 'select' : 'lobby', seats: cpu ? [m, { cpu: true, name: 'CPU' }] : [null, null],
-    picks: [null, null], random: [false, false], battle: null, war: null, fights: {} };
+    picks: [null, null], random: [false, false], hands: [null, null], battle: null, war: null, fights: {} };
   rooms.set(r.code, r);
   return r;
 }
 const sockOf = m => m && !m.cpu && m.id && io.sockets.sockets.get(m.id);
-function resetPicks(r) { r.battle = null; r.picks = [null, null]; r.random = [false, false]; }
+function resetPicks(r) { r.battle = null; r.picks = [null, null]; r.random = [false, false]; r.hands = [null, null]; }
 function roomMsg(r, me) {
   return { code: r.code, phase: r.phase, host: me.pid === r.hostPid,
     members: r.members.map(m => ({ name: m.name, away: !!m.away, host: m.pid === r.hostPid, me: m === me, seat: r.seats.indexOf(m) })),
@@ -131,8 +132,8 @@ function toLobby(r) {
   r.phase = 'lobby'; r.seats = [null, null]; r.war = null; r.fights = {}; resetPicks(r);
 }
 function start(r) {
-  r.random.forEach((rnd, i) => { if (rnd && r.battle) r.picks[i] = randomPick(); });   // a rematch re-rolls Random
-  r.battle = newBattle(r.seats, r.picks, { strength: [1, r.cpu ? r.strength : 1] });
+  r.random.forEach((rnd, i) => { if (rnd && r.battle) { r.picks[i] = randomPick(); r.hands[i] = null; } });   // a rematch re-rolls Random
+  r.battle = newBattle(r.seats, r.picks, { strength: [1, r.cpu ? r.strength : 1], hands: r.hands });
   r.phase = 'battle';
   push(r);
 }
@@ -155,7 +156,7 @@ function warAdvance(r) {
     const A = GW.master(w, f.a), B2 = GW.master(w, f.b);
     const seat = M => (M.cpu ? { cpu: true, name: M.name } : memberOf(r, M.id) || { cpu: true, name: M.name });
     const seats = [seat(A), seat(B2)];
-    const b = newBattle(seats, [A.servant, B2.servant], { id: f.id, war: true, final: f.final, strength: [WAR_CPU, WAR_CPU] });
+    const b = newBattle(seats, [A.servant, B2.servant], { id: f.id, war: true, final: f.final, strength: [WAR_CPU, WAR_CPU], hands: [A.hand, B2.hand] });
     b.masters = [A.id, B2.id];
     r.fights[f.id] = b;
     if (seats.every(s => s.cpu)) { while (!b.game.over) { b.pending = [null, null]; resolveBattle(b); } b.reveal = null; finishFight(r, b); }
@@ -264,12 +265,12 @@ io.on('connection', sock => {
     const m = me(); if (!m || room.cpu || room.phase !== 'lobby' || m.pid !== room.hostPid) return;
     startWar(room, room.members); push(room);
   });
-  sock.on('pick', ({ id, random }) => {
+  // the client rolls Random itself and shows the servant before confirming, so the pick arrives with an id
+  sock.on('pick', ({ id, random, hand }) => {
     if (!room || room.phase !== 'select') return;
     const i = seat(); if (i < 0) return;
-    if (!random && !BY_ID[id]) return sock.emit('err', 'Unknown servant.');
-    if (random) id = randomPick();
-    room.picks[i] = id; room.random[i] = !!random;
+    if (!BY_ID[id]) { if (!random) return sock.emit('err', 'Unknown servant.'); id = randomPick(); }
+    room.picks[i] = id; room.random[i] = !!random; room.hands[i] = hand === 'left' || hand === 'right' ? hand : null;
     if (room.cpu) room.picks[1] = randomPick();
     if (room.picks.every(Boolean)) start(room); else push(room);
   });
@@ -301,9 +302,10 @@ io.on('connection', sock => {
   const war = () => room && room.phase === 'war' && room.war;
   const warTry = fn => { try { fn(); } catch (e) { if (e instanceof GW.WarError) sock.emit('err', e.message); else throw e; } };
   sock.on('warDraft', ({ cls }) => { const m = me(); if (!m || !war()) return; warTry(() => GW.draftClass(room.war, warId(m), cls)); warAdvance(room); push(room); });
-  sock.on('warPick', ({ id, random }) => {
+  sock.on('warPick', ({ id, random, hand }) => {
     const m = me(); if (!m || !war()) return; const M = GW.master(room.war, warId(m)); if (!M) return;
-    warTry(() => GW.pickServant(room.war, warId(m), random ? randomPick(M.cls) : id)); warAdvance(room); push(room);
+    M.hand = hand === 'left' || hand === 'right' ? hand : null;
+    warTry(() => GW.pickServant(room.war, warId(m), BY_ID[id] && BY_ID[id].cls === M.cls ? id : random ? randomPick(M.cls) : id)); warAdvance(room); push(room);
   });
   sock.on('warWatch', ({ id }) => { const m = me(); if (!m || !war()) return; m.watch = id && room.fights[id] && !room.fights[id].game.over ? id : null; push(room); });
   sock.on('warDone', () => {   // back to the war board after a battle

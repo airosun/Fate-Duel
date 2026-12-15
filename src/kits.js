@@ -1163,6 +1163,9 @@ function publicKit(s) {
     manaRank: s.manaRank, maxMana: s.maxMana, gender: s.gender, traits: s.traits.filter(t => TRAIT_NAMES[t] && USED_TRAITS.has(t) && t !== 'male' && t !== 'female').map(t => TRAIT_NAMES[t]), group: s.group, form: s.form || null, groupDefault: s.no === Math.min(...SERVANTS.filter(x => x.group === s.group).map(x => x.no)),
     classPassives: s.classPassives,
     passive: { name: s.passive.name, text: s.passive.text, classic: !!s.passive.classic },
+    choice: s.passive.hands ? { key: 'hand', label: 'Hand', options: [
+      { id: 'left', name: 'Left Hand: Xanadu Matrix', text: 'Buffs he gives himself last 1 turn longer.' },
+      { id: 'right', name: 'Right Hand: Evil Eater', text: 'Debuffs he puts on the opponent last 1 turn longer.' }] } : null,
     mana: { name: s.mana.name, text: s.mana.text },
     special: { name: s.special.name, card: s.special.card, cost: s.special.cost, text: s.special.text },
     np: { name: s.np.name, card: s.np.modes ? 'A/B' : s.np.card, dmg: s.np.dmg, text: s.np.text },
