@@ -643,13 +643,13 @@
   ],
   "np": {
    "name": "Unlimited Blade Works",
-   "card": "A",
-   "fgo": "敵全体に強力な防御力無視攻撃＆攻撃力をダウン(3ターン)<オーバーチャージで効果アップ>",
+   "card": "B",
+   "fgo": "敵全体に強力な防御力無視攻撃▲＆攻撃力をダウン(3ターン)<オーバーチャージで効果アップ>",
    "level": 2,
    "effects": [
     {
      "kind": "damage",
-     "mult": 600.0,
+     "mult": 500.0,
      "aoe": true,
      "type": "damageNpPierce",
      "pierceDef": true

@@ -348,8 +348,9 @@ function npFire(g, i, act) {
     npHit: e => {
       after = true;
       if (def.hp <= 0) return;
-      // a Noble Phantasm switched to another card (Circuit Connect) keeps its base damage; the new card's buffs still count
-      const base = att.f.atk * RULES.NP_CARD[n.card] * e.mult / 100 * RULES.NP_K[e.aoe ? 'aoe' : 'st'];
+      // a Noble Phantasm switched to another card (Circuit Connect) uses that form's FGO multiplier
+      const alt = n.alt && n.alt.card === card ? n.alt : null;
+      const base = att.f.atk * RULES.NP_CARD[alt ? card : n.card] * (alt ? alt.mult : e.mult) / 100 * RULES.NP_K[e.aoe ? 'aoe' : 'st'];
       const r = hit(g, att, def, { base, card, np: true, ignoreDef: e.pierceDef, vs: e.vsTrait ? { trait: e.vsTrait, mult: e.vsMult || 150 } : null, label: n.name, sealed });
       // instant death (Gáe Bolg): the chance × the target's FGO death rate
       const death = n.effects.find(x => x.kind === 'death');
@@ -361,6 +362,11 @@ function npFire(g, i, act) {
     },
   });
   if (!n.effects.some(e => e.kind === 'damage') && sealed) emit(g, `The Command Seal keeps ${n.name}'s effects off ${nameOf(def)}.`);
+  // like a card win, a damaging Noble Phantasm gives its card's reward (Arts: NP refund, Quick: NP + crit, Buster: crit)
+  if (after && att.hp > 0) {
+    gainNp(g, att, RULES.NP_WIN[card], `${CARD[card]} Noble Phantasm`, sum(att, 'npGain', T));
+    const cg = (RULES.CRIT_WIN[card] + sum(att, 'critGain', T)) * (1 + sum(att, 'critMult', T)); if (cg > 0) bankCrit(g, att, cg, `${CARD[card]} Noble Phantasm`);
+  }
   fire(g, att, 'onAttack', card);
 }
 

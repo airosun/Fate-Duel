@@ -209,7 +209,7 @@ def convert(no, our):
     kit['skills'] = sk
     # Noble Phantasm: NP1 for 4-5 stars, NP5 for 1-3 stars; Overcharge 100%
     npl = 1 if d['rarity'] >= 5 else 2 if d['rarity'] == 4 else 5
-    n = d['noblePhantasms'][-1]; npf = []
+    n = max(d['noblePhantasms'], key=lambda x: (x['priority'], x['id'])); npf = []
     dmg = None
     for f in n['functions']:
         sv = f['svals'][npl - 1]

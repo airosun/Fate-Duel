@@ -26,6 +26,9 @@ def fix(no, k):
         s = k['skills'][1]; s['effects'] = [e for e in s['effects'] if e['kind'] != 'raw'] + [{'who': 'self', 'kind': 'cardAs', 'card': 'B', 'turns': 1, 'times': -1}]
     if no == 11:  # Circuit Connect: NP counts as Arts or Buster this turn
         s = k['skills'][2]; s['effects'] = [e for e in s['effects'] if e['kind'] != 'raw'] + [{'who': 'self', 'kind': 'npChoice', 'cards': ['A', 'B'], 'turns': 1, 'times': -1}]
+        # Unlimited Blade Works is Buster; its FGO Arts form (switched by Circuit Connect) has its own, higher Arts multiplier
+        arts = next(x for x in json.load(open('/tmp/atljp/11.json'))['noblePhantasms'] if x['id'] == 200197)
+        k['np']['alt'] = {'card': 'A', 'mult': next(f for f in arts['functions'] if f['funcType'].startswith('damageNp'))['svals'][1]['Value'] / 10}
     if no == 24:  # What Can Be Left Behind: a one-time last stand
         k['bond']['effects'] = [{'who': 'self', 'kind': 'guts', 'hp': 1, 'times': 1, 'turns': -1, 'last': True,
                                  'then': [{'who': 'self', 'kind': 'invincible', 'times': 1, 'turns': 2}, {'who': 'self', 'kind': 'flatCut', 'value': 10, 'turns': 3, 'times': -1}]}]
@@ -66,6 +69,8 @@ def main(src, manual):
         text['skills'] = [t.split('): ', 1)[1] if t.startswith(k['skills'][i]['name']) and '): ' in t else t for i, t in enumerate(text['skills'])]
         if m.get('bond', '').startswith(k['bond']['name']): text['bond'] = m['bond'].split(': ', 1)[1]
         k = fix(no, copy.deepcopy(k))
+        if no == 11: text['np'] += ('. Circuit Connect can switch it to its Arts form: the same damage before buffs, using Arts buffs instead of Buster ones,'
+                                    ' and it refunds 20% NP instead of banking 10% crit chance')
         for s in k['skills']: strip_oc(s['effects'])
         strip_oc(k['np']['effects'])
         npdmg = next((R.np_damage(k, e) for e in k['np']['effects'] if e['kind'] == 'damage'), 0)
@@ -75,7 +80,7 @@ def main(src, manual):
             'traits': traits, 'deathRate': k['deathRate'],
             'skills': [{'name': EN.get(s['name'], s['name']), 'cd': s['cd'], 'icon': (ICONS.get(str(no)) or [None] * 3)[i], 'text': text['skills'][i], 'effects': s['effects']}
                        for i, s in enumerate(k['skills'])],
-            'np': {'name': k['np']['name'], 'card': k['np']['card'], 'dmg': npdmg, 'text': text['np'], 'effects': k['np']['effects']},
+            'np': {'name': k['np']['name'], 'card': k['np']['card'], 'dmg': npdmg, 'text': text['np'], 'effects': k['np']['effects'], **({'alt': k['np']['alt']} if k['np'].get('alt') else {})},
             'bond': {'name': k['bond']['name'], 'text': text['bond'], 'effects': k['bond']['effects']},
             'cp': [{'name': c['name'], 'text': text['cp'][i], 'effects': c['effects']} for i, c in enumerate(k['cp'])],
             'notes': m.get('notes', ''),

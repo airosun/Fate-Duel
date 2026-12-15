@@ -719,13 +719,13 @@
   ],
   "np": {
    "name": "Unlimited Blade Works",
-   "card": "A",
-   "dmg": 26,
-   "text": "26 damage (ignores DEF); opponent: ATK −10% (3 turns)",
+   "card": "B",
+   "dmg": 32,
+   "text": "32 damage (ignores DEF); opponent: ATK −10% (3 turns). Circuit Connect can switch it to its Arts form: the same damage before buffs, using Arts buffs instead of Buster ones, and it refunds 20% NP instead of banking 10% crit chance",
    "effects": [
     {
      "kind": "damage",
-     "mult": 600.0,
+     "mult": 500.0,
      "aoe": true,
      "type": "damageNpPierce",
      "pierceDef": true
@@ -737,7 +737,11 @@
      "kind": "atk",
      "value": -10.0
     }
-   ]
+   ],
+   "alt": {
+    "card": "A",
+    "mult": 750.0
+   }
   },
   "bond": {
    "name": "Hunter of the Red Plains",
