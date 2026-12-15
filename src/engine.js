@@ -16,7 +16,7 @@ const B = 'B', A = 'A', Q = 'Q';
 const BEATS = { Q: A, A: B, B: Q };   // Quick beats Arts, Arts beats Buster, Buster beats Quick
 const CARD = { B: 'Buster', A: 'Arts', Q: 'Quick' };
 const DOT = { burn: 'Burn', poison: 'Poison', curse: 'Curse' };
-const BUFFS = new Set(['atkUp', 'cut', 'evade', 'nextCard', 'pierce', 'guts']);
+const BUFFS = new Set(['atkUp', 'cut', 'evade', 'nextCard', 'pierce', 'guts', 'ward']);
 
 // ---------- RNG ----------
 function makeRng(seed) {
@@ -35,16 +35,20 @@ function ustat(g, p, key, n = 1) { const st = stat(g, p); if (!st || !n) return;
 function makePlayer(f) {
   const cp = f.cp;
   return {
-    f, hp: f.hp, maxHp: f.hp, np: (cp.cradleStars || 0) + ((f.trait && f.trait.startNp) || 0), mana: Math.min(f.maxMana, (f.mana.start || 0) + (cp.independentAction || 0)), maxMana: f.maxMana,
-    crit: (cp.presenceConcealment || 0) + ((f.trait && f.trait.startCrit) || 0), seals: RULES.SEALS, fx: (f.trait && f.trait.startEvade) ? [{ id: 'evade', n: f.trait.startEvade, start: 1, until: Infinity, name: f.trait.name }] : [], dots: [], mem: {}, streak: 0,
-    revives: (f.trait && f.trait.revives) || 0, survived: false, armor: (f.trait && f.trait.armor) || 0,
+    f, hp: f.hp, maxHp: f.hp, np: cp.cradleStars || 0, mana: Math.min(f.maxMana, (f.mana.start || 0) + (cp.independentAction || 0)), maxMana: f.maxMana,
+    crit: cp.presenceConcealment || 0, seals: RULES.SEALS, fx: [], dots: [], mem: {}, streak: 0,
+    revives: f.passive.revives || 0, survived: false, armor: f.passive.armor || 0,
     dmgTurn: 0, healTurn: 0, hitTurn: false, takenTurn: 0, takenPrev: 0, dealtTurn: 0, inv: false, hist: [],
   };
 }
 function clonePlayer(p) {
   return { ...p, fx: p.fx.map(e => ({ ...e })), dots: p.dots.map(d => ({ ...d })), mem: { ...p.mem }, hist: p.hist.slice(-4) };
 }
-function newGame(fA, fB, seed) { return { T: 1, p: [makePlayer(fA), makePlayer(fB)], rng: makeRng(seed), over: false, winner: null }; }
+function newGame(fA, fB, seed) {
+  const g = { T: 0, p: [makePlayer(fA), makePlayer(fB)], rng: makeRng(seed), over: false, winner: null };
+  for (const p of g.p) selfFx(g, p, p.f.passive.start, p.f.passive.name); // unique passive: battle-start effects
+  g.T = 1; return g;
+}
 function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sim: true }; }
 
 // ---------- effects ----------
@@ -112,7 +116,10 @@ function addFx(g, p, e) { p.fx.push(e); }
 function debuff(g, src, p, label, apply) {
   if (p.hp <= 0) return false;
   const cp = p.f.cp, mental = label === 'Stun' || label === 'Charm' || label === 'Sleep';
-  if ((label === 'Charm' && cp.loveGod) || (label === 'Passive Seal' && cp.ventriloquism) || ((label === 'Poison' || label === 'Burn') && cp.primitiveLimbs) || (label === 'Poison' && cp.poisonImmune) || (label === 'Charm' && (cp.ironFaith || cp.midsummerDream)) || (label === 'Curse' && cp.midsummerDream) || (p.f.trait && p.f.trait.immune && p.f.trait.immune.includes(label))) { announce(g, p, `Immune! ${nameOf(p)} can't be hit with ${label}.`); return false; }
+  if ((label === 'Charm' && cp.loveGod) || (label === 'Passive Seal' && cp.ventriloquism) || ((label === 'Poison' || label === 'Burn') && cp.primitiveLimbs) || (label === 'Poison' && cp.poisonImmune) || (label === 'Charm' && (cp.ironFaith || cp.midsummerDream)) || (label === 'Curse' && cp.midsummerDream)) { announce(g, p, `Immune! ${nameOf(p)} can't be hit with ${label}.`); return false; }
+  // Debuff Immune (from a Unique Passive) blocks the next debuff outright
+  const ward = p.fx.find(e => e.id === 'ward' && e.n > 0 && active(e, g.T));
+  if (ward) { ward.n--; if (!ward.n) p.fx = p.fx.filter(e => e !== ward); announce(g, p, `Debuff Immune! ${nameOf(p)} shrugs off ${label} (${ward.name}).`); return false; }
   const sc = src.f.cp;
   if (sc.negaMessiah || (label === 'Poison' && sc.mentalCorrPoison)) { apply(); return true; }
   const chance = Math.max(0, (cp.magicResistance || 0) + (cp.huangBond ? cp.huangBond.resist : 0) + (cp.mentalMod ? cp.mentalMod.resist : 0) + (cp.altereactor || 0) + (cp.fairyContract || 0) - (cp.masochist ? cp.masochist.resistDown : 0) + ((cp.coreOfGoddess || {}).resist || 0) + (cp.outerRealm || 0) - (cp.ephemeralFruit ? cp.ephemeralFruit.resistDown : 0)
@@ -140,6 +147,41 @@ function cleanse(g, p, why) {
   const n = p.fx.filter(e => !isBuff(e)).length + p.dots.length; if (!n) return;
   p.fx = p.fx.filter(isBuff); p.dots = [];
   emit(g, `${nameOf(p)}'s debuffs are removed (${why}).`);
+}
+
+// unique-passive effects on the servant themselves (battle start, skill cooldowns, after NP, on crit...)
+function selfFx(g, p, e, why) {
+  if (!e || p.hp <= 0) return;
+  const T = g.T;
+  if (e.cleanse) cleanse(g, p, why);
+  if (e.heal) heal(g, p, e.heal, why);
+  if (e.np) gainNp(g, p, e.np, why);
+  if (e.crit) bankCrit(g, p, e.crit, why);
+  if (e.mana) gainMana(g, p, e.mana, why, true);
+  if (e.evade) { const cur = p.fx.find(x => x.id === 'evade'); if (!cur || cur.n < e.evade) { p.fx = p.fx.filter(x => x.id !== 'evade'); addFx(g, p, { id: 'evade', n: e.evade, start: T + 1, until: T + 3, name: why }); emit(g, `${nameOf(p)} gains Evade ×${e.evade} for 3 turns (${why}).`); } }
+  if (e.atkUp) { addFx(g, p, { id: 'atkUp', n: e.atkUp.n, start: T + 1, until: T + e.atkUp.t, name: why }); emit(g, `${nameOf(p)}'s ATK +${e.atkUp.n} for ${e.atkUp.t} turns (${why}).`); }
+  if (e.cut) { addFx(g, p, { id: 'cut', n: e.cut.n, start: T + 1, until: T + e.cut.t, name: why }); emit(g, `${nameOf(p)} cuts every hit by ${e.cut.n} for ${e.cut.t} turns (${why}).`); }
+  if (e.guts) { const cur = p.fx.find(x => x.id === 'guts'); if (!cur || cur.n < e.guts) { p.fx = p.fx.filter(x => x.id !== 'guts'); addFx(g, p, { id: 'guts', n: e.guts, start: T, until: Infinity, name: why }); emit(g, `${nameOf(p)} gains Guts: survives the next lethal hit with ${e.guts} HP (${why}).`); } }
+  if (e.nextCard) { p.fx = p.fx.filter(x => x.id !== 'nextCard'); addFx(g, p, { id: 'nextCard', card: e.nextCard.card, n: e.nextCard.n, start: T + 1, until: Infinity, name: why }); emit(g, `${nameOf(p)}'s next ${CARD[e.nextCard.card]} win deals +${e.nextCard.n} (${why}).`); }
+  if (e.pierce) { addFx(g, p, { id: 'pierce', start: T + 1, until: Infinity, name: why }); emit(g, `${nameOf(p)}'s next win ignores defensive buffs (${why}).`); }
+  if (e.ward) { const cur = p.fx.find(x => x.id === 'ward'); if (!cur || cur.n < e.ward) { p.fx = p.fx.filter(x => x.id !== 'ward'); addFx(g, p, { id: 'ward', n: e.ward, start: T + 1, until: Infinity, name: why }); emit(g, `${nameOf(p)} gains Debuff Immune ×${e.ward} (${why}).`); } }
+}
+// unique-passive effects a win puts on the opponent
+function oppFx(g, W, L, e, why) {
+  if (!e || L.hp <= 0) return;
+  const T = g.T, i = g.p.indexOf(W);
+  if (e.strip) removeBuffs(g, L, why);
+  if (e.dot) addDot(g, W, L, e.dot, why);
+  if (e.atkDown) atkDown(g, W, L, e.atkDown, why);
+  if (e.defDown) debuff(g, W, L, 'Defense Down', () => { addFx(g, L, { id: 'defDown', n: e.defDown.n, start: T + 1, until: T + e.defDown.t, by: i, name: why }); emit(g, `${nameOf(L)} takes +${e.defDown.n} from ${nameOf(W)}'s hits for ${e.defDown.t} turns (${why}).`); });
+  if (e.npDrain && L.np > 0) { const b = L.np; L.np = Math.max(0, L.np - e.npDrain); emit(g, `${nameOf(L)} loses ${b - L.np}% NP (${why}).`); }
+  if (e.manaDrain && L.mana > 0) gainMana(g, L, -e.manaDrain, why);
+  if (e.critDrain && L.crit > 0) { const b = L.crit; L.crit = Math.max(0, L.crit - e.critDrain); emit(g, `${nameOf(L)}'s banked crit chance drops by ${b - L.crit}% (${why}).`); }
+  if (e.apply) markTrait(g, W, L, e.apply, why);
+  if (e.status && g.rng() * 100 < e.status.chance) {
+    const k = e.status.kind, lab = { stun: 'Stun', charm: 'Charm', sleep: 'Sleep', bind: 'Bind', petrify: 'Petrify' }[k];
+    debuff(g, W, L, lab, () => { addFx(g, L, { id: k, start: T + 1, until: T + 1, name: why }); announce(g, L, k === 'petrify' ? `Petrified! ${nameOf(L)} can't play Buster next turn.` : `${{ stun: 'Stunned', charm: 'Charmed', sleep: 'Asleep', bind: 'Bound' }[k]}! ${nameOf(L)}'s next action automatically loses.`); });
+  }
 }
 
 // ---------- actions ----------
@@ -179,7 +221,7 @@ function hit(g, att, def, o) {
   add('defense down', defDn);
   if (o.kind === 'win') {
     const pa = pas(att, T), c = o.card;
-    if (pa.card === c) add(pa.name, pa.winDmg || 0);
+    if (pa.card === c && pa.win) add(pa.name, pa.win.dmg || 0);
     if (c === B) add('Madness Enhancement', att.f.cp.madness || 0);
     if (c === B && att.f.cp.becomingEvil) add('Becoming Evil', att.f.cp.becomingEvil.dmg);
     const ca = att.f.cp;
@@ -190,8 +232,6 @@ function hit(g, att, def, o) {
     if (pa.vs) add(`${pa.name} vs ${vsLabel(pa.vs)}`, vsBonus(def, pa.vs, T));
     if (pa.lowHp && att.hp <= att.maxHp * pa.lowHp.pct / 100) add(pa.name, pa.lowHp.dmg);
     if (pa.streak && att.streak > 1) add(`${pa.name} (streak)`, pa.streak * Math.min(att.streak - 1, pa.streakMax || 3));
-    const tr = att.f.trait;
-    if (tr && tr.vs) add(`${tr.name} vs ${vsLabel(tr.vs)}`, vsBonus(def, tr.vs, T));
     const nc = att.fx.find(e => e.id === 'nextCard' && e.card === c && active(e, T));
     if (nc) { add(nc.name, nc.n); att.fx = att.fx.filter(e => e !== nc); }
   }
@@ -203,10 +243,11 @@ function hit(g, att, def, o) {
   const takeMore = pas(def, T).takeMoreFrom; if (takeMore && takeMore.card === o.card) add(pas(def, T).name, takeMore.n);
   let crit = false;
   if (o.kind === 'win' && att.crit > 0 && g.rng() * 100 < att.crit) {
-    crit = true; const cpa = att.f.cp, m = +((cpa.oblivionCorrection || RULES.CRIT_MULT) + critBonus(cpa, o.card)).toFixed(2); const b = d; d = Math.round(d * m);
+    crit = true; const cpa = att.f.cp, m = +((cpa.oblivionCorrection || RULES.CRIT_MULT) + critBonus(cpa, o.card) + (pas(att, T).critDmg || 0)).toFixed(2); const b = d; d = Math.round(d * m);
     parts.push(`CRITICAL ×${m} (${b}→${d})`); att.crit = 0;
     announce(g, att, `Critical! ${nameOf(att)}'s ${o.label} crits.`); ustat(g, att, 'Critical hits');
     if (att.f.mana.crit) gainMana(g, att, att.f.mana.crit, 'critical');
+    selfFx(g, att, pas(att, T).onCrit, pas(att, T).name);
   }
   // defense: Evade, damage cuts and armor (Noble Phantasms are never evaded)
   const pierce = o.kind === 'win' && att.fx.find(e => e.id === 'pierce');
@@ -217,8 +258,8 @@ function hit(g, att, def, o) {
   const ignore = o.ignoreDR;
   if (d > 0 && !ignore) {
     if (!pierce) { const cut = sumFx(def, 'cut', T); if (cut) { add('damage cut', -Math.min(cut, d)); } }
-    if (def.armor && def.f.trait && def.f.trait.armorExcept !== o.card) add(def.f.trait.name, -Math.min(def.armor, Math.max(0, d)));
-    const dt = def.f.trait;
+    const dt = pas(def, T);
+    if (def.armor && dt.armor && dt.armorExcept !== o.card) add(dt.name, -Math.min(def.armor, Math.max(0, d)));
     if (dt && dt.cutVs && vsBonus(att, dt.cutVs, T)) add(dt.name, -Math.min(vsBonus(att, dt.cutVs, T), Math.max(0, d)));
     if (dt && dt.cutCard && dt.cutCard.card === o.card && o.kind !== 'np') add(dt.name, -Math.min(dt.cutCard.n, Math.max(0, d)));
     if (def.f.cp.ironFaith && o.card === B) add('Iron Faith', -Math.min(def.f.cp.ironFaith, Math.max(0, d)));
@@ -232,7 +273,7 @@ function hit(g, att, def, o) {
   }
   d = Math.max(0, Math.round(d));
   def.hp -= d; def.dmgTurn += d; def.takenTurn += d; att.dealtTurn += d;
-  if (d > 0) { def.hitTurn = true; gainNp(g, def, (def.f.cp.avenger || RULES.NP_HIT) + (pas(def, T).hitNp || 0)); }
+  if (d > 0) { def.hitTurn = true; gainNp(g, def, def.f.cp.avenger || RULES.NP_HIT); const oh = pas(def, T).onHit; if (oh && def.hp > 0 && def.mem.onHitT !== T) { def.mem.onHitT = T; selfFx(g, def, oh, pas(def, T).name); } }
   if (g.stats) {
     const a = stat(g, att), b = stat(g, def); a.dealt += d; b.hitTaken += d;
     if (d > a.biggest) { a.biggest = d; a.biggestWith = o.label; a.biggestTurn = g.T; }
@@ -243,12 +284,15 @@ function hit(g, att, def, o) {
   const gb = def.hp <= 0 && def.fx.find(e => e.id === 'guts');
   if (gb) { def.fx = def.fx.filter(e => e !== gb); def.hp = gb.n || 1; announce(g, def, `Guts! ${nameOf(def)} hangs on with ${def.hp} HP (${gb.name}).`); ustat(g, def, 'Guts used'); }
   const dh = def.f.cp.defenderHumanity;
-  const surv = (def.f.trait && def.f.trait.survive) || pas(def, T).survive || def.f.cp.dataPreservation || dh;
+  const surv = pas(def, T).survive || def.f.cp.dataPreservation || dh;
   if (def.hp <= 0 && surv && !def.survived) {
-    def.survived = true; def.hp = dh ? dh.hp : 1; announce(g, def, `${nameOf(def)} refuses to fall! (${def.f.trait && def.f.trait.survive ? def.f.trait.name : pas(def, T).survive ? def.f.passive.name : dh ? 'Defender of Humanity' : 'Spirit Origin Data Preservation'})`); ustat(g, def, 'Lethal hits survived');
+    def.survived = true; def.hp = dh ? dh.hp : 1; announce(g, def, `${nameOf(def)} refuses to fall! (${pas(def, T).survive ? def.f.passive.name : dh ? 'Defender of Humanity' : 'Spirit Origin Data Preservation'})`); ustat(g, def, 'Lethal hits survived');
     const bl = def.f.cp.backlight;
     if (bl) { addFx(g, def, { id: 'atkUp', n: bl.atk, start: T + 1, until: T + bl.t, name: 'Backlight' }); gainNp(g, def, bl.np, 'Backlight'); emit(g, `${nameOf(def)}'s ATK +${bl.atk} for ${bl.t} turns (Backlight).`); }
   }
+  // unique passive: the first time they drop low, a skill kicks in (once per battle)
+  const lo = pas(def, T).lowHpOnce;
+  if (lo && def.hp > 0 && !def.mem.lowOnce && def.hp <= def.maxHp * lo.pct / 100) { def.mem.lowOnce = true; announce(g, def, `${def.f.passive.name}! ${nameOf(def)} rallies at low HP.`); selfFx(g, def, lo, def.f.passive.name); }
   return { d, crit };
 }
 
@@ -272,7 +316,7 @@ function npHit(g, i, act, blocked) {
     else {
       if (base > 0) {
       let bonus = (mode.bonus || 0) + (att.f.cp.divinity || 0) + (att.f.cp.npStrength || 0) + (att.f.cp.dragonsPath ? att.f.cp.dragonsPath.np : 0);
-      bonus += vsBonus(def, n.vs, T) + ((att.f.trait && att.f.trait.npPlus) || 0);
+      bonus += vsBonus(def, n.vs, T) + (pas(att, T).npPlus || 0);
       if (n.vsPoisoned && def.dots.some(d => d.kind === 'poison' && d.left > 0)) bonus += n.vsPoisoned;
       const card = act.type;
       hit(g, att, def, { base: base + bonus, kind: 'np', card, aAct: act, label: n.name, ignoreDR: !!n.ignoreDR });
@@ -289,7 +333,7 @@ function npHit(g, i, act, blocked) {
       if (n.sleep && def.hp > 0 && g.rng() * 100 < n.sleep) debuff(g, att, def, 'Sleep', () => { addFx(g, def, { id: 'sleep', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Asleep! ${nameOf(def)}'s next action automatically loses.`); });
       if (n.bind && def.hp > 0 && g.rng() * 100 < n.bind) debuff(g, att, def, 'Bind', () => { addFx(g, def, { id: 'bind', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Bound! ${nameOf(def)}'s next action automatically loses.`); });
       if (n.charm && def.hp > 0 && g.rng() * 100 < n.charm) debuff(g, att, def, 'Charm', () => { addFx(g, def, { id: 'charm', start: T + 1, until: T + 1, name: n.name }); announce(g, def, `Charmed! ${nameOf(def)}'s next action automatically loses.`); });
-      if (n.kill && def.hp > 0 && def.hp <= n.kill.at && g.rng() * 100 < n.kill.chance - (def.f.cp.indepManifest || 0) && !(def.f.trait && def.f.trait.killImmune)) { def.hp = 0; announce(g, def, `Instant death! ${n.name} finishes ${nameOf(def)}.`); ustat(g, att, 'Instant kills'); }
+      if (n.kill && def.hp > 0 && def.hp <= n.kill.at && g.rng() * 100 < n.kill.chance + (pas(att, T).killPlus || 0) - (def.f.cp.indepManifest || 0)) { def.hp = 0; announce(g, def, `Instant death! ${n.name} finishes ${nameOf(def)}.`); ustat(g, att, 'Instant kills'); }
     }
   } else if (blocked && n.dmg > 0) announce(g, def, `Invincible! The Command Seal stops ${n.name}.`);
   // effects on the user always happen
@@ -304,7 +348,8 @@ function npHit(g, i, act, blocked) {
   else if (n.guts) { att.fx = att.fx.filter(e => e.id !== 'guts'); addFx(g, att, { id: 'guts', n: n.guts, start: T, until: Infinity, name: n.name }); emit(g, `${nameOf(att)} gains Guts: survives the next lethal hit with ${n.guts} HP.`); }
   if (n.pierceNext) { addFx(g, att, { id: 'pierce', start: T + 1, until: Infinity, name: n.name }); emit(g, `${nameOf(att)}'s next win ignores defensive buffs.`); }
   if (n.recoil) selfDmg(g, att, n.recoil, 'recoil');
-  if (n.losesArmor && att.armor) { att.armor = 0; announce(g, att, `${nameOf(att)} gives up ${att.f.trait.name}.`); }
+  if (n.losesArmor && att.armor) { att.armor = 0; announce(g, att, `${nameOf(att)} gives up ${att.f.passive.name}.`); }
+  selfFx(g, att, pas(att, T).afterNp, pas(att, T).name);
 }
 
 // ---------- winning an exchange ----------
@@ -312,29 +357,22 @@ function onWin(g, W, L, wa, la) {
   const T = g.T, c = wa.type, pa = pas(W, T), s = W.f.special, sp = wa.kind === 'sp';
   const base = Math.round(W.f.atk * RULES.MULT[c]);
   const label = actName(W, wa);
-  const { d, crit } = hit(g, W, L, { base, kind: 'win', card: c, aAct: wa, dAct: la, label, ignoreDR: (sp && s.ignoreDR) || (pa.card === c && pa.winIgnoreDR) });
+  const { d, crit } = hit(g, W, L, { base, kind: 'win', card: c, aAct: wa, dAct: la, label, ignoreDR: (sp && s.ignoreDR) || (pa.card === c && pa.win && pa.win.ignoreDR) });
   // the card's own reward (Arts: NP, Quick: NP + crit, Buster: crit)
   let np = RULES.NP_WIN[c];
   if (sp && c === A && s.win && s.win.artsNp) np = s.win.artsNp;
   if (c === A) np += W.f.cp.territoryCreation || 0;
   if (c === Q) np += W.f.cp.unfettered || 0;
-  if (pa.card === c) np += pa.winNp || 0;
+  const pw = pa.card === c && pa.win;
+  if (pw) np += pw.np || 0;
   const cbonus = (crit && RULES.CRIT_BONUS[c]) || {};
   if (cbonus.np) np += cbonus.np;
   gainNp(g, W, np, `${CARD[c]} win${cbonus.np ? ' + critical' : ''}`);
   let cb = RULES.CRIT_WIN[c] + (cbonus.crit || 0);
   if (c === Q) cb += W.f.cp.riding || 0;
-  if (pa.card === c) cb += pa.winCrit || 0;
+  if (pw) cb += pw.crit || 0;
   bankCrit(g, W, cb, `${CARD[c]} win${cbonus.crit ? ' + critical' : ''}`);
-  if (pa.card === c) {
-    if (pa.winHeal) heal(g, W, pa.winHeal, pa.name);
-    if (pa.winManaDrain) gainMana(g, L, -pa.winManaDrain, pa.name);
-    if (pa.winAtkDown) atkDown(g, W, L, pa.winAtkDown, pa.name);
-    if (pa.winDot) addDot(g, W, L, pa.winDot, pa.name);
-    if (pa.winApply && L.hp > 0) markTrait(g, W, L, pa.winApply, pa.name);
-    if (pa.winNpDrain && L.np > 0) { const b = L.np; L.np = Math.max(0, L.np - pa.winNpDrain); emit(g, `${nameOf(L)} loses ${b - L.np}% NP (${pa.name}).`); }
-    if (pa.winMana) gainMana(g, W, pa.winMana, pa.name, true);
-  }
+  if (pw) { const { crit: _c, np: _n, dmg: _d, ...rest } = pw; selfFx(g, W, rest, pa.name); oppFx(g, W, L, pw, pa.name); }
   if (sp && s.win) {
     const w = s.win;
     if (w.heal) heal(g, W, w.heal, s.name);
@@ -380,6 +418,7 @@ function resolve(g, acts) {
     if (a.kind === 'sp') {
       p.mana -= s.cost; emit(g, `${nameOf(p)} spends ${s.cost} Mana on ${s.name}.`);
       const st = stat(g, p); if (st) st.manaSpent += s.cost;
+      selfFx(g, p, pas(p, T).onSpecial, pas(p, T).name);
       if (s.use) {
         if (s.use.cleanse) cleanse(g, p, s.name);
         if (s.use.heal) heal(g, p, s.use.heal, s.name);
@@ -398,8 +437,6 @@ function resolve(g, acts) {
     }
     if (a.kind === 'np') { p.np = 0; }
     if (a.kind === 'seal') { p.seals--; p.inv = true; announce(g, p, `Command Seal! ${nameOf(p)} is Invincible this turn.`); const st = stat(g, p); if (st) st.seals++; if (p.f.cp.chiefWarriors) heal(g, p, p.f.cp.chiefWarriors, 'Chief of Warriors'); }
-    const c = cardOf(a);
-    if (c && pas(p, T).playNp && pas(p, T).card === c) gainNp(g, p, pas(p, T).playNp, pas(p, T).name);
   }
   const [a0, a1] = acts;
   let winner = -1, kind = 'none';
@@ -422,15 +459,14 @@ function resolve(g, acts) {
     emit(g, `${actName(W, acts[winner])} beats ${actName(L, acts[1 - winner])}: ${nameOf(W)} wins the exchange.`);
     W.streak = (W.streak || 0) + 1; L.streak = 0;
     onWin(g, W, L, acts[winner], acts[1 - winner]);
-    const pl = pas(L, T); if (pl.loseNp && L.hp > 0) gainNp(g, L, pl.loseNp, pl.name);
-    if (pl.loseCrit && L.hp > 0) bankCrit(g, L, pl.loseCrit, pl.name);
+    selfFx(g, L, pas(L, T).onLose, pas(L, T).name);
   } else if (kind === 'clash') {
     emit(g, 'Buster vs Buster: CLASH!');
     hit(g, P[0], P[1], { base: Math.floor(P[0].f.atk / 2), kind: 'clash', card: B, aAct: a0, dAct: a1, label: 'clash' });
     hit(g, P[1], P[0], { base: Math.floor(P[1].f.atk / 2), kind: 'clash', card: B, aAct: a1, dAct: a0, label: 'clash' });
   } else if (kind === 'whiff') {
     emit(g, `${actName(P[0], a0)} vs ${actName(P[1], a1)}: nothing lands.`);
-    for (const p of P) { const pw = pas(p, T); if (pw.whiffNp) gainNp(g, p, pw.whiffNp, pw.name); if (pw.whiffCrit) bankCrit(g, p, pw.whiffCrit, pw.name); }
+    for (const p of P) selfFx(g, p, pas(p, T).onWhiff, pas(p, T).name);
   }
   if (kind !== 'win') for (const p of P) p.streak = 0;
   // ---- end of turn ----
@@ -438,8 +474,9 @@ function resolve(g, acts) {
     for (const d of p.dots) if (d.start <= T && d.left > 0 && p.hp > 0) { selfDmg(g, p, d.x, DOT[d.kind]); d.left--; const o = P[d.by]; if (o && o !== p) ustat(g, o, `${DOT[d.kind]} damage dealt`, d.x); }
     p.dots = p.dots.filter(d => d.left > 0);
     if (p.f.cp.selfRestoration) gainNp(g, p, p.f.cp.selfRestoration);
-    const ut = p.f.trait;
-    if (ut && p.hp > 0) { if (ut.regen) heal(g, p, ut.regen, ut.name, true); if (ut.npTurn) gainNp(g, p, ut.npTurn, ut.name); if (ut.critTurn) bankCrit(g, p, ut.critTurn, ut.name); }
+    const up = pas(p, T);
+    if (up.turn && p.hp > 0) { if (up.turn.heal) heal(g, p, up.turn.heal, up.name, true); if (up.turn.np) gainNp(g, p, up.turn.np, up.name); if (up.turn.crit) bankCrit(g, p, up.turn.crit, up.name); }
+    if (up.cd && p.hp > 0 && T % up.cd.every === 0) { announce(g, p, `${up.name}! (every ${up.cd.every} turns)`); selfFx(g, p, up.cd, up.name); }
     if (p.f.cp.southernStar && p.hp > 0) bankCrit(g, p, p.f.cp.southernStar, 'Star of the Southern Sky');
     if (p.f.cp.enshrinedMaiden && p.hp > 0) heal(g, p, p.f.cp.enshrinedMaiden, 'Maiden of the Enshrined Deity', true);
     if (p.f.cp.huangBond && p.hp > 0) bankCrit(g, p, p.f.cp.huangBond.crit, "Huang Family's Bond");
@@ -463,9 +500,9 @@ function resolve(g, acts) {
     if (p.hist.length > 6) p.hist.shift();
   }
   // God Hand: revive instead of falling
-  for (const p of P) if (p.hp <= 0 && p.revives > 0) {
-    p.revives--; p.hp = Math.round(p.maxHp * p.f.trait.revivePct / 100); p.dots = [];
-    announce(g, p, `${p.f.trait.name}! ${nameOf(p)} revives with ${p.hp} HP (${p.revives} left).`); ustat(g, p, 'Revives used');
+  for (const p of P) if (p.hp <= 0 && p.revives > 0 && pas(p, T).revives) {
+    p.revives--; p.hp = Math.round(p.maxHp * p.f.passive.revivePct / 100); p.dots = [];
+    announce(g, p, `${p.f.passive.name}! ${nameOf(p)} revives with ${p.hp} HP (${p.revives} left).`); ustat(g, p, 'Revives used');
   }
   for (const p of P) { p.fx = p.fx.filter(e => e.until > T); p.takenPrev = p.takenTurn; }
   const ko0 = P[0].hp <= 0, ko1 = P[1].hp <= 0;

@@ -81,11 +81,10 @@ function open(i) {
       <div class="statline"><span>${classIcon(k.cls, 'clsIco', k.stars)}</span><span class="stars">${stars(k.stars)}</span><span class="statCol big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxMana}</b> Mana (${esc(k.manaRank)})</span></span><span>Favored ${tag(k.fav)}</span></div>
       <div class="dTraits"><span class="kt">Gender</span> <span class="trait g">${esc(k.gender)}</span> <span class="kt" style="margin-left:8px">Traits</span> ${k.traits.length ? k.traits.map(t => `<span class="trait ${t.toLowerCase()}">${esc(t)}</span>`).join(' ') : '<span class="small">None</span>'}</div>
       <div class="kit">
-        <div><b>${esc(k.passive.name)}</b> <span class="kt">Passive · ${esc(k.passive.boosts)}</span><br>${esc(k.passive.text)}</div>
+        <div><b>${esc(k.passive.name)}</b> <span class="kt">Unique Passive · ${esc(k.passive.boosts)}</span><br>${esc(k.passive.text)}</div>
         <div><b>${esc(k.mana.name)}</b> <span class="kt">Mana gain</span><br>${esc(k.mana.text)}</div>
         <div><b>${esc(sp.name)}</b> ${tag(sp.card)} <span class="kt">Special · ${sp.cost} Mana</span><br>${esc(sp.text)}</div>
         <div><b>${esc(n.name)}</b> ${n.card === 'A/B' ? tag('A') + ' / ' + tag('B') : tag(n.card)} <span class="kt">Noble Phantasm${n.dmg ? ` · ${n.dmg} damage` : ''}</span><br>${esc(n.text)}</div>
-        ${k.trait ? `<div><b>${esc(k.trait.name)}</b> <span class="kt">Trait</span><br>${esc(k.trait.text)}</div>` : ''}
         <div class="cpList">${k.classPassives.map(c => `<b>${esc(c.name)}</b>: ${esc(c.text)}`).join('<br>')}</div>
       </div>
       <div class="dWr"><a href="/studio#${esc(k.id)}">Edit framing in the Studio</a></div>

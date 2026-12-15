@@ -1,4 +1,5 @@
 const FGO_TRAITS = require('../data/fgo_traits.json');
+const { UNIQUE, describe, signature } = require('./unique.js');
 let FLAVOR = {}; try { FLAVOR = require('./flavor.js'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
 // Fate/Duel v2 kits. Text is what players read; the other fields are what the engine runs.
 // Stats come from FGO max HP/ATK (Atlas Academy); Mana from the FGO Mana rank (E 2, D 3, C 4, B 5, A 6, EX 8).
@@ -1101,12 +1102,14 @@ const CP = {
   itemConstruction:    { name: 'Item Construction', v: { EX: 20, A: 15, B: 10, C: 5, D: 3, E: 2 }, text: v => `Lowers the enemy's Magic Resistance against your debuffs by ${v}%.` },
 };
 
-// FGO flavor pass (src/flavor.js): the passive and unique trait are replaced whole; Special and NP fields are merged in
+// FGO flavor pass (src/flavor.js): Special, NP and Mana fields are merged in.
+// The Unique Passive (src/unique/) replaces the old passive and the old unique trait.
 function flavored(k) {
-  const fl = FLAVOR[k.id]; if (!fl) return k;
+  const fl = FLAVOR[k.id] || {}, u = UNIQUE[k.id];
+  if (!u) throw new Error(`${k.id}: no Unique Passive`);
   const o = { ...k };
-  if (fl.passive) o.passive = fl.passive;
-  if (fl.trait !== undefined) o.trait = fl.trait;
+  delete o.trait;
+  o.passive = { ...u, card: k.fav, text: describe(u, k.fav, k.pro) };
   if (fl.special) o.special = { ...k.special, ...fl.special };
   if (fl.np) o.np = { ...k.np, ...fl.np };
   if (fl.mana) o.mana = { ...k.mana, ...fl.mana };
@@ -1134,11 +1137,13 @@ function build(k) {
 const SERVANTS = K.map(build);
 // traits that some effect actually checks (shown on the Spirit Origin List and in battle)
 const USED_TRAITS = new Set(['divinity', 'dragon', 'demonic']);
-for (const s of SERVANTS) for (const v of [s.np.vs, s.special.vs, s.passive.vs, s.trait && s.trait.vs, s.trait && s.trait.cutVs, s.np.applyTrait, s.special.win && s.special.win.applyTrait])
+for (const s of SERVANTS) for (const v of [s.np.vs, s.special.vs, s.passive.vs, s.passive.cutVs, s.passive.win && s.passive.win.apply, s.np.applyTrait, s.special.win && s.special.win.applyTrait])
   for (const x of [].concat(v || [])) if (x.trait) USED_TRAITS.add(x.trait);
 
 const BY_ID = Object.fromEntries(SERVANTS.map(s => [s.id, s]));
 for (const s of SERVANTS) if (s.special.cost > s.maxMana) throw new Error(`${s.id}: Special costs more than max Mana`);
+// every Unique Passive must have its own shape of effects
+{ const seen = {}; for (const s of SERVANTS) { const sig = signature(s.passive, ''), o = seen[sig]; if (o && BY_ID[o].group !== s.group) throw new Error(`Unique Passives of ${o} and ${s.id} have the same effects`); seen[sig] = s.id; } }
 
 // what the client needs (no engine internals)
 // traits the game checks (gender is shown on its own)
@@ -1149,7 +1154,7 @@ const TRAIT_NAMES = { divinity: 'Divinity', dragon: 'Dragon', demonic: 'Demonic'
 // tooltip per trait: which servants hit it for bonus damage
 const TRAIT_TIPS = {};
 for (const t of USED_TRAITS) {
-  const users = SERVANTS.filter(s => [s.np.vs, s.special.vs, s.passive.vs, s.trait && s.trait.vs, s.np.applyTrait].some(v => [].concat(v || []).some(x => x.trait === t))).map(s => s.name);
+  const users = SERVANTS.filter(s => [s.np.vs, s.special.vs, s.passive.vs, s.np.applyTrait, s.passive.win && s.passive.win.apply].some(v => [].concat(v || []).some(x => x.trait === t))).map(s => s.name);
   TRAIT_TIPS[TRAIT_NAMES[t] || t] = `${TRAIT_NAMES[t] || t}: ${users.length ? `${users.slice(0, 8).join(', ')}${users.length > 8 ? ` and ${users.length - 8} more` : ''} deal extra damage to them.` : 'an FGO trait.'}`;
 }
 function publicKit(s) {
@@ -1161,7 +1166,6 @@ function publicKit(s) {
     mana: { name: s.mana.name, text: s.mana.text },
     special: { name: s.special.name, card: s.special.card, cost: s.special.cost, text: s.special.text },
     np: { name: s.np.name, card: s.np.modes ? 'A/B' : s.np.card, dmg: s.np.dmg, text: s.np.text },
-    trait: s.trait ? { name: s.trait.name, text: s.trait.text } : null,
   };
 }
 const PUBLIC = SERVANTS.map(publicKit).sort((a, b) => a.no - b.no);

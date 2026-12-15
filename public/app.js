@@ -77,11 +77,10 @@ function resetBattle() { shown = null; queued = null; animating = false; lastAni
 function kitBlock(k) {
   const s = k.special, n = k.np;
   return `<div class="kit">
-    <div><b>${esc(k.passive.name)}</b> <span class="kt">Passive · ${esc(k.passive.boosts)}</span><br>${esc(k.passive.text)}</div>
+    <div><b>${esc(k.passive.name)}</b> <span class="kt">Unique Passive · ${esc(k.passive.boosts)}</span><br>${esc(k.passive.text)}</div>
     <div><b>${esc(k.mana.name)}</b> <span class="kt">Mana · max ${k.maxMana} (rank ${esc(k.manaRank)})</span><br>${esc(k.mana.text)}</div>
     <div><b>${esc(s.name)}</b> ${tag(s.card)} <span class="kt">Special · ${s.cost} Mana</span><br>${esc(s.text)}</div>
     <div><b>${esc(n.name)}</b> ${n.card === 'A/B' ? tag('A') + ' / ' + tag('B') : tag(n.card)} <span class="kt">Noble Phantasm${n.dmg ? ` · ${n.dmg} damage` : ''}</span><br>${esc(n.text)}</div>
-    ${k.trait ? `<div><b>${esc(k.trait.name)}</b> <span class="kt">Trait</span><br>${esc(k.trait.text)}</div>` : ''}
     <div class="cpList">${k.classPassives.map(c => `<b>${esc(c.name)}</b>: ${esc(c.text)}`).join('<br>')}</div>
   </div>`;
 }

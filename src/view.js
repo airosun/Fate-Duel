@@ -27,6 +27,7 @@ function effectList(p, g) {
   show('pierce', false, es => `${es[0].name}: the next win ignores defensive buffs (damage cut, Evade and similar).`, null);
   show('noHeal', true, (es, t) => `Heal Block: can't heal (${es[0].name}), ${turns(t)}.`, null);
   show('passiveOff', true, (es, t) => `Passive Seal: ${p.f.passive.name} is switched off (${es[0].name}), ${turns(t)}.`, null);
+  show('ward', false, es => `Debuff Immune (${es[0].name}): the next ${es[0].n} debuff${es[0].n > 1 ? 's are' : ' is'} blocked.`);
   show('guts', false, es => `Guts (${es[0].name}): survives the next lethal hit with ${es[0].n} HP.`, null);
   show('stun', true, () => `Stunned: this turn's action automatically loses.`, null);
   show('charm', true, () => `Charmed: this turn's action automatically loses.`, null);
@@ -34,10 +35,10 @@ function effectList(p, g) {
   show('sleep', true, () => `Asleep: this turn's action automatically loses.`, null);
   show('bind', true, () => `Bound: this turn's action automatically loses.`, null);
   show('petrify', true, () => `Petrified: can't play Buster this turn.`, null);
-  if (p.armor) out.push({ id: 'armor', n: p.armor, tip: `${p.f.trait.name}: takes ${p.armor} less damage from every hit${p.f.trait.armorExcept ? ` except ${CARD[p.f.trait.armorExcept]} hits` : ''}.` });
-  if (p.revives > 0) out.push({ id: 'revive', n: p.revives, tip: `${p.f.trait.name}: ${p.revives} revive${p.revives > 1 ? 's' : ''} left.` });
-  const surv = (p.f.trait && p.f.trait.survive) || p.f.passive.survive || p.f.cp.dataPreservation;
-  if (surv && !p.survived) out.push({ id: 'guts', tip: `${p.f.trait && p.f.trait.survive ? p.f.trait.name : p.f.passive.survive ? p.f.passive.name : 'Spirit Origin Data Preservation'}: survives the next lethal hit with 1 HP (once per battle).` });
+  if (p.armor) out.push({ id: 'armor', n: p.armor, tip: `${p.f.passive.name}: takes ${p.armor} less damage from every hit${p.f.passive.armorExcept ? ` except ${CARD[p.f.passive.armorExcept]} hits` : ''}.` });
+  if (p.revives > 0) out.push({ id: 'revive', n: p.revives, tip: `${p.f.passive.name}: ${p.revives} revive${p.revives > 1 ? 's' : ''} left.` });
+  const surv = p.f.passive.survive || p.f.cp.dataPreservation;
+  if (surv && !p.survived) out.push({ id: 'guts', tip: `${p.f.passive.survive ? p.f.passive.name : 'Spirit Origin Data Preservation'}: survives the next lethal hit with 1 HP (once per battle).` });
   return out;
 }
 
