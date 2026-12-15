@@ -77,7 +77,7 @@ function resetBattle() { shown = null; queued = null; animating = false; lastAni
 function kitBlock(k) {
   const s = k.special, n = k.np;
   return `<div class="kit">
-    <div><b>${esc(k.passive.name)}</b> <span class="kt">Unique Passive · ${esc(k.passive.boosts)}</span><br>${esc(k.passive.text)}</div>
+    <div><b>${esc(k.passive.name)}</b> <span class="kt">Unique Passive</span><br>${esc(k.passive.text)}</div>
     <div><b>${esc(k.mana.name)}</b> <span class="kt">Mana · max ${k.maxMana} (rank ${esc(k.manaRank)})</span><br>${esc(k.mana.text)}</div>
     <div><b>${esc(s.name)}</b> ${tag(s.card)} <span class="kt">Special · ${s.cost} Mana</span><br>${esc(s.text)}</div>
     <div><b>${esc(n.name)}</b> ${n.card === 'A/B' ? tag('A') + ' / ' + tag('B') : tag(n.card)} <span class="kt">Noble Phantasm${n.dmg ? ` · ${n.dmg} damage` : ''}</span><br>${esc(n.text)}</div>
@@ -224,7 +224,7 @@ function kitHTML(s, key) {
 }
 const fxBody = e => `${icon(e.icon || e.id)}${e.n !== undefined && e.n !== null ? `<b>${esc(e.n)}</b>` : ''}${e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : ''}`;
 const manaPips = (n, max) => `<div class="manaBar" title="Mana ${n}/${max}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-const sealsHTML = n => `<div class="seals" title="Command Seals: ${n} left">${[0, 1, 2].map(i => `<span class="sealIco ${i < n ? '' : 'used'}">${icon('CS', 'fxImg')}</span>`).join('')}<span>Command Seals</span></div>`;
+const sealsHTML = (n, max = 3) => `<div class="seals" title="Command Seals: ${n} left">${Array.from({ length: max }, (_, i) => i).map(i => `<span class="sealIco ${i < n ? '' : 'used'}">${icon('CS', 'fxImg')}</span>`).join('')}<span>Command Seals</span></div>`;
 function sideHTML(s, player, mine) {
   const pct = 100 * s.hp / s.maxHp;
   const fx = s.effects.map(e => `<span class="fx ${e.debuff ? 'bad' : 'good'} fx-${e.id}" data-tip="${esc(e.tip)}" tabindex="0" role="button" aria-label="${esc(e.tip)}">${fxBody(e)}</span>`).join('');
@@ -232,7 +232,7 @@ function sideHTML(s, player, mine) {
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${classIcon(s.cls, 'clsIco', BY[s.id] && BY[s.id].stars)}${esc(s.name)}</div>
     ${traitsHTML(BY[s.id])}
-    <div class="who"><div class="pwrap ${s.np >= 100 ? 'npReady' : ''} ${s.effects.map(e => 'has-' + e.id).join(' ')}">${spr(s.art.img, 'portrait pimg', frame(s.id, 'base', 'battle'))}${s.effects.filter(e => ['burn', 'poison', 'curse'].includes(e.id)).map(e => `<div class="aura ${e.id}"></div>`).join('')}<div class="fxs">${fx}</div></div></div>
+    <div class="who"><div class="pwrap ${s.np >= 100 ? 'npReady' : ''} ${s.effects.map(e => 'has-' + e.id).join(' ')}">${spr(s.art.img, 'portrait pimg', frame(s.id, 'base', 'battle'))}${s.effects.filter(e => ['burn', 'poison', 'curse', 'bleed'].includes(e.id)).map(e => `<div class="aura ${e.id}"></div>`).join('')}<div class="fxs">${fx}</div></div></div>
     <div class="statRow"><span>ATK <b>${s.atk}</b></span><span class="critTag" data-tip="Crit chance on your next win. It keeps banking until a crit lands, then resets." tabindex="0">${icon('crit')} Crit <b class="critnum">${s.crit}%</b></span></div>
     <div class="lbl hpLbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
     <div class="hp"><div class="ghost" style="width:${pct}%"></div><div class="fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}" style="width:${pct}%"></div></div>
@@ -240,7 +240,7 @@ function sideHTML(s, player, mine) {
     <div class="npRow ${s.np >= 100 ? 'full' : ''}"><div class="npBar"><div class="nfill" style="width:${s.np}%"></div></div><span class="npPct">${s.np}%</span></div>
     <div class="lbl"><span>Mana</span><span class="mnum">${s.mana} / ${s.maxMana}</span></div>
     ${manaPips(s.mana, s.maxMana)}
-    ${sealsHTML(s.seals)}
+    ${sealsHTML(s.seals, s.maxSeals)}
     ${kitHTML(s, mine ? 'me' : 'opp')}`;
 }
 function drawSides(st) { $('#meSide').innerHTML = sideHTML(st.me, st.names[st.seat], !st.spectating); $('#oppSide').innerHTML = sideHTML(st.opp, st.names[1 - st.seat], false); }

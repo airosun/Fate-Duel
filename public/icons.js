@@ -7,7 +7,7 @@
     // effects
     burn: ['burn.webp', '🔥'], poison: ['poison.webp', '☠'], curse: ['curse.webp', '✦'],
     atkUp: ['attack up.webp', '⚔+'], atkDown: ['attack down.webp', '⚔−'], defDown: ['defense down.webp', '⛨−'], cut: ['damage cut.webp', '⛨'],
-    evade: ['evade.webp', '≋'], nextCard: ['buster up.webp', '↑'], pierce: ['ignore defense.webp', '⇥'], ward: ['debuff immunity.webp', '⛉'], noHeal: ['heal block.webp', '✚✕'],
+    evade: ['evade.webp', '≋'], nextCard: ['buster up.webp', '↑'], pierce: ['ignore defense.webp', '⇥'], ward: ['debuff immunity.webp', '⛉'], terror: ['terror.webp', '!'], madness: ['madness.webp', '?'], spSeal: ['skill seal.webp', 'S✕'], npGainUp: ['np gain up.webp', 'NP+'], npUp: ['np strength up.webp', 'NP↑'], spDisc: ['special cost down.webp', 'M−'], foresight: ['foresight.webp', '👁'], laststand: ['guts.webp', '!'], bleed: ['bleed.webp', '🩸'], noHeal: ['heal block.webp', '✚✕'],
     passiveOff: ['unique passive off.webp', '⊘'], stun: ['stun.webp', '✕'], charm: ['charm.webp', '♡'], bind: ['bind.webp', '⛓'], sleep: ['sleep.webp', 'z'], mark: ['trait mark.webp', '◎'], petrify: ['petrify.webp', '◆'],
     armor: ['damage cut.webp', '⛨'], revive: ['guts.webp', '♥'], guts: ['guts.webp', '♥'],
     crit: ['critical chance.webp', '✸'], logo: ['holy grail.webp', ''],

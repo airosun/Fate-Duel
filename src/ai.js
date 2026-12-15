@@ -16,7 +16,7 @@ function score(p, o, g) {
     if (e.id === 'evade') s += 6 * e.n; if (e.id === 'defDown') s -= 3 * e.n; if (e.id === 'stun') s -= 10; if (e.id === 'petrify') s -= 3;
   }
   if (p.armor) s += 2 * p.armor;
-  if (!p.survived && (p.f.passive.survive || p.f.cp.dataPreservation)) s += 4;
+  if (p.survivesLeft > 0 || (!p.survived && p.f.cp.dataPreservation)) s += 4;
   return s;
 }
 function evaluate(g) {

@@ -26,7 +26,7 @@ function effectList(p, g) {
   show('nextCard', false, es => `${es[0].name}: the next ${CARD[es[0].card]} win deals +${es[0].n}.`);
   show('pierce', false, es => `${es[0].name}: the next win ignores defensive buffs (damage cut, Evade and similar).`, null);
   show('noHeal', true, (es, t) => `Heal Block: can't heal (${es[0].name}), ${turns(t)}.`, null);
-  show('passiveOff', true, (es, t) => `Passive Seal: ${p.f.passive.name} is switched off (${es[0].name}), ${turns(t)}.`, null);
+  show('passiveOff', true, (es, t) => `Passive Seal: ${p.pv.name} is switched off (${es[0].name})${t ? `, ${turns(t)}` : ' for the whole battle'}.`, null);
   show('ward', false, es => `Debuff Immune (${es[0].name}): the next ${es[0].n} debuff${es[0].n > 1 ? 's are' : ' is'} blocked.`);
   show('guts', false, es => `Guts (${es[0].name}): survives the next lethal hit with ${es[0].n} HP.`, null);
   show('stun', true, () => `Stunned: this turn's action automatically loses.`, null);
@@ -35,10 +35,20 @@ function effectList(p, g) {
   show('sleep', true, () => `Asleep: this turn's action automatically loses.`, null);
   show('bind', true, () => `Bound: this turn's action automatically loses.`, null);
   show('petrify', true, () => `Petrified: can't play Buster this turn.`, null);
-  if (p.armor) out.push({ id: 'armor', n: p.armor, tip: `${p.f.passive.name}: takes ${p.armor} less damage from every hit${p.f.passive.armorExcept ? ` except ${CARD[p.f.passive.armorExcept]} hits` : ''}.` });
-  if (p.revives > 0) out.push({ id: 'revive', n: p.revives, tip: `${p.f.passive.name}: ${p.revives} revive${p.revives > 1 ? 's' : ''} left.` });
-  const surv = p.f.passive.survive || p.f.cp.dataPreservation;
-  if (surv && !p.survived) out.push({ id: 'guts', tip: `${p.f.passive.survive ? p.f.passive.name : 'Spirit Origin Data Preservation'}: survives the next lethal hit with 1 HP (once per battle).` });
+  show('terror', true, (es, t) => `Terror (${es[0].name}): ${es[0].chance}% chance each turn to freeze up the next turn, ${turns(t)}.`, null);
+  show('madness', true, () => `Madness: this turn's action is random.`, null);
+  show('spSeal', true, (es, t) => `Skill Seal (${es[0].name}): can't use the Special, ${turns(t)}.`, null);
+  show('npGainUp', false, es => `NP Gain Up (${es[0].name}): +${es.reduce((a, e) => a + e.n, 0)}% NP from every source.`);
+  show('npUp', false, (es, t) => `NP Strength Up (${es[0].name}): Noble Phantasm +${es.reduce((a, e) => a + e.n, 0)} damage, ${turns(t)}.`);
+  show('spDisc', false, (es, t) => `${es[0].name}: the Special costs ${es.reduce((a, e) => a + e.n, 0)} less Mana, ${turns(t)}.`);
+  if (p.mem.fore > 0) out.push({ id: 'foresight', n: p.mem.fore, tip: `${p.pv.name}: Foresight ×${p.mem.fore}. The next exchange that would lose becomes a whiff.` });
+  if (p.mem.lastStand === T) out.push({ id: 'laststand', tip: `${p.pv.name}: last stand. He can't fall before his Noble Phantasm lands, then falls unless it ends the fight.` });
+  if (p.mem.nextWin) out.push({ id: 'nextCard', n: p.mem.nextWin, tip: `${p.pv.name}: the next win deals +${p.mem.nextWin}.` });
+  const on = !E.sealed(p, T), pv = p.pv;
+  if (p.armor && on) out.push({ id: 'armor', n: p.armor, tip: `${pv.armorName || pv.name}: takes ${p.armor} less damage from every hit${pv.armorExcept ? ` except ${CARD[pv.armorExcept]} hits` : ''}.` });
+  if (p.revives > 0 && on) out.push({ id: 'revive', n: p.revives, tip: `${pv.name}: ${p.revives} revive${p.revives > 1 ? 's' : ''} left.` });
+  if (p.survivesLeft > 0 && on) out.push({ id: 'guts', n: p.survivesLeft > 1 ? p.survivesLeft : undefined, tip: `${pv.name}: survives the next lethal hit with 1 HP${p.survivesLeft > 1 ? ` (${p.survivesLeft} left)` : ''}.` });
+  if (p.f.cp.dataPreservation && !p.survived) out.push({ id: 'guts', tip: 'Spirit Origin Data Preservation: survives the next lethal hit with 1 HP (once per battle).' });
   return out;
 }
 
@@ -46,20 +56,22 @@ function side(g, i) {
   const p = g.p[i], f = p.f;
   return {
     id: f.id, name: f.name, cls: f.cls, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
-    np: p.np, mana: p.mana, maxMana: p.maxMana, crit: p.crit, seals: p.seals, effects: effectList(p, g),
+    np: p.np, mana: p.mana, maxMana: p.maxMana, crit: p.crit, seals: p.seals, maxSeals: Math.max(3, E.RULES.SEALS + (p.pv.extraSeal || 0)), passive: p.pv.name, effects: effectList(p, g),
   };
 }
 
 // every button the player should see this turn, usable or greyed out with the reason
 function actionList(g, i) {
   const p = g.p[i], f = p.f, legal = E.legalActions(g, i), has = a => legal.some(l => E.sameAct(l, a)), T = g.T;
+  if (p.mem.lastStand === T) return legal.map(a => ({ ...a, title: f.np.name, sub: 'Last stand: the Noble Phantasm is all he has' }));
   if (E.stunned(p, T)) return [{ kind: 'stunned', type: 'X', title: E.hasFx(p, 'charm', T) ? 'Charmed' : E.hasFx(p, 'bind', T) ? 'Bound' : E.hasFx(p, 'sleep', T) ? 'Asleep' : 'Stunned', sub: 'Your action automatically loses this turn' }];
   const pet = E.petrified(p, T) ? 'Petrified' : null, out = [];
   const beat = { B: 'beats Quick', A: 'beats Buster', Q: 'beats Arts' };
   for (const t of ['B', 'A', 'Q']) out.push({ kind: 'basic', type: t, title: `${CARD[t]} Attack`, sub: beat[t], blocked: has({ kind: 'basic', type: t }) ? null : pet || 'Blocked' });
   const s = f.special;
-  out.push({ kind: 'sp', type: s.card, title: s.name, sub: `Special · ${CARD[s.card]} · ${s.cost} Mana`,
-    blocked: has({ kind: 'sp', type: s.card }) ? null : (pet && s.card === 'B' ? pet : `Needs ${s.cost} Mana`) });
+  const cost = E.spCost(g, p);
+  out.push({ kind: 'sp', type: s.card, title: s.name, sub: `Special · ${CARD[s.card]} · ${cost} Mana`,
+    blocked: has({ kind: 'sp', type: s.card }) ? null : (pet && s.card === 'B' ? pet : E.hasFx(p, 'spSeal', T) ? 'Skill Sealed' : `Needs ${cost} Mana`) });
   const n = f.np;
   if (n.modes) for (const m of Object.keys(n.modes)) out.push({ kind: 'np', type: m, title: `${n.name} (${CARD[m]})`, sub: 'Noble Phantasm · 100% NP', blocked: has({ kind: 'np', type: m }) ? null : 'Needs 100% NP' });
   else out.push({ kind: 'np', type: n.card, title: n.name, sub: `Noble Phantasm · ${CARD[n.card]} · 100% NP`, blocked: has({ kind: 'np', type: n.card }) ? null : 'Needs 100% NP' });

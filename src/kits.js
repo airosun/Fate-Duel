@@ -1137,13 +1137,13 @@ function build(k) {
 const SERVANTS = K.map(build);
 // traits that some effect actually checks (shown on the Spirit Origin List and in battle)
 const USED_TRAITS = new Set(['divinity', 'dragon', 'demonic']);
-for (const s of SERVANTS) for (const v of [s.np.vs, s.special.vs, s.passive.vs, s.passive.cutVs, s.passive.win && s.passive.win.apply, s.np.applyTrait, s.special.win && s.special.win.applyTrait])
+for (const s of SERVANTS) for (const v of [s.np.vs, s.special.vs, s.passive.vs, s.passive.cutVs, s.passive.weakVs, s.passive.anyWin && s.passive.anyWin.apply, s.passive.firstWinVs, s.np.applyTrait, s.special.win && s.special.win.applyTrait])
   for (const x of [].concat(v || [])) if (x.trait) USED_TRAITS.add(x.trait);
 
 const BY_ID = Object.fromEntries(SERVANTS.map(s => [s.id, s]));
 for (const s of SERVANTS) if (s.special.cost > s.maxMana) throw new Error(`${s.id}: Special costs more than max Mana`);
 // every Unique Passive must have its own shape of effects
-{ const seen = {}; for (const s of SERVANTS) { const sig = signature(s.passive, ''), o = seen[sig]; if (o && BY_ID[o].group !== s.group) throw new Error(`Unique Passives of ${o} and ${s.id} have the same effects`); seen[sig] = s.id; } }
+{ const seen = {}; for (const s of SERVANTS) { const sig = signature(UNIQUE[s.id]), o = seen[sig]; if (o && BY_ID[o].group !== s.group) throw new Error(`Unique Passives of ${o} and ${s.id} have the same effects`); seen[sig] = s.id; } }
 
 // what the client needs (no engine internals)
 // traits the game checks (gender is shown on its own)
@@ -1154,7 +1154,7 @@ const TRAIT_NAMES = { divinity: 'Divinity', dragon: 'Dragon', demonic: 'Demonic'
 // tooltip per trait: which servants hit it for bonus damage
 const TRAIT_TIPS = {};
 for (const t of USED_TRAITS) {
-  const users = SERVANTS.filter(s => [s.np.vs, s.special.vs, s.passive.vs, s.np.applyTrait, s.passive.win && s.passive.win.apply].some(v => [].concat(v || []).some(x => x.trait === t))).map(s => s.name);
+  const users = SERVANTS.filter(s => [s.np.vs, s.special.vs, s.passive.vs, s.passive.firstWinVs, s.np.applyTrait, s.passive.anyWin && s.passive.anyWin.apply].some(v => [].concat(v || []).some(x => x.trait === t))).map(s => s.name);
   TRAIT_TIPS[TRAIT_NAMES[t] || t] = `${TRAIT_NAMES[t] || t}: ${users.length ? `${users.slice(0, 8).join(', ')}${users.length > 8 ? ` and ${users.length - 8} more` : ''} deal extra damage to them.` : 'an FGO trait.'}`;
 }
 function publicKit(s) {
@@ -1162,7 +1162,7 @@ function publicKit(s) {
     id: s.id, no: s.no, name: s.name, cls: s.cls, clsArt: s.clsArt || null, stars: s.stars, pro: s.pro, fav: s.fav, hp: s.hp, atk: s.atk,
     manaRank: s.manaRank, maxMana: s.maxMana, gender: s.gender, traits: s.traits.filter(t => TRAIT_NAMES[t] && USED_TRAITS.has(t) && t !== 'male' && t !== 'female').map(t => TRAIT_NAMES[t]), group: s.group, form: s.form || null, groupDefault: s.no === Math.min(...SERVANTS.filter(x => x.group === s.group).map(x => x.no)),
     classPassives: s.classPassives,
-    passive: { name: s.passive.name, text: s.passive.text, boosts: CARD[s.passive.card] },
+    passive: { name: s.passive.name, text: s.passive.text, classic: !!s.passive.classic },
     mana: { name: s.mana.name, text: s.mana.text },
     special: { name: s.special.name, card: s.special.card, cost: s.special.cost, text: s.special.text },
     np: { name: s.np.name, card: s.np.modes ? 'A/B' : s.np.card, dmg: s.np.dmg, text: s.np.text },
