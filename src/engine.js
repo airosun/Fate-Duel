@@ -273,7 +273,8 @@ function npHit(g, i, act, blocked) {
   if (n.crit) bankCrit(g, att, n.crit, n.name);
   if (n.selfAtkUp) { addFx(g, att, { id: 'atkUp', n: n.selfAtkUp.n, start: T + 1, until: T + n.selfAtkUp.t, name: n.name }); emit(g, `${nameOf(att)}'s ATK +${n.selfAtkUp.n} for ${n.selfAtkUp.t} turns.`); }
   if (n.evade) { att.fx = att.fx.filter(e => e.id !== 'evade'); addFx(g, att, { id: 'evade', n: n.evade, start: T + 1, until: Infinity, name: n.name }); emit(g, `${nameOf(att)} gains Evade ×${n.evade}.`); }
-  if (n.guts) { att.fx = att.fx.filter(e => e.id !== 'guts'); addFx(g, att, { id: 'guts', n: n.guts, start: T, until: Infinity, name: n.name }); emit(g, `${nameOf(att)} gains Guts: survives the next lethal hit with ${n.guts} HP.`); }
+  if (n.guts && (att.fx.find(e => e.id === 'guts') || {}).n >= n.guts) emit(g, `${nameOf(att)} already has Guts, so ${n.name} adds none.`);
+  else if (n.guts) { att.fx = att.fx.filter(e => e.id !== 'guts'); addFx(g, att, { id: 'guts', n: n.guts, start: T, until: Infinity, name: n.name }); emit(g, `${nameOf(att)} gains Guts: survives the next lethal hit with ${n.guts} HP.`); }
   if (n.pierceNext) { addFx(g, att, { id: 'pierce', start: T + 1, until: Infinity, name: n.name }); emit(g, `${nameOf(att)}'s next win ignores defensive buffs.`); }
   if (n.recoil) selfDmg(g, att, n.recoil, 'recoil');
   if (n.losesArmor && att.armor) { att.armor = 0; announce(g, att, `${nameOf(att)} gives up ${att.f.trait.name}.`); }
@@ -356,7 +357,12 @@ function resolve(g, acts) {
         if (s.use.evade) { p.fx = p.fx.filter(e => e.id !== 'evade'); addFx(g, p, { id: 'evade', n: s.use.evade, start: T, until: Infinity, name: s.name }); emit(g, `${nameOf(p)} gains Evade ×${s.use.evade} (${s.name}).`); }
         if (s.use.atkUp) { addFx(g, p, { id: 'atkUp', n: s.use.atkUp.n, start: T, until: T + s.use.atkUp.t - 1, name: s.name }); emit(g, `${nameOf(p)}'s ATK +${s.use.atkUp.n} for ${s.use.atkUp.t} turns (${s.name}).`); }
         if (s.use.recoil) selfDmg(g, p, s.use.recoil, `${s.name} recoil`);
-        if (s.use.guts) { p.fx = p.fx.filter(e => e.id !== 'guts'); addFx(g, p, { id: 'guts', n: s.use.guts, start: T, until: Infinity, name: s.name }); emit(g, `${nameOf(p)} gains Guts: survives the next lethal hit with ${s.use.guts} HP (${s.name}).`); }
+        if (s.use.guts) {
+          // Guts never stacks: only one can be active, and an active one is kept if it is as strong or stronger
+          const cur = p.fx.find(e => e.id === 'guts');
+          if (cur && cur.n >= s.use.guts) emit(g, `${nameOf(p)} already has Guts, so ${s.name} adds none.`);
+          else { p.fx = p.fx.filter(e => e.id !== 'guts'); addFx(g, p, { id: 'guts', n: s.use.guts, start: T, until: Infinity, name: s.name }); emit(g, `${nameOf(p)} gains Guts: survives the next lethal hit with ${s.use.guts} HP (${s.name}).`); }
+        }
       }
     }
     if (a.kind === 'np') { p.np = 0; }
