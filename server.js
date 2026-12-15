@@ -43,8 +43,9 @@ function newBattle(seats, picks, opts = {}) {
   return b;
 }
 const who = (g, names, i) => E.nameOf(g.p[0]) === E.nameOf(g.p[1]) ? `${names[i]}'s ${E.nameOf(g.p[i])}` : E.nameOf(g.p[i]);
-// a stunned player has only one "action": it's chosen for them
-function autoStun(b) { for (let i = 0; i < 2; i++) if (!b.pending[i] && !b.game.over && E.stunned(b.game.p[i], b.game.T)) b.pending[i] = { kind: 'stunned', type: 'X' }; }
+// a stunned player has only one "action": against a human it's chosen for them. Against a CPU the human
+// presses it themselves, because only a human's move makes the server resolve the turn (otherwise it would stall).
+function autoStun(b) { for (let i = 0; i < 2; i++) if (!b.pending[i] && !b.game.over && !b.seats[1 - i].cpu && E.stunned(b.game.p[i], b.game.T)) b.pending[i] = { kind: 'stunned', type: 'X' }; }
 function cpuMoves(b) {
   const g = b.game;
   if (g.over) return;
