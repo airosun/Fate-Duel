@@ -5,7 +5,8 @@ const PID = (() => { let v = null; try { v = localStorage.getItem('fd-pid'); } c
 const socket = io({ auth: { pid: PID }, reconnectionDelayMax: 3000 });
 const $ = s => document.querySelector(s);
 const CARD = { B: 'Buster', A: 'Arts', Q: 'Quick' };
-const CLASSES = ['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker', 'Ruler', 'Avenger'];
+// same class order as the Spirit Origin List filter
+const CLASSES = ['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker', 'Ruler', 'Avenger', 'Moon Cancer', 'Alter Ego', 'Foreigner', 'Pretender', 'Shielder', 'Beast'];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, warMode = null;
 let shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, opened = false, reported = null;
@@ -31,7 +32,8 @@ showLevel();
 
 fetch('/api/kits').then(r => r.json()).then(d => {
   KITS = d.kits.slice(); BY = Object.fromEntries(KITS.map(k => [k.id, k])); ART = d.art; TRAIT_TIPS = d.traitTips || {};
-  $('#classFilter').innerHTML = '<option value="">All classes</option>' + CLASSES.filter(c => KITS.some(k => k.cls === c)).map(c => `<option>${c}</option>`).join('');
+  const classes = [...CLASSES, ...[...new Set(KITS.map(k => k.cls))].filter(c => !CLASSES.includes(c))];
+  $('#classFilter').innerHTML = '<option value="">All classes</option>' + classes.map(c => `<option>${c}</option>`).join('');
   renderGrid();
 });
 fetch('/api/portraits').then(r => r.json()).then(p => { PORT = p || {}; renderGrid(); if (shown && !animating) drawSides(shown); }).catch(() => {});
