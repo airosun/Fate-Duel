@@ -222,7 +222,7 @@ function kitHTML(s, key) {
   const open = kitOpen[key] ?? false;
   return `<details class="kitBox" data-side="${key}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.special.name)} · ${esc(k.np.name)}</summary>${kitBlock(k)}</details>`;
 }
-const fxBody = e => `${icon(e.id)}${e.n !== undefined && e.n !== null ? `<b>${esc(e.n)}</b>` : ''}${e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : ''}`;
+const fxBody = e => `${icon(e.icon || e.id)}${e.n !== undefined && e.n !== null ? `<b>${esc(e.n)}</b>` : ''}${e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : ''}`;
 const manaPips = (n, max) => `<div class="manaBar" title="Mana ${n}/${max}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
 const sealsHTML = n => `<div class="seals" title="Command Seals: ${n} left">${[0, 1, 2].map(i => `<span class="sealIco ${i < n ? '' : 'used'}">${icon('CS', 'fxImg')}</span>`).join('')}<span>Command Seals</span></div>`;
 function sideHTML(s, player, mine) {

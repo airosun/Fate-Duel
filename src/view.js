@@ -31,7 +31,7 @@ function effectList(p, g) {
   show('guts', false, es => `Guts (${es[0].name}): survives the next lethal hit with ${es[0].n} HP.`, null);
   show('stun', true, () => `Stunned: this turn's action automatically loses.`, null);
   show('charm', true, () => `Charmed: this turn's action automatically loses.`, null);
-  for (const e of p.fx.filter(e => e.id === 'mark' && E.active(e, T))) out.push({ id: 'mark', n: null, tip: `Marked as ${TRAIT_LABEL[e.trait] || e.trait} (${e.name}): counts as that trait for attacks, ${turns(e.until - T + 1)}.` });
+  for (const e of p.fx.filter(e => e.id === 'mark' && E.active(e, T))) out.push({ id: 'mark', icon: `mark_${e.trait}`, n: null, tip: `Marked as ${TRAIT_LABEL[e.trait] || e.trait} (${e.name}): counts as that trait for attacks, ${turns(e.until - T + 1)}.` });
   show('sleep', true, () => `Asleep: this turn's action automatically loses.`, null);
   show('bind', true, () => `Bound: this turn's action automatically loses.`, null);
   show('petrify', true, () => `Petrified: can't play Buster this turn.`, null);

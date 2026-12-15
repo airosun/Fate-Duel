@@ -18,7 +18,12 @@
   function img(file, alt, cls, title) {
     return `<img class="${cls}" src="${url(file)}" alt="${esc(alt)}"${title ? ` title="${esc(title)}"` : ''} onerror="this.outerHTML='<span class=&quot;icoTxt&quot;>${esc(alt).replace(/'/g, '&#39;')}</span>'">`;
   }
-  function icon(id, cls = 'fxImg') { const e = ICONS[id]; return e ? img(e[0], e[1], cls) : ''; }
+  // an applied trait (e.g. Ascalon marks the target as a Dragon) uses '<trait> trait.webp'
+  const TRAIT_FILE = { dragon: 'dragon' };
+  function icon(id, cls = 'fxImg') {
+    if (id && id.startsWith('mark_')) { const t = id.slice(5); return img(`${TRAIT_FILE[t] || t} trait.webp`, '◎', cls); }
+    const e = ICONS[id]; return e ? img(e[0], e[1], cls) : '';
+  }
   // class icon (saber.webp, archer.webp, …)
   // rarity color: 4-5★ gold, 3★ silver, 1-2★ bronze, 0★ black
   const tier = stars => stars == null ? 'gold' : stars >= 4 ? 'gold' : stars === 3 ? 'silver' : stars >= 1 ? 'bronze' : 'black';
