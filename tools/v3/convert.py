@@ -220,13 +220,14 @@ def convert(no, our):
                    'pierceDef': ft == 'damageNpPierce'}
             if 'Correction' in sv: dmg['vsMult'] = sv['Correction'] / 10
             if f.get('functvals') or sv.get('Target'):
-                dmg['vsTrait'] = traits_of(f.get('functvals'))
+                TR = json.load(open(os.path.join(os.path.dirname(__file__), 'traits.json')))
+                dmg['vsTrait'] = traits_of(f.get('functvals')) or [TR.get(str(sv.get('Target')), str(sv.get('Target')))]
             oc = [o.get('Correction', o.get('Value')) for o in ocs]
             if ft != 'damageNp' and len(set(map(str, oc))) > 1: dmg['ocVs'] = [x / 10 if x else x for x in oc]
             npf.append({'kind': 'damage', **dmg}); continue
         effs = func_effects(c, f, sv, n['name'])
-        if len(ocs) > 1 and len(set(json.dumps(o.get('Value')) for o in ocs)) > 1:
-            for e in effs: e['oc'] = [o.get('Value') for o in ocs]
+        if len(ocs) > 1 and len(set(json.dumps(o, sort_keys=True) for o in ocs)) > 1:
+            for e in effs: e['oc'] = [o.get('Value', o.get('Rate')) for o in ocs]
         npf += effs
     kit['np'] = {'name': n['name'], 'card': CARD[n['card']], 'fgo': n.get('detail', ''), 'level': npl, 'effects': npf}
     # class passives

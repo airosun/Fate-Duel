@@ -90,8 +90,9 @@ def effects(lst, kit, np=False):
         if e['kind'] == 'damage':
             extra = ''
             if e.get('vsTrait'): extra = f", ×{num(e.get('vsMult', 150) / 100)} vs {traits(e['vsTrait'])}"
+            if e.get('ocVs'): extra += ' [overcharge]'
             out.append(f"**{np_damage(kit, e)} damage**{' (ignores DEF)' if e.get('pierceDef') else ''}{extra}")
-        else: out.append(one(e, kit))
+        else: out.append(one(e, kit) + (' [overcharge]' if e.get('oc') else ''))
     return '; '.join(out) or '(no effect in a duel)'
 
 def render(k):

@@ -485,7 +485,9 @@
      "type": "damageNpIndividual",
      "pierceDef": false,
      "vsMult": 150.0,
-     "vsTrait": [],
+     "vsTrait": [
+      "dragon"
+     ],
      "ocVs": [
       150.0,
       162.5,
@@ -821,7 +823,9 @@
      "type": "damageNpIndividual",
      "pierceDef": false,
      "vsMult": 150.0,
-     "vsTrait": [],
+     "vsTrait": [
+      "weakToEnumaElish"
+     ],
      "ocVs": [
       150.0,
       162.5,
@@ -1005,7 +1009,9 @@
      "type": "damageNpStateIndividualFix",
      "pierceDef": false,
      "vsMult": 200.0,
-     "vsTrait": [],
+     "vsTrait": [
+      "buffPoison"
+     ],
      "ocVs": [
       200.0,
       212.5,
@@ -1330,7 +1336,14 @@
      "who": "opp",
      "kind": "death",
      "value": 60.0,
-     "force": false
+     "force": false,
+     "oc": [
+      600,
+      700,
+      800,
+      900,
+      1000
+     ]
     }
    ]
   },
@@ -2532,7 +2545,14 @@
      "who": "opp",
      "kind": "np",
      "value": -20.0,
-     "chance": 40.0
+     "chance": 40.0,
+     "oc": [
+      2000,
+      2000,
+      2000,
+      2000,
+      2000
+     ]
     },
     {
      "who": "self",

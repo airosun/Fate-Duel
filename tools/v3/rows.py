@@ -6,7 +6,7 @@ MAN = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
 PRETTY = [('(while buffNegativeEffect)', 'for debuffs'), ('(while buffMentalEffect)', 'for mental debuffs'),
           ('vs Negative', 'vs debuffs'), ('vs Mental', 'vs mental debuffs'), ('vs DecreaseDamage', 'vs damage-down'),
           ('vs buffNegativeEffect', 'vs debuffs'), ('vs cardArts', 'vs Arts'), ('vs cardBuster', 'vs Buster'),
-          ('Apply Trait [Dragon]', 'Dragon'), ('vs buffCurse', 'vs Cursed'), ('vs buffImmobilize', 'vs immobilized (Stun/Petrify/Bind)'), ('vs wildbeast', 'vs Wild Beast'), ('vs dragon', 'vs Dragon'), ('vs roman', 'vs Roman'), ('**', '')]
+          ('Apply Trait [Dragon]', 'Dragon'), ('vs buffCurse', 'vs Cursed'), ('vs buffImmobilize', 'vs immobilized (Stun/Petrify/Bind)'), ('vs wildbeast', 'vs Wild Beast'), ('vs dragon', 'vs Dragon'), ('vs roman', 'vs Roman'), ('vs weakToEnumaElish', 'vs Servants (every opponent)'), ('vs buffPoison', 'vs Poisoned'), ('**', '')]
 def p(s):
     for a, b in PRETTY: s = s.replace(a, b)
     return s
