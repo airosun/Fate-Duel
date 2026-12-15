@@ -35,7 +35,7 @@ def one(e, kit):
     if e.get('ifTarget'): cond += f" (if target is {traits(e['ifTarget'])})"
     if e.get('ifSelf'): cond += f" (while {traits(e['ifSelf'])})"
     d = dur(e); v = e.get('value', 0); sg = '+' if v >= 0 else '−'; av = num(abs(v))
-    if k in STAT: s = f"{who}{STAT[k]} {sg}{av}%{cond}{d}"
+    if k in STAT: s = f"{who}{STAT[k]} {'up to ' if e.get('lowHp') else ''}{sg}{av}%{' (more as HP drops)' if e.get('lowHp') else ''}{cond}{d}"
     elif k == 'card':
         cs = e['card'] if isinstance(e['card'], list) else [e['card']]
         s = f"{who}{'/'.join(CARD[c] for c in cs)} {sg}{av}%{cond}{d}"

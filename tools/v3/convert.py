@@ -106,6 +106,7 @@ def buff_effect(c, b, sv, tgt, src, depth=0):
         e.update(kind=k, value=val); return e
     if t == 'upCommandall':
         ck = traits_of(b.get('ckSelfIndv'))
+        if 'cardExtra' in ck: c.notes.append(f"{src}: Extra Attack buff dropped (no Extra Attack)"); return None
         card = {'cardArts': 'A', 'cardBuster': 'B', 'cardQuick': 'Q'}
         cs = [card[x] for x in ck if x in card]
         e.pop('ifSelf', None); e.update(kind='card', card=cs[0] if len(cs) == 1 else cs, value=pct); return e
@@ -152,11 +153,16 @@ def func_effects(c, f, sv, src, depth=0):
     chance = sv.get('Rate', 1000)
     ch = {'chance': chance / 10} if 0 < chance < 1000 else {}
     ft_traits = traits_of(f.get('functvals'))
+    if ft_traits and tgt == 'self':     # 'only for allies with trait X': keep it only if this servant has X
+        mine = set(traits_of(c.d.get('traits')))
+        if not set(ft_traits) & mine: return []
+        ft_traits = []
     if ft in ('addState', 'addStateShort'):
         for b in f['buffs']:
             e = buff_effect(c, b, sv, tgt, src, depth)
             if e:
                 if ft_traits: e['ifTarget'] = ft_traits
+                if sv.get('RatioHPLow') is not None: e['value'] = sv['RatioHPLow'] / 10; e['lowHp'] = True
                 out.append(e)
     elif ft == 'gainNp': out.append({'who': tgt, 'kind': 'np', 'value': v / 100, **ch})
     elif ft == 'lossNp': out.append({'who': tgt, 'kind': 'np', 'value': -v / 100, **ch})
@@ -186,7 +192,7 @@ def func_effects(c, f, sv, src, depth=0):
 def skill_text_sv(f, lvl): return f['svals'][min(lvl, len(f['svals'])) - 1]
 
 def convert(no, our):
-    d = json.load(open(f'/tmp/atl/{no}.json')); c = Ctx(d, our)
+    d = json.load(open(f'/tmp/atljp/{no}.json')); c = Ctx(d, our)
     kit = {'no': no, 'name': our['name'], 'id': our['id'], 'hp': our['hp'], 'atk': our['atk'], 'stars': d['rarity'], 'cls': our['cls'],
            'deathRate': d['instantDeathChance'] / 10, 'cards': ''.join(CARD[x] for x in d['cards'])}
     sk = []

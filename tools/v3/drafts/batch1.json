@@ -11,23 +11,38 @@
   "cards": "QAABB",
   "skills": [
    {
-    "name": "Charisma B",
+    "name": "Knight of Utopia EX",
     "cd": 5,
-    "fgo": "Increase all allies' ATK (3 turns)",
+    "fgo": "味方全体の攻撃力をアップ▲(3ターン) ＋ 味方全体の〔円卓の騎士〕の攻撃力をアップ(3ターン)▲ ＋ 自身のExtra Attackカード性能を大アップ(3ターン)▲＆「Buster攻撃時に自身のNPを増やす状態」を付与(3ターン)▲",
     "effects": [
      {
       "who": "self",
       "turns": 3,
       "times": -1,
       "kind": "atk",
-      "value": 18.0
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "trigger",
+      "on": "onAttack",
+      "effects": [
+       {
+        "who": "self",
+        "kind": "np",
+        "value": 10.0
+       }
+      ],
+      "card": "B"
      }
     ]
    },
    {
     "name": "Dragon's Core B",
     "cd": 5,
-    "fgo": "Increase Buster Card effectiveness (1 turn) & NP Strength (1 turn) ▲ & change all Command Cards to Buster type (1 turn) ▲ for yourself",
+    "fgo": "自身のBusterカード性能をアップ(1ターン)＆宝具威力をアップ(1ターン)▲＆すべてのコマンドカードをBusterタイプに変化させる(1ターン)▲",
     "effects": [
      {
       "who": "self",
@@ -58,7 +73,7 @@
    {
     "name": "Shining Path EX",
     "cd": 5,
-    "fgo": "Increase NP Gauge ▲ & gain a large amount of C. Stars for yourself",
+    "fgo": "自身のNPを増やす▲&スターを大量獲得",
     "effects": [
      {
       "who": "self",
@@ -76,7 +91,7 @@
   "np": {
    "name": "Excalibur",
    "card": "B",
-   "fgo": "Deal heavy damage to all enemies ▲ + Restore your NP Gauge <effect increases with Overcharge>",
+   "fgo": "敵全体に強力な攻撃▲ ＋ 自身のNPをリチャージ<オーバーチャージで効果アップ>",
    "level": 1,
    "effects": [
     {
@@ -103,7 +118,7 @@
   "cp": [
    {
     "name": "Magic Resistance A",
-    "fgo": "Increase your Debuff Resist",
+    "fgo": "自身の弱体耐性をアップ",
     "effects": [
      {
       "who": "self",
@@ -119,7 +134,7 @@
    },
    {
     "name": "Riding Skill B",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -146,6 +161,7 @@
    ]
   },
   "notes": [
+   "Knight of Utopia EX: Extra Attack buff dropped (no Extra Attack)",
    "Dragon's Core B: Command Card Type Change (changeCommandCardType)"
   ]
  },
@@ -163,7 +179,7 @@
    {
     "name": "Chalice of Wealth B",
     "cd": 5,
-    "fgo": "Increase NP Gauge ▲ & increase Arts Card effectiveness when on a [Near Water] or [City] field (3 turns) ▲ & increase Mental Debuff Resist (3 turns) & recover HP for yourself",
+    "fgo": "自身のNPを増やす▲＆〔水辺〕または〔都市〕のフィールドの時、Artsカード性能をアップ(3ターン)▲＆自身の精神異常耐性をアップ(3ターン)＆HPを回復",
     "effects": [
      {
       "who": "self",
@@ -198,7 +214,7 @@
    {
     "name": "Imperial Privilege (Applause) EX",
     "cd": 5,
-    "fgo": "Chance to increase ATK (3 turns) & chance to increase DEF (3 turns) & restore HP & increase Arts Card effectiveness (3 turns) ▲ & gain C. Stars each turn (3 turns) ▲ for yourself",
+    "fgo": "自身の攻撃力を確率でアップ(3ターン)＆防御力を確率でアップ(3ターン)＆HPを回復＆Artsカード性能をアップ(3ターン)▲＆毎ターンスター獲得状態を付与(3ターン)▲",
     "effects": [
      {
       "who": "self",
@@ -241,12 +257,15 @@
    {
     "name": "Invictus Spiritus EX",
     "cd": 10,
-    "fgo": "Apply Guts (3 times, 6 turns ▲) & apply a state where \"when Guts is activated, increase NP Strength (6 turns) & remove Debuffs for yourself\" (6 turns) ▲ & increase Buff Success Rate (6 turns) ▲ & increase NP Gain (6 turns) ▲ for yourself",
+    "fgo": "自身にガッツ状態を付与(3回・6ターン▲)＆「ガッツ発動時に自身の宝具威力をアップ(6ターン)＆弱体状態を解除する状態」を付与(6ターン)▲＆強化成功率をアップ(6ターン)▲＆NP獲得量をアップ(6ターン)▲",
     "effects": [
      {
       "who": "self",
       "turns": 6,
       "times": 3,
+      "vsTrait": [
+       "unknown"
+      ],
       "kind": "guts",
       "hp": 7
      },
@@ -290,7 +309,7 @@
   "np": {
    "name": "Laus St. Claudius",
    "card": "A",
-   "fgo": "Deal heavy DEF-ignoring damage to all enemies ▲ & decrease DEF (1 turn) <effect increases with Overcharge> for all enemies",
+   "fgo": "敵全体に強力な防御力無視攻撃▲＆防御力をダウン(1ターン)<オーバーチャージで効果アップ>",
    "level": 2,
    "effects": [
     {
@@ -319,7 +338,7 @@
   "cp": [
    {
     "name": "Magic Resistance C",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -335,7 +354,7 @@
    },
    {
     "name": "Riding Skill B",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -378,7 +397,7 @@
    {
     "name": "Avaricious Gold A",
     "cd": 6,
-    "fgo": "Increase NP Gauge ▲ & NP Gain (3 turns) & ATK (3 turns) ▲ for yourself",
+    "fgo": "自身のNPを増やす▲＆NP獲得量アップ(3ターン)＆攻撃力をアップ(3ターン)▲",
     "effects": [
      {
       "who": "self",
@@ -404,7 +423,7 @@
    {
     "name": "Disengage A",
     "cd": 5,
-    "fgo": "Remove Debuffs & restore HP for yourself",
+    "fgo": "自身の弱体状態を解除＆HPを回復",
     "effects": [
      {
       "who": "self",
@@ -420,7 +439,7 @@
    {
     "name": "Dragon-Slayer A++",
     "cd": 5,
-    "fgo": "Apply Special Attack [Dragon] (3 turns) & Special Defense [Dragon] (3 turns) & increase Buster Card effectiveness ▲ (1 turn) for yourself",
+    "fgo": "自身に〔竜〕特攻状態を付与(3ターン)＆〔竜〕特防状態を付与(3ターン)＆Busterカード性能をアップ▲(1ターン)",
     "effects": [
      {
       "who": "self",
@@ -456,7 +475,7 @@
   "np": {
    "name": "Balmung",
    "card": "B",
-   "fgo": "Deal heavy Special Attack damage to all [Dragon] enemies ▲ <Special Attack damage increases with Overcharge> + Increase NP Gain ▲ (3 turns) for yourself",
+   "fgo": "敵全体に強力な〔竜〕特攻攻撃▲<オーバーチャージで特攻威力アップ> ＋ 自身のNP獲得量をアップ▲(3ターン)",
    "level": 2,
    "effects": [
     {
@@ -487,7 +506,7 @@
   "cp": [
    {
     "name": "Riding Skill B",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -529,7 +548,7 @@
    {
     "name": "Mind's Eye (True) EX",
     "cd": 6,
-    "fgo": "Apply Evade (1 turn) & increase ATK (3 turns) ▲ & DEF ▲ (3 turns) + Gain a large amount of C. Stars ▲",
+    "fgo": "自身に回避状態を付与(1ターン)＆攻撃力をアップ(3ターン)▲＆防御力をアップ▲(3ターン) ＋ スターを大量獲得▲",
     "effects": [
      {
       "who": "self",
@@ -561,7 +580,7 @@
    {
     "name": "Hawkeye B+",
     "cd": 6,
-    "fgo": "Increase C. Star Drop Rate ▲ (3 turns) & Critical Strength ▲ (3 turns) for yourself",
+    "fgo": "自身のスター発生率をアップ▲(3ターン)＆クリティカル威力をアップ▲(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -582,7 +601,7 @@
    {
     "name": "Circuit Connect EX",
     "cd": 5,
-    "fgo": "Increase Quick Card effectiveness (1 turn) ▲▲ & Arts Card effectiveness ▲▲ (1 turn) & Buster Card effectiveness (1 turn) ▲▲ & switch NP Card type to either Arts or Buster (1 turn) ▲ for yourself",
+    "fgo": "自身のQuickカード性能をアップ(1ターン)▲▲＆Artsカード性能をアップ▲▲(1ターン)＆Busterカード性能をアップ(1ターン)▲▲＆宝具カードのタイプをArtsまたはBusterに切り替える(1ターン)▲",
     "effects": [
      {
       "who": "self",
@@ -623,7 +642,7 @@
   "np": {
    "name": "Unlimited Blade Works",
    "card": "A",
-   "fgo": "Deal heavy DEF-ignoring damage & decrease ATK (3 turns) <effect increases with Overcharge> for all enemies",
+   "fgo": "敵全体に強力な防御力無視攻撃＆攻撃力をダウン(3ターン)<オーバーチャージで効果アップ>",
    "level": 2,
    "effects": [
     {
@@ -652,7 +671,7 @@
   "cp": [
    {
     "name": "Magic Resistance D",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -668,7 +687,7 @@
    },
    {
     "name": "Independent Action B",
-    "fgo": "Increase your Critical Strength",
+    "fgo": "自身のクリティカル威力をアップ",
     "effects": [
      {
       "who": "self",
@@ -725,7 +744,7 @@
    {
     "name": "He Who Saw the Deep EX",
     "cd": 5,
-    "fgo": "Increase ATK (3 turns) for all allies + Increase NP Strength (3 turns) ▲ for all allies that are [Servants with Heaven Attribute] + Gain C. Stars ▲",
+    "fgo": "味方全体の攻撃力をアップ(3ターン) ＋ 味方全体の〔天の力を持つサーヴァント〕の宝具威力をアップ(3ターン)▲ ＋ スターを獲得▲",
     "effects": [
      {
       "who": "self",
@@ -751,7 +770,7 @@
    {
     "name": "Golden Rule A",
     "cd": 6,
-    "fgo": "Increase your NP Gain (3 turns)",
+    "fgo": "自身のNP獲得量アップ(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -765,7 +784,7 @@
    {
     "name": "Treasury of Babylon EX",
     "cd": 5,
-    "fgo": "Greatly increase C. Star Gather Rate (3 turns) & increase NP Gauge ▲ for yourself",
+    "fgo": "自身のスター集中度を大アップ(3ターン)＆NPを増やす▲",
     "effects": [
      {
       "who": "self",
@@ -785,7 +804,7 @@
   "np": {
    "name": "Enuma Elish",
    "card": "B",
-   "fgo": "Increase NP Strength (1 turn)▲ for yourself + Deal heavy Special Attack damage to all [Servant] enemies (Servants with Power of the Star are immune to the Special Attack) ▲ <Special Attack damage increases with Overcharge>",
+   "fgo": "自身の宝具威力をアップ(1ターン)▲ ＋ 敵全体に強力な〔サーヴァント〕特攻攻撃[特別な星の力を持つサーヴァントには特攻無効]▲<オーバーチャージで特攻威力アップ>",
    "level": 1,
    "effects": [
     {
@@ -816,7 +835,7 @@
   "cp": [
    {
     "name": "Magic Resistance E",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -832,7 +851,7 @@
    },
    {
     "name": "Independent Action A+",
-    "fgo": "Increase your Critical Strength",
+    "fgo": "自身のクリティカル威力をアップ",
     "effects": [
      {
       "who": "self",
@@ -845,7 +864,7 @@
    },
    {
     "name": "Divinity B",
-    "fgo": "Apply Damage Plus for yourself",
+    "fgo": "自身に与ダメージプラス状態を付与",
     "effects": [
      {
       "who": "self",
@@ -902,7 +921,7 @@
    {
     "name": "Sabotage A",
     "cd": 5,
-    "fgo": "Decrease ATK (3 turns) & inflict Poison (5 turns) for all enemies",
+    "fgo": "敵全体の攻撃力をダウン(3ターン)＆毒状態を付与(5ターン)",
     "effects": [
      {
       "who": "opp",
@@ -922,23 +941,36 @@
     ]
    },
    {
-    "name": "Golden Rule E",
+    "name": "Sage of the Forest D",
     "cd": 6,
-    "fgo": "Increase your NP Gain (3 turns)",
+    "fgo": "自身のNPを増やす▲＆NP獲得量アップ(3ターン)＆Artsカード性能をアップ(3ターン)▲",
     "effects": [
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 30.0
+     },
      {
       "who": "self",
       "turns": 3,
       "times": -1,
       "kind": "npGain",
       "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "card",
+      "card": "A",
+      "value": 20.0
      }
     ]
    },
    {
     "name": "May King B",
     "cd": 6,
-    "fgo": "Apply Sure Hit (1 turn) & Evade (1 turn) & gain C. Stars for yourself",
+    "fgo": "自身に必中状態を付与(1ターン)＆回避状態を付与(1ターン)＆スターを獲得",
     "effects": [
      {
       "who": "self",
@@ -963,7 +995,7 @@
   "np": {
    "name": "Yew Bow",
    "card": "A",
-   "fgo": "Deal significant Special Attack damage to a [Poisoned] enemy <Special Attack damage increases with Overcharge>",
+   "fgo": "敵単体に超強力な〔毒〕特攻攻撃<オーバーチャージで特攻威力アップ>",
    "level": 5,
    "effects": [
     {
@@ -987,7 +1019,7 @@
   "cp": [
    {
     "name": "Magic Resistance D",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -1003,7 +1035,7 @@
    },
    {
     "name": "Independent Action A",
-    "fgo": "Increase your Critical Strength",
+    "fgo": "自身のクリティカル威力をアップ",
     "effects": [
      {
       "who": "self",
@@ -1045,7 +1077,7 @@
    {
     "name": "Beyond Arcadia A",
     "cd": 5,
-    "fgo": "Increase Quick Card effectiveness for all allies ▲(1 turn)",
+    "fgo": "味方全体のQuickカード性能をアップ▲(1ターン)",
     "effects": [
      {
       "who": "self",
@@ -1060,7 +1092,7 @@
    {
     "name": "Hunter's Aesthetic C",
     "cd": 4,
-    "fgo": "Greatly increase your C. Star Gather Rate (1 turn)",
+    "fgo": "自身のスター集中度を大アップ(1ターン)",
     "effects": [
      {
       "who": "self",
@@ -1072,9 +1104,9 @@
     ]
    },
    {
-    "name": "Calydonian Hunt A",
+    "name": "Calydonian Hunt EX",
     "cd": 6,
-    "fgo": "Apply Evade (1 turn) & increase NP Gain (3 turns) for yourself",
+    "fgo": "自身に回避状態を付与(1ターン)＆NP獲得量をアップ(3ターン)＆NPを増やす▲＆攻撃力をアップ(3ターン)▲＆〔猛獣〕特攻状態を付与(3ターン)▲",
     "effects": [
      {
       "who": "self",
@@ -1088,6 +1120,28 @@
       "times": -1,
       "kind": "npGain",
       "value": 50.0
+     },
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "wildbeast"
+      ],
+      "kind": "power",
+      "value": 50.0
      }
     ]
    }
@@ -1095,7 +1149,7 @@
   "np": {
    "name": "Phoebus Catastrophe",
    "card": "Q",
-   "fgo": "Deal heavy damage to all enemies ▲ + Gain C. Stars ▲ <effect increases with Overcharge>",
+   "fgo": "敵全体に強力な攻撃▲ ＋ スターを大量獲得▲<オーバーチャージで効果アップ>",
    "level": 2,
    "effects": [
     {
@@ -1122,7 +1176,7 @@
   "cp": [
    {
     "name": "Magic Resistance D",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -1138,7 +1192,7 @@
    },
    {
     "name": "Independent Action A",
-    "fgo": "Increase your Critical Strength",
+    "fgo": "自身のクリティカル威力をアップ",
     "effects": [
      {
       "who": "self",
@@ -1180,12 +1234,15 @@
    {
     "name": "Ath nGabla A",
     "cd": 6,
-    "fgo": "Apply Guts (1 time, 5 turns) & increase ATK the less HP you have (3 turns) ▲ for yourself",
+    "fgo": "自身にガッツ状態(1回・5ターン)を付与＆HPが少ないほど攻撃力がアップする状態を付与(3ターン)▲",
     "effects": [
      {
       "who": "self",
       "turns": 5,
       "times": 1,
+      "vsTrait": [
+       "unknown"
+      ],
       "kind": "guts",
       "hp": 32
      },
@@ -1194,14 +1251,15 @@
       "turns": 3,
       "times": -1,
       "kind": "atk",
-      "value": 20.0
+      "value": 30.0,
+      "lowHp": true
      }
     ]
    },
    {
     "name": "Protection from Arrows B",
     "cd": 5,
-    "fgo": "Apply Evade (3 times) & increase DEF (3 turns) for yourself",
+    "fgo": "自身に回避状態を付与(3回)＆防御力をアップ(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -1221,7 +1279,7 @@
    {
     "name": "Disengage C",
     "cd": 5,
-    "fgo": "Remove Debuffs & restore HP for yourself",
+    "fgo": "自身の弱体状態を解除＆HPを回復",
     "effects": [
      {
       "who": "self",
@@ -1238,7 +1296,7 @@
   "np": {
    "name": "Gáe Bolg",
    "card": "Q",
-   "fgo": "Apply Sure Hit for yourself (1 turn) ▲ + Deal significant damage ▲ & decrease DEF (3 turns) <effect increases with Overcharge> & medium chance ▲ to inflict Death <chance increases with Overcharge> to a single enemy ",
+   "fgo": "自身に必中状態を付与(1ターン)▲ ＋ 敵単体に超強力な攻撃▲＆防御力をダウン(3ターン)<オーバーチャージで効果アップ>＆中確率▲で即死効果<オーバーチャージで確率アップ>",
    "level": 5,
    "effects": [
     {
@@ -1279,7 +1337,7 @@
   "cp": [
    {
     "name": "Magic Resistance C",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -1295,7 +1353,7 @@
    },
    {
     "name": "Divinity B",
-    "fgo": "Apply Damage Plus for yourself",
+    "fgo": "自身に与ダメージプラス状態を付与",
     "effects": [
      {
       "who": "self",
@@ -1352,7 +1410,7 @@
    {
     "name": "Mystic Eyes A+",
     "cd": 6,
-    "fgo": "Chance to immobilize a single enemy (1 turn)",
+    "fgo": "敵単体を確率で行動不能状態にする(1ターン)",
     "effects": [
      {
       "who": "opp",
@@ -1364,23 +1422,40 @@
     ]
    },
    {
-    "name": "Monstrous Strength B",
+    "name": "Monstrous Snake Metamorphosis B",
     "cd": 5,
-    "fgo": "Increase your ATK (2 turns)",
+    "fgo": "自身の攻撃力をアップ(3ターン▲)＆クリティカル威力をアップ(3ターン)▲＆〔行動不能〕特攻状態を付与(3ターン)▲",
     "effects": [
      {
       "who": "self",
-      "turns": 2,
+      "turns": 3,
       "times": -1,
       "kind": "atk",
       "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "buffImmobilize"
+      ],
+      "kind": "power",
+      "value": 50.0
      }
     ]
    },
    {
     "name": "Blood Fort Andromeda B",
     "cd": 6,
-    "fgo": "Increase NP Gauge & NP Gain (3 turns) for yourself",
+    "fgo": "自身のNPを増やす＆NP獲得量をアップ(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -1400,7 +1475,7 @@
   "np": {
    "name": "Bellerophon",
    "card": "Q",
-   "fgo": "Deal heavy damage ▲ & decrease Critical Rate (3 turns) ▲ to all enemies + Increase C. Star Drop Rate ▲ (3 turns) <effect increases with Overcharge> for all allies ",
+   "fgo": "敵全体に強力な攻撃▲＆クリティカル発生率をダウン(3ターン)▲ ＋ 味方全体のスター発生率をアップ▲(3ターン)<オーバーチャージで効果アップ>",
    "level": 5,
    "effects": [
     {
@@ -1436,7 +1511,7 @@
   "cp": [
    {
     "name": "Magic Resistance B",
-    "fgo": "Increase your Debuff Resist",
+    "fgo": "自身の弱体耐性をアップ",
     "effects": [
      {
       "who": "self",
@@ -1452,7 +1527,7 @@
    },
    {
     "name": "Riding Skill A+",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -1466,7 +1541,7 @@
    },
    {
     "name": "Independent Action C",
-    "fgo": "Slightly increase your Critical Strength",
+    "fgo": "自身のクリティカル威力を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -1479,7 +1554,7 @@
    },
    {
     "name": "Divinity E-",
-    "fgo": "Apply Damage Plus for yourself",
+    "fgo": "自身に与ダメージプラス状態を付与",
     "effects": [
      {
       "who": "self",
@@ -1520,7 +1595,7 @@
    {
     "name": "Rapid Words of Divine A",
     "cd": 7,
-    "fgo": "Significantly increase your NP Gauge ",
+    "fgo": "自身のNPをものすごく増やす",
     "effects": [
      {
       "who": "self",
@@ -1532,7 +1607,7 @@
    {
     "name": "Argon Coin",
     "cd": 4,
-    "fgo": "Admire the fleece and restore HP ",
+    "fgo": "皮を愛でて自身のHPを回復",
     "effects": [
      {
       "who": "self",
@@ -1542,10 +1617,25 @@
     ]
    },
    {
-    "name": "Circe's Teaching A",
+    "name": "Witch of Colchis A",
     "cd": 6,
-    "fgo": "Remove Debuffs & increase NP Gain (1 turn) for one ally",
+    "fgo": "自身のArtsカード性能をアップ(3ターン)▲ ＋ 味方全体のArtsカード性能をアップ(3ターン)▲＆宝具威力をアップ(3ターン)▲＆弱体状態を解除＆NP獲得量をアップ(1ターン)",
     "effects": [
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "card",
+      "card": "A",
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "npDmg",
+      "value": 20.0
+     },
      {
       "who": "self",
       "kind": "cleanse"
@@ -1563,7 +1653,7 @@
   "np": {
    "name": "Rule Breaker",
    "card": "A",
-   "fgo": "Deal heavy damage to a single enemy ▲ & remove all buffs + Restore NP Gauge to yourself <effect increases with Overcharge>",
+   "fgo": "敵単体に強力な攻撃▲＆強化全解除 ＋ 自身のNPをリチャージ<オーバーチャージで効果アップ>",
    "level": 5,
    "effects": [
     {
@@ -1594,7 +1684,7 @@
   "cp": [
    {
     "name": "Territory Creation A",
-    "fgo": "Increase your Arts Card effectiveness",
+    "fgo": "自身のArtsカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -1608,7 +1698,7 @@
    },
    {
     "name": "Item Construction A",
-    "fgo": "Increase your Debuff Success Rate",
+    "fgo": "自身の弱体付与成功率をアップ",
     "effects": [
      {
       "who": "self",
@@ -1653,7 +1743,7 @@
    {
     "name": "Mental Corruption A",
     "cd": 5,
-    "fgo": "Increase Mental Debuff Success Rate (3 turns) & Mental Debuff Resist (3 turns) for yourself",
+    "fgo": "自身の精神異常付与成功率をアップ(3ターン)＆精神異常耐性をアップ(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -1680,7 +1770,7 @@
    {
     "name": "Sacrilegious Appreciation C+++",
     "cd": 5,
-    "fgo": "Decrease NP Strength ▲ (1 turn) & Arts Card Resistance (3 turns) ▲ & Buster Card Resistance (3 turns) ▲ for all enemies ▲",
+    "fgo": "敵全体▲の宝具威力をダウン▲(1ターン)＆Arts攻撃耐性をダウン(3ターン)▲＆Buster攻撃耐性をダウン(3ターン)▲",
     "effects": [
      {
       "who": "opp",
@@ -1712,9 +1802,9 @@
     ]
    },
    {
-    "name": "Evil Eye of the Abyss C",
-    "cd": 8,
-    "fgo": "Inflict Fear on all enemies (5 turns)",
+    "name": "Evil Eye of the Abyss B+++",
+    "cd": 7,
+    "fgo": "敵全体に恐怖状態を付与(5ターン)＆呪い状態を付与(5ターン)▲＆防御力をダウン(5ターン)▲ ＋ 自身に〔呪い〕特攻状態を付与(3ターン)▲＆「攻撃時のダメージ前に対象に呪い状態(5ターン)を付与する状態」を付与(3ターン)▲＆NPを増やす▲",
     "effects": [
      {
       "who": "opp",
@@ -1731,6 +1821,53 @@
         "status": "stun"
        }
       ]
+     },
+     {
+      "who": "opp",
+      "turns": 5,
+      "times": -1,
+      "kind": "dot",
+      "dot": "curse",
+      "value": 5
+     },
+     {
+      "who": "opp",
+      "turns": 5,
+      "times": -1,
+      "kind": "def",
+      "value": -20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "buffCurse"
+      ],
+      "kind": "power",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "trigger",
+      "on": "beforeAttack",
+      "effects": [
+       {
+        "who": "opp",
+        "turns": 5,
+        "times": -1,
+        "kind": "dot",
+        "dot": "curse",
+        "value": 5
+       }
+      ]
+     },
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 30.0
      }
     ]
    }
@@ -1738,7 +1875,7 @@
   "np": {
    "name": "Prelati's Spellbook",
    "card": "B",
-   "fgo": "Deal heavy damage ▲ & decrease ATK (3 turns) <effect increases with Overcharge> & DEF (3 turns) <effect increases with Overcharge> ▲ for all enemies + Increase NP Gauge ▲ for all [Foreigner] allies",
+   "fgo": "敵全体に強力な攻撃▲＆攻撃力をダウン(3ターン)<オーバーチャージで効果アップ>＆防御力をダウン(3ターン)<オーバーチャージで効果アップ>▲ ＋ 味方全体の〔フォーリナー〕のNPを増やす▲",
    "level": 5,
    "effects": [
     {
@@ -1775,18 +1912,13 @@
       350,
       400
      ]
-    },
-    {
-     "who": "self",
-     "kind": "np",
-     "value": 30.0
     }
    ]
   },
   "cp": [
    {
     "name": "Territory Creation B",
-    "fgo": "Increase your Arts Card effectiveness",
+    "fgo": "自身のArtsカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -1834,9 +1966,9 @@
   "cards": "QQABB",
   "skills": [
    {
-    "name": "Rear Guard's Pride A",
+    "name": "Rear Guard's Pride EX",
     "cd": 6,
-    "fgo": "Apply Target Focus (1 turn) & increase NP Gain (3 turns) for yourself",
+    "fgo": "自身にターゲット集中状態を付与(1ターン)＆NP獲得量アップ(3ターン) ＋ 味方全体の攻撃力をアップ(3ターン)▲＆HPが少ないほど攻撃力がアップする状態を付与(3ターン)▲＆クリティカル威力をアップ(3ターン)▲ ＋ スターを獲得▲",
     "effects": [
      {
       "who": "self",
@@ -1844,18 +1976,41 @@
       "times": -1,
       "kind": "npGain",
       "value": 100.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 30.0,
+      "lowHp": true
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "kind": "crit",
+      "value": 40
      }
     ]
    },
    {
     "name": "Endurance of the Three Hundred A+",
     "cd": 6,
-    "fgo": "Apply Guts (1 time, 5 turns, stackable with other Guts) ▲ & apply a state that \"increases ATK (3 turns) for all allies when Guts is activated\" (3 turns) ▲ for yourself",
+    "fgo": "自身にガッツ状態(1回・5ターン・他のガッツ状態と重複可能)を付与▲＆「ガッツ発動時に味方全体の攻撃力をアップ(3ターン)する状態」を付与(3ターン)▲",
     "effects": [
      {
       "who": "self",
       "turns": 5,
       "times": 1,
+      "vsTrait": [
+       "unknown"
+      ],
       "kind": "guts",
       "hp": 70
      },
@@ -1880,7 +2035,7 @@
    {
     "name": "Warrior's War Cry B",
     "cd": 5,
-    "fgo": "Increase all allies' Buster Card effectiveness (3 turns)",
+    "fgo": "味方全体のBusterカード性能をアップ(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -1896,7 +2051,7 @@
   "np": {
    "name": "Thermopylae Enomotia",
    "card": "B",
-   "fgo": "Greatly increase DEF (3 turns) <effect increases with Overcharge> & apply Target Focus status (3 turns) <effect increases with Overcharge> for yourself + Gain C. Stars ",
+   "fgo": "自身の防御力を大アップ(3ターン)<オーバーチャージで効果アップ>＆ターゲット集中状態を付与(3ターン) <オーバーチャージで効果アップ> ＋ スターを獲得",
    "level": 5,
    "effects": [
     {
@@ -1923,7 +2078,7 @@
   "cp": [
    {
     "name": "Magic Resistance C",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -1968,7 +2123,7 @@
    {
     "name": "Wind of Romance B+",
     "cd": 5,
-    "fgo": "Increase Attack Debuff Resist (3 turns) & greatly restore HP ▲ & increase NP Gauge ▲ for yourself",
+    "fgo": "自身の攻撃弱体耐性をアップ(3ターン)＆HPを大回復▲＆NPを増やす▲",
     "effects": [
      {
       "who": "self",
@@ -1995,7 +2150,7 @@
    {
     "name": "Imperial Privilege EX",
     "cd": 5,
-    "fgo": "Chance to increase ATK (3 turns) & chance to increase DEF (3 turns) & restore HP for yourself",
+    "fgo": "自身の攻撃力を確率でアップ(3ターン)＆防御力を確率でアップ(3ターン)＆HPを回復",
     "effects": [
      {
       "who": "self",
@@ -2021,24 +2176,48 @@
     ]
    },
    {
-    "name": "Septem Colles A",
+    "name": "Septem Colles EX",
     "cd": 7,
-    "fgo": "Apply Guts (1 time, 1 turn) & increase Buster Card effectiveness (1 turn) for one ally",
+    "fgo": "味方単体にガッツ状態を付与(1回・3ターン)▲＆Busterカード性能をアップ(3ターン▲) ＋ 味方全体の攻撃力をアップ(3ターン)▲＆強化成功率をアップ(3ターン)▲＆HP回復量をアップ(3ターン)▲",
     "effects": [
      {
       "who": "self",
-      "turns": 1,
+      "turns": 3,
       "times": 1,
+      "vsTrait": [
+       "unknown"
+      ],
       "kind": "guts",
-      "hp": 12
+      "hp": 37
      },
      {
       "who": "self",
-      "turns": 1,
+      "turns": 3,
       "times": -1,
       "kind": "card",
       "card": "B",
       "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "atk",
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "buffChance",
+      "value": 40.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "healRecv",
+      "value": 100.0
      }
     ]
    }
@@ -2046,7 +2225,7 @@
   "np": {
    "name": "Magna Voluisse Magnum",
    "card": "B",
-   "fgo": "Deal heavy damage to all enemies + Increase ATK (3 turns) <effect increases with Overcharge> for all allies",
+   "fgo": "敵全体に強力な攻撃 ＋ 味方全体の攻撃力をアップ(3ターン)<オーバーチャージで効果アップ>",
    "level": 5,
    "effects": [
     {
@@ -2075,7 +2254,7 @@
   "cp": [
    {
     "name": "Magic Resistance B",
-    "fgo": "Increase your Debuff Resist",
+    "fgo": "自身の弱体耐性をアップ",
     "effects": [
      {
       "who": "self",
@@ -2119,7 +2298,7 @@
    {
     "name": "Guardian Knight A+",
     "cd": 5,
-    "fgo": "Apply Target Focus (3 turns) & increase DEF (3 turns) for yourself",
+    "fgo": "自身にターゲット集中状態を付与(3ターン)＆防御力をアップ(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -2133,7 +2312,7 @@
    {
     "name": "Martyr's Soul B+",
     "cd": 5,
-    "fgo": "Greatly increase Mental Debuff Resist (3 turns) & restore HP to yourself",
+    "fgo": "自身の精神異常耐性を大アップ(3ターン)＆HPを回復",
     "effects": [
      {
       "who": "self",
@@ -2155,12 +2334,15 @@
    {
     "name": "Battle Continuation A",
     "cd": 7,
-    "fgo": "Apply Guts for yourself (1 time, 5 turns) ",
+    "fgo": "自身にガッツ状態(1回・5ターン)を付与",
     "effects": [
      {
       "who": "self",
       "turns": 5,
       "times": 1,
+      "vsTrait": [
+       "unknown"
+      ],
       "kind": "guts",
       "hp": 32
      }
@@ -2170,7 +2352,7 @@
   "np": {
    "name": "Ascalon",
    "card": "A",
-   "fgo": "Apply trait [Dragon] (3 turns) & deal significant damage to a single enemy + Greatly increase DEF (1 turn) <effect increases with Overcharge> for yourself",
+   "fgo": "敵単体に〔竜〕特性を付与(3ターン)＆超強力な攻撃 ＋ 自身の防御力を大アップ(1ターン)<オーバーチャージで効果アップ>",
    "level": 5,
    "effects": [
     {
@@ -2206,7 +2388,7 @@
   "cp": [
    {
     "name": "Magic Resistance A",
-    "fgo": "Increase your Debuff Resist",
+    "fgo": "自身の弱体耐性をアップ",
     "effects": [
      {
       "who": "self",
@@ -2222,7 +2404,7 @@
    },
    {
     "name": "Riding Skill B",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -2268,7 +2450,7 @@
    {
     "name": "Voyager of the Storm A",
     "cd": 5,
-    "fgo": "Increase NP Strength (1 turn) & ATK (1 turn) for all allies",
+    "fgo": "味方全体の宝具威力をアップ(1ターン)＆攻撃力をアップ(1ターン)",
     "effects": [
      {
       "who": "self",
@@ -2289,7 +2471,7 @@
    {
     "name": "Pirate's Glory B",
     "cd": 5,
-    "fgo": "Increase ATK (3 turns) & apply Guts (1 time) & decrease Debuff Resist (3 turns) [Demerit] for yourself  ",
+    "fgo": "自身の攻撃力をアップ(3ターン)＆ガッツ状態を付与(1回)＆弱体耐性をダウン(3ターン)【デメリット】",
     "effects": [
      {
       "who": "self",
@@ -2302,6 +2484,9 @@
       "who": "self",
       "turns": -1,
       "times": 1,
+      "vsTrait": [
+       "unknown"
+      ],
       "kind": "guts",
       "hp": 1
      },
@@ -2320,7 +2505,7 @@
    {
     "name": "Gentlemanly Love C",
     "cd": 6,
-    "fgo": "Restore all allies' HP + except yourself, restore HP for all [Female] allies ",
+    "fgo": "味方全体のHPを回復 ＋ 自身を除く味方全体の〔女性〕のHPを回復",
     "effects": [
      {
       "who": "self",
@@ -2333,7 +2518,7 @@
   "np": {
    "name": "Queen Anne's Revenge",
    "card": "B",
-   "fgo": "Deal heavy damage ▲ & low chance ▲ to decrease Charge <chance increases with Overcharge> to all enemies + Gain C. Stars ▲",
+   "fgo": "敵全体に強力な攻撃▲＆低確率▲でチャージを減らす<オーバーチャージで確率アップ> ＋ スターを獲得▲",
    "level": 5,
    "effects": [
     {
@@ -2359,7 +2544,7 @@
   "cp": [
    {
     "name": "Magic Resistance E",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -2406,7 +2591,7 @@
    {
     "name": "Queen of Victory A",
     "cd": 5,
-    "fgo": "Apply [Roman] Special Attack ▲ (3 turns) & increase Critical Strength (3 turns) ▲ for all allies",
+    "fgo": "味方全体に〔ローマ〕特攻状態を付与▲(3ターン)＆クリティカル威力をアップ(3ターン)▲",
     "effects": [
      {
       "who": "self",
@@ -2430,12 +2615,15 @@
    {
     "name": "Nourishment for the Battlefield A+",
     "cd": 6,
-    "fgo": "Apply Guts (1 time, 5 turns) & increase Max HP (5 turns) ▲ for one ally ▲",
+    "fgo": "味方単体▲にガッツ状態(1回・5ターン)を付与＆最大HPをアップ(5ターン)▲",
     "effects": [
      {
       "who": "self",
       "turns": 5,
       "times": 1,
+      "vsTrait": [
+       "unknown"
+      ],
       "kind": "guts",
       "hp": 31
      },
@@ -2451,7 +2639,7 @@
    {
     "name": "Andraste's Protection A",
     "cd": 5,
-    "fgo": "Increase all allies' Arts Card effectiveness (3 turns)",
+    "fgo": "味方全体のArtsカード性能をアップ(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -2467,7 +2655,7 @@
   "np": {
    "name": "Chariot of Boudica",
    "card": "A",
-   "fgo": "Increase DEF (3 turns) & greatly increase DEF (1 turn) <effect increases with Overcharge> & increase ATK ▲ (3 turns) <effect increases with Overcharge> for all allies",
+   "fgo": "味方全体の防御力をアップ(3ターン)＆防御力を大アップ(1ターン)<オーバーチャージで効果アップ>＆攻撃力をアップ▲(3ターン)<オーバーチャージで効果アップ>",
    "level": 5,
    "effects": [
     {
@@ -2510,7 +2698,7 @@
   "cp": [
    {
     "name": "Magic Resistance D",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -2526,7 +2714,7 @@
    },
    {
     "name": "Riding Skill A",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -2568,7 +2756,7 @@
    {
     "name": "Tengu's Strategy EX",
     "cd": 5,
-    "fgo": "Increase NP Gain for all allies (3 turns) + Increase your Quick Card effectiveness (3 turns) ▲",
+    "fgo": "味方全体のNP獲得量をアップ(3ターン) ＋ 自身のQuickカード性能をアップ(3ターン)▲",
     "effects": [
      {
       "who": "self",
@@ -2590,7 +2778,7 @@
    {
     "name": "Rikutou Secret Technique, Rapid Change A",
     "cd": 5,
-    "fgo": "Increase ATK ▲ (3 turns) for all allies + Increase Critical Strength (3 turns) ▲ for yourself + Gain C. Stars ▲",
+    "fgo": "味方全体の攻撃力をアップ▲(3ターン) ＋ 自身のクリティカル威力をアップ(3ターン)▲ ＋ スターを獲得▲",
     "effects": [
      {
       "who": "self",
@@ -2616,7 +2804,7 @@
    {
     "name": "Art of the Swallow B",
     "cd": 6,
-    "fgo": "Apply Evade (1 turn) & increase C. Star Drop Rate (1 turn) for yourself",
+    "fgo": "自身に回避状態を付与(1ターン)＆スター発生率をアップ(1ターン)",
     "effects": [
      {
       "who": "self",
@@ -2637,7 +2825,7 @@
   "np": {
    "name": "Dan-No-Ura Eight-Boat Leap",
    "card": "Q",
-   "fgo": "Deal significant damage to a single enemy ▲ + Greatly increase C. Star Drop Rate (3 turns) <effect increases with Overcharge> for yourself",
+   "fgo": "敵単体に超強力な攻撃▲ ＋ 自身のスター発生率を大アップ(3ターン)<オーバーチャージで効果アップ>",
    "level": 5,
    "effects": [
     {
@@ -2666,7 +2854,7 @@
   "cp": [
    {
     "name": "Magic Resistance C",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -2682,7 +2870,7 @@
    },
    {
     "name": "Riding Skill A+",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -2723,23 +2911,35 @@
   "cards": "QQAAB",
   "skills": [
    {
-    "name": "Charisma C",
+    "name": "Road to Iskandar B",
     "cd": 5,
-    "fgo": "Increase all allies' ATK (3 turns)",
+    "fgo": "味方全体の攻撃力をアップ▲(3ターン)＆クリティカル威力をアップ(3ターン)▲ ＋ 自身のNPを増やす▲",
     "effects": [
      {
       "who": "self",
       "turns": 3,
       "times": -1,
       "kind": "atk",
-      "value": 16.0
+      "value": 20.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "kind": "critDmg",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 20.0
      }
     ]
    },
    {
     "name": "Fair Youth (Thunder) A",
     "cd": 7,
-    "fgo": "Chance ▲ to inflict Charm to one [Humanoid] enemy (1 turn) + Remove Buffs ▲ for one enemy",
+    "fgo": "敵単体〔人型〕に確率▲で魅了付与(1ターン) ＋ 敵単体の強化状態を解除▲",
     "effects": [
      {
       "who": "opp",
@@ -2760,7 +2960,7 @@
    {
     "name": "Omen of the Conqueror A",
     "cd": 5,
-    "fgo": "Increase all allies' Quick Card effectiveness (3 turns)",
+    "fgo": "味方全体のQuickカード性能をアップ(3ターン)",
     "effects": [
      {
       "who": "self",
@@ -2776,7 +2976,7 @@
   "np": {
    "name": "Bucephalus",
    "card": "Q",
-   "fgo": "Deal heavy damage to all enemies ▲ + Gain C. Stars ▲ <effect increases with Overcharge>",
+   "fgo": "敵全体に強力な攻撃▲ ＋ スターを大量獲得▲<オーバーチャージで効果アップ>",
    "level": 5,
    "effects": [
     {
@@ -2803,7 +3003,7 @@
   "cp": [
    {
     "name": "Magic Resistance D",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -2819,7 +3019,7 @@
    },
    {
     "name": "Riding Skill A+",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -2833,7 +3033,7 @@
    },
    {
     "name": "Divinity E",
-    "fgo": "Apply Damage Plus for yourself",
+    "fgo": "自身に与ダメージプラス状態を付与",
     "effects": [
      {
       "who": "self",
@@ -2875,7 +3075,7 @@
    {
     "name": "Royal Melody B+",
     "cd": 6,
-    "fgo": "Chance to inflict Charm to one enemy ▲ (1 turn) + Increase ATK (3 turns) ▲ for all allies ",
+    "fgo": "敵単体▲に確率で魅了付与(1ターン) ＋ 味方全体の攻撃力をアップ(3ターン)▲",
     "effects": [
      {
       "who": "opp",
@@ -2897,7 +3097,7 @@
    {
     "name": "Beautiful Princess A",
     "cd": 6,
-    "fgo": "Apply Invincible (3 times) & restore HP per turn (5 turns) for yourself",
+    "fgo": "自身に無敵状態を付与(3回)＆毎ターンHP回復状態を付与(5ターン)",
     "effects": [
      {
       "who": "self",
@@ -2917,7 +3117,7 @@
    {
     "name": "God's Grace B",
     "cd": 5,
-    "fgo": "Increase Mental Debuff Success Rate (3 turns) & greatly restore HP for yourself",
+    "fgo": "自身の精神異常付与成功率アップ(3ターン)＆HP大回復",
     "effects": [
      {
       "who": "self",
@@ -2940,7 +3140,7 @@
   "np": {
    "name": "Guillotine Breaker",
    "card": "Q",
-   "fgo": "Deal heavy damage to all enemies ▲ + Restore HP ▲ <effect increases with Overcharge> & remove Debuffs & increase Critical Strength ▲ (3 turns) for all allies",
+   "fgo": "敵全体に強力な攻撃▲ ＋ 味方全体のHPを回復▲<オーバーチャージで効果アップ>＆弱体解除＆クリティカル威力をアップ▲(3ターン)",
    "level": 2,
    "effects": [
     {
@@ -2978,7 +3178,7 @@
   "cp": [
    {
     "name": "Magic Resistance C",
-    "fgo": "Slightly increase your Debuff Resist",
+    "fgo": "自身の弱体耐性を少しアップ",
     "effects": [
      {
       "who": "self",
@@ -2994,7 +3194,7 @@
    },
    {
     "name": "Riding Skill A+",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -3034,9 +3234,9 @@
   "cards": "QAAAB",
   "skills": [
    {
-    "name": "Protection of the Faith A",
+    "name": "Saint of Tarascon EX",
     "cd": 5,
-    "fgo": "Increase Debuff Resist (3 turns) & greatly restore HP for yourself",
+    "fgo": "自身の弱体耐性をアップ(3ターン)＆HPを大回復＆NPを増やす▲ ＋ 味方全体に〔竜〕特攻状態を付与(3ターン)▲",
     "effects": [
      {
       "who": "self",
@@ -3052,13 +3252,28 @@
       "who": "self",
       "kind": "heal",
       "value": 27
+     },
+     {
+      "who": "self",
+      "kind": "np",
+      "value": 30.0
+     },
+     {
+      "who": "self",
+      "turns": 3,
+      "times": -1,
+      "vsTrait": [
+       "dragon"
+      ],
+      "kind": "power",
+      "value": 50.0
      }
     ]
    },
    {
     "name": "Miracle D+",
     "cd": 6,
-    "fgo": "Restore HP ▲ & remove Debuffs for all allies",
+    "fgo": "味方全体のHPを回復▲＆弱体状態を解除",
     "effects": [
      {
       "who": "self",
@@ -3074,7 +3289,7 @@
    {
     "name": "Oath of the Holy Maiden C",
     "cd": 5,
-    "fgo": "Remove Buffs & decrease DEF (3 turns) for one enemy",
+    "fgo": "敵単体の強化状態を解除＆防御力をダウン(3ターン)",
     "effects": [
      {
       "who": "opp",
@@ -3093,7 +3308,7 @@
   "np": {
    "name": "Tarasque",
    "card": "B",
-   "fgo": "Increase Buster Card effectiveness ▲ (1 turn) for yourself + Deal heavy damage to all enemies ▲ & greatly decrease DEF (3 turns) <effect increases with Overcharge> for all enemies",
+   "fgo": "自身のBusterカード性能をアップ▲(1ターン) ＋ 敵全体に強力な攻撃▲＆防御力大ダウン(3ターン)<オーバーチャージで効果アップ>",
    "level": 2,
    "effects": [
     {
@@ -3130,7 +3345,7 @@
   "cp": [
    {
     "name": "Magic Resistance A",
-    "fgo": "Increase your Debuff Resist",
+    "fgo": "自身の弱体耐性をアップ",
     "effects": [
      {
       "who": "self",
@@ -3146,7 +3361,7 @@
    },
    {
     "name": "Riding Skill A++",
-    "fgo": "Increase your Quick Card effectiveness",
+    "fgo": "自身のQuickカードの性能をアップ",
     "effects": [
      {
       "who": "self",
@@ -3160,7 +3375,7 @@
    },
    {
     "name": "Divinity C",
-    "fgo": "Apply Damage Plus for yourself",
+    "fgo": "自身に与ダメージプラス状態を付与",
     "effects": [
      {
       "who": "self",
