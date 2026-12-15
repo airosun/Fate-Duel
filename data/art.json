@@ -1328,5 +1328,159 @@
    0.22,
    0.36
   ]
+ },
+ "leonidas": {
+  "front": "leonidas.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "romulus": {
+  "front": "romulus.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "georgios": {
+  "front": "georgios.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "teach": {
+  "front": "edward teach.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "boudica": {
+  "front": "boudica.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "ushiwakamaru": {
+  "front": "ushiwakamaru.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "alexander": {
+  "front": "alexander.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "marie": {
+  "front": "marie antoinette.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "martha": {
+  "front": "martha.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "andersen": {
+  "front": "hans christian andersen.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "mephistopheles": {
+  "front": "mephistopheles.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "mozart": {
+  "front": "wolfgang amadeus mozart.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "zhuge_liang": {
+  "front": "zhuge liang.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
+ },
+ "cu_caster": {
+  "front": "cu chulainn caster.webp",
+  "w": 512,
+  "h": 724,
+  "box": [
+   0.5,
+   0.22,
+   0.36
+  ],
+  "pending": true
  }
 }

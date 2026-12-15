@@ -239,14 +239,18 @@ function npHit(g, i, act, blocked) {
   if (n.reflect) base = Math.max(n.reflect.min, n.reflect.mult * att.takenPrev);
   if (n.missingPer) base += Math.floor((att.maxHp - Math.max(0, att.hp)) / n.missingPer);
   if (n.perMana) { const m = att.mana; base += m * n.perMana; if (m) { att.mana = 0; emit(g, `${nameOf(att)} pours ${m} Mana into ${n.name}.`); } }
-  if (base > 0) {
+  // a no-damage NP can still debuff the opponent (Zhuge Liang, Mozart)
+  const oppFx = n.atkDown || mode.atkDown || n.defDown || n.dot || n.noHeal || n.npDrain || n.manaDrainAll || n.passiveOff || n.stun || n.bind || n.charm;
+  if (base > 0 || oppFx) {
     if (blocked) { announce(g, def, `Invincible! The Command Seal stops ${n.name}.`); ustat(g, def, 'Noble Phantasms stopped'); }
     else {
+      if (base > 0) {
       let bonus = (mode.bonus || 0) + (att.f.cp.divinity || 0) + (att.f.cp.dragonsPath ? att.f.cp.dragonsPath.np : 0);
       if (n.vs && ((n.vs.trait && def.f.traits.includes(n.vs.trait)) || (n.vs.id && def.f.id === n.vs.id) || (n.vs.cls && [].concat(n.vs.cls).includes(def.f.cls)))) bonus += n.vs.n;
       if (n.vsPoisoned && def.dots.some(d => d.kind === 'poison' && d.left > 0)) bonus += n.vsPoisoned;
       const card = act.type;
       hit(g, att, def, { base: base + bonus, kind: 'np', card, aAct: act, label: n.name, ignoreDR: !!n.ignoreDR });
+      }
       const after = mode.atkDown || n.atkDown;
       if (after) atkDown(g, att, def, after, n.name);
       if (n.defDown) debuff(g, att, def, 'Defense Down', () => { addFx(g, def, { id: 'defDown', n: n.defDown.n, start: T + 1, until: T + n.defDown.t, by: i, name: n.name }); emit(g, `${nameOf(def)} takes +${n.defDown.n} from ${nameOf(att)}'s hits for ${n.defDown.t} turns.`); });
@@ -352,6 +356,7 @@ function resolve(g, acts) {
         if (s.use.evade) { p.fx = p.fx.filter(e => e.id !== 'evade'); addFx(g, p, { id: 'evade', n: s.use.evade, start: T, until: Infinity, name: s.name }); emit(g, `${nameOf(p)} gains Evade ×${s.use.evade} (${s.name}).`); }
         if (s.use.atkUp) { addFx(g, p, { id: 'atkUp', n: s.use.atkUp.n, start: T, until: T + s.use.atkUp.t - 1, name: s.name }); emit(g, `${nameOf(p)}'s ATK +${s.use.atkUp.n} for ${s.use.atkUp.t} turns (${s.name}).`); }
         if (s.use.recoil) selfDmg(g, p, s.use.recoil, `${s.name} recoil`);
+        if (s.use.guts) { p.fx = p.fx.filter(e => e.id !== 'guts'); addFx(g, p, { id: 'guts', n: s.use.guts, start: T, until: Infinity, name: s.name }); emit(g, `${nameOf(p)} gains Guts: survives the next lethal hit with ${s.use.guts} HP (${s.name}).`); }
       }
     }
     if (a.kind === 'np') { p.np = 0; }
