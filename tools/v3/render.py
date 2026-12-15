@@ -3,7 +3,7 @@
 import json, sys
 
 CF = {'B': 1.5, 'A': 1.0, 'Q': 0.8}       # FGO card values
-NP_K = {'st': 0.30, 'aoe': 0.55}           # FGO NP% -> game NP damage (ATK x card x NP% x K)
+NP_K = {'st': 0.20, 'aoe': 0.36}           # FGO NP% -> game NP damage (ATK x card x NP% x K)
 CARD = {'A': 'Arts', 'B': 'Buster', 'Q': 'Quick'}
 
 def np_damage(kit, d):
