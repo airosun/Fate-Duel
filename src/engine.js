@@ -163,7 +163,7 @@ function addFx(g, p, e) {
   }
   if (o && !isBuff(e) && !e.perm && e.until !== Infinity && e.id !== 'mark') {
     const po = pas(o, T);
-    if ((o.mem.hand === 'right' && po.hands) || po.debuffExtend) e.until++;
+    if (po.debuffExtend) e.until++;
     if (po.statusExtend && ['stun', 'charm', 'bind', 'sleep'].includes(e.id)) e.until += po.statusExtend;
   }
   p.fx.push(e);
@@ -195,7 +195,7 @@ function debuff(g, src, p, label, apply) {
 }
 function addDot(g, src, p, d, why) {
   const ps = pas(src, g.T), dp = ps.dotPlus;
-  if ((dp && dp.kind === d.kind) || (src.mem.hand === 'right' && ps.hands) || ps.debuffExtend) d = { ...d, x: d.x + (dp && dp.kind === d.kind ? dp.x || 0 : 0), t: d.t + (dp && dp.kind === d.kind ? dp.t || 0 : 0) + ((src.mem.hand === 'right' && ps.hands) || ps.debuffExtend ? 1 : 0) };
+  if ((dp && dp.kind === d.kind) || ps.debuffExtend) d = { ...d, x: d.x + (dp && dp.kind === d.kind ? dp.x || 0 : 0), t: d.t + (dp && dp.kind === d.kind ? dp.t || 0 : 0) + (ps.debuffExtend ? 1 : 0) };
   debuff(g, src, p, DOT[d.kind], () => {
     p.dots.push({ kind: d.kind, x: d.x, left: d.t, start: g.T + 1, by: g.p.indexOf(src) });
     emit(g, `${nameOf(p)} is hit with ${DOT[d.kind]}: ${d.x} damage at the end of the next ${d.t} turns${why ? ` (${why})` : ''}.`);
@@ -204,11 +204,13 @@ function addDot(g, src, p, d, why) {
 function atkDown(g, src, p, d, why) {
   debuff(g, src, p, 'ATK Down', () => { addFx(g, p, { id: 'atkDown', n: d.n, start: g.T + 1, until: g.T + d.t, name: why }); emit(g, `${nameOf(p)}'s ATK −${d.n} for ${d.t} turns (${why}).`); });
 }
-function removeBuffs(g, p, why) {
+function removeBuffs(g, p, why, src) {
   const n = p.fx.filter(isBuff).length; if (!n) return;
   const ef = p.f.cp.ephemeralFruit; if (ef && g.rng() * 100 < ef.keep) { announce(g, p, `${nameOf(p)} keeps her buffs (The Ephemeral Fruit).`); return; }
   p.fx = p.fx.filter(e => !isBuff(e));
   emit(g, `${nameOf(p)} loses ${n} buff${n > 1 ? 's' : ''} (${why}).`);
+  // Right Hand: Evil Eater devours what it strips away
+  if (src && src.mem.hand === 'right' && pas(src, g.T).hands) gainNp(g, src, Math.min(30, 10 * n), 'Right Hand: Evil Eater');
 }
 function cleanse(g, p, why) {
   const n = p.fx.filter(e => !isBuff(e) && !e.perm).length + p.dots.length; if (!n) return;
@@ -262,7 +264,7 @@ function selfFx(g, p, e, why) {
 function oppFx(g, W, L, e, why) {
   if (!e || L.hp <= 0) return;
   const T = g.T, i = g.p.indexOf(W);
-  if (e.strip) removeBuffs(g, L, why);
+  if (e.strip) removeBuffs(g, L, why, W);
   if (e.stripEvade && L.fx.some(x => x.id === 'evade')) { L.fx = L.fx.filter(x => x.id !== 'evade'); emit(g, `${nameOf(L)}'s Evade is crushed (${why}).`); }
   if (e.removeGuts && L.fx.some(x => x.id === 'guts')) { L.fx = L.fx.filter(x => x.id !== 'guts'); announce(g, L, `${why} removes ${nameOf(L)}'s Guts.`); }
   if (e.dot) addDot(g, W, L, e.dot, why);
@@ -467,7 +469,7 @@ function npHit(g, i, act, blocked) {
   trig(g, def, pas(def, T).onOppNp, pas(def, T).name);
   const shield = pas(def, T).npShield && (def.mem.npShield || 0) < pas(def, T).npShield;
   if (!blocked && n.applyTrait) markTrait(g, att, def, n.applyTrait, n.name);
-  if (!blocked && n.removeBuffs) removeBuffs(g, def, n.name);
+  if (!blocked && n.removeBuffs) removeBuffs(g, def, n.name, att);
   if (!blocked && n.removeGuts && def.fx.some(e => e.id === 'guts')) { def.fx = def.fx.filter(e => e.id !== 'guts'); announce(g, def, `${n.name} removes ${nameOf(def)}'s Guts.`); }
   let base = n.dmg;
   if (n.reflect) base = Math.max(n.reflect.min, n.reflect.mult * att.takenPrev);
@@ -554,7 +556,7 @@ function onWin(g, W, L, wa, la) {
     if (w.manaBack) gainMana(g, W, w.manaBack, s.name, true);
     if (w.petrify) debuff(g, W, L, 'Petrify', () => { addFx(g, L, { id: 'petrify', start: T + 1, until: T + 1, name: s.name }); announce(g, L, `Petrified! ${nameOf(L)} can't play Buster next turn.`); });
     if (w.dot) addDot(g, W, L, w.dot, s.name);
-    if (w.removeBuffs) removeBuffs(g, L, s.name);
+    if (w.removeBuffs) removeBuffs(g, L, s.name, W);
     if (w.atkDown) atkDown(g, W, L, w.atkDown, s.name);
     if (w.critReset && L.crit) { L.crit = 0; emit(g, `${nameOf(L)}'s banked crit chance drops to 0 (${s.name}).`); }
     if (w.nextCardBonus) { W.fx = W.fx.filter(e => e.id !== 'nextCard'); addFx(g, W, { id: 'nextCard', card: w.nextCardBonus.card, n: w.nextCardBonus.n, start: T + 1, until: Infinity, name: s.name }); emit(g, `${nameOf(W)}'s next ${CARD[w.nextCardBonus.card]} win deals +${w.nextCardBonus.n}.`); }

@@ -152,7 +152,7 @@ function lines(u, P) {
   if (u.loveSpot) add(`a female servant who beats ${P.o} has a ${u.loveSpot}% chance to be Charmed`);
   if (u.reflectSp) add(`a Special that beats ${P.o} has a ${u.reflectSp.chance}% chance to bounce back for ${Math.round(u.reflectSp.ratio * 100)}% of its damage`);
   if (u.lifesteal) add(`${P.p} wins heal ${P.o} ${Math.round(u.lifesteal * 100)}% of the damage dealt`);
-  if (u.hands) add(`before the battle, ${P.p} Master picks a hand: Left Hand: Xanadu Matrix (buffs ${P.s} ${v('gives', 'give')} ${P.o}self last 1 turn longer) or Right Hand: Evil Eater (debuffs ${P.s} ${v('puts', 'put')} on the opponent last 1 turn longer)`);
+  if (u.hands) add(`before the battle, ${P.p} Master picks a hand: Left Hand: Xanadu Matrix (buffs ${P.s} ${v('gives', 'give')} ${P.o}self last 1 turn longer) or Right Hand: Evil Eater (whenever ${P.s} ${v('removes', 'remove')} the opponent's buffs, ${P.s} ${v('charges', 'charge')} 10% NP per buff removed, up to 30%)`);
   if (u.npEqualize) add(`at the end of each turn the opponent has more NP, a ${u.npEqualize}% chance to split both NP gauges evenly`);
   if (u.starCrossed) add(`when either servant falls, a ${u.starCrossed}% chance the other falls too (a draw)`);
   if (u.bomb) add(`a bomb is planted at the start: on turn ${u.bomb.t} it deals ${u.bomb.dmg} damage to the opponent`);
