@@ -159,7 +159,6 @@ function addFx(g, p, e) {
   if (o && isBuff(e) && !e.mirror) {
     const bf = pas(o, T).buffFail;
     if (bf && g.rng() * 100 < bf) { announce(g, o, `${pas(o, T).name}! ${nameOf(p)}'s buff fails.`); return; }
-    if (e.until !== Infinity && p.mem.hand === 'left' && pas(p, T).hands) e.until++;
   }
   if (o && !isBuff(e) && !e.perm && e.until !== Infinity && e.id !== 'mark') {
     const po = pas(o, T);
@@ -209,8 +208,11 @@ function removeBuffs(g, p, why, src) {
   const ef = p.f.cp.ephemeralFruit; if (ef && g.rng() * 100 < ef.keep) { announce(g, p, `${nameOf(p)} keeps her buffs (The Ephemeral Fruit).`); return; }
   p.fx = p.fx.filter(e => !isBuff(e));
   emit(g, `${nameOf(p)} loses ${n} buff${n > 1 ? 's' : ''} (${why}).`);
-  // Right Hand: Evil Eater devours what it strips away
-  if (src && src.mem.hand === 'right' && pas(src, g.T).hands) gainNp(g, src, Math.min(30, 10 * n), 'Right Hand: Evil Eater');
+  // Left Hand & Right Hand: Amakusa turns what he strips away into power (Left) or NP (Right)
+  if (src && pas(src, g.T).hands) {
+    if (src.mem.hand === 'right') gainNp(g, src, Math.min(30, 10 * n), 'Right Hand: Evil Eater');
+    if (src.mem.hand === 'left') { const b = src.mem.nextWin || 0; src.mem.nextWin = Math.min(6, b + 2 * n); if (src.mem.nextWin > b) emit(g, `${nameOf(src)}'s next win deals +${src.mem.nextWin} (Left Hand: Xanadu Matrix).`); }
+  }
 }
 function cleanse(g, p, why) {
   const n = p.fx.filter(e => !isBuff(e) && !e.perm).length + p.dots.length; if (!n) return;

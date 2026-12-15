@@ -41,7 +41,7 @@ function effectList(p, g) {
   show('npGainUp', false, es => `NP Gain Up (${es[0].name}): +${es.reduce((a, e) => a + e.n, 0)}% NP from every source.`);
   show('npUp', false, (es, t) => `NP Strength Up (${es[0].name}): Noble Phantasm +${es.reduce((a, e) => a + e.n, 0)} damage, ${turns(t)}.`);
   show('spDisc', false, (es, t) => `${es[0].name}: the Special costs ${es.reduce((a, e) => a + e.n, 0)} less Mana, ${turns(t)}.`);
-  if (p.pv.hands && p.mem.hand) out.push({ id: 'hand', n: p.mem.hand === 'left' ? 'L' : 'R', tip: p.mem.hand === 'left' ? 'Left Hand: Xanadu Matrix. Buffs he gives himself last 1 turn longer.' : 'Right Hand: Evil Eater. Whenever he removes the opponent\'s buffs, he charges 10% NP per buff removed (up to 30%).' });
+  if (p.pv.hands && p.mem.hand) out.push({ id: 'hand', n: p.mem.hand === 'left' ? 'L' : 'R', tip: p.mem.hand === 'left' ? 'Left Hand: Xanadu Matrix. Whenever he removes the opponent\'s buffs, his next win deals +2 per buff removed (up to +6).' : 'Right Hand: Evil Eater. Whenever he removes the opponent\'s buffs, he charges 10% NP per buff removed (up to 30%).' });
   if (p.mem.fore > 0) out.push({ id: 'foresight', n: p.mem.fore, tip: `${p.pv.name}: Foresight ×${p.mem.fore}. The next exchange that would lose becomes a whiff.` });
   if (p.mem.lastStand === T) out.push({ id: 'laststand', tip: `${p.pv.name}: last stand. He can't fall before his Noble Phantasm lands, then falls unless it ends the fight.` });
   if (p.mem.nextWin) out.push({ id: 'nextCard', n: p.mem.nextWin, tip: `${p.pv.name}: the next win deals +${p.mem.nextWin}.` });

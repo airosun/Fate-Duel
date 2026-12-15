@@ -1164,7 +1164,7 @@ function publicKit(s) {
     classPassives: s.classPassives,
     passive: { name: s.passive.name, text: s.passive.text, classic: !!s.passive.classic },
     choice: s.passive.hands ? { key: 'hand', label: 'Hand', options: [
-      { id: 'left', name: 'Left Hand: Xanadu Matrix', text: 'Buffs he gives himself last 1 turn longer.' },
+      { id: 'left', name: 'Left Hand: Xanadu Matrix', text: "Whenever he removes the opponent's buffs, his next win deals +2 per buff removed (up to +6)." },
       { id: 'right', name: 'Right Hand: Evil Eater', text: "Whenever he removes the opponent's buffs, he charges 10% NP per buff removed (up to 30%)." }] } : null,
     mana: { name: s.mana.name, text: s.mana.text },
     special: { name: s.special.name, card: s.special.card, cost: s.special.cost, text: s.special.text },

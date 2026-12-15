@@ -39,7 +39,7 @@ function newBattle(seats, picks, opts = {}) {
   b.timeline = [{ turn: 0, hp: b.game.p.map(p => p.hp) }];
   const names = seats.map(s => s.name);
   b.log = [{ turn: 0, lines: [`The battle begins! ${who(b.game, names, 0)} vs ${who(b.game, names, 1)}`] }];
-  b.game.p.forEach((p, i) => { if (p.pv.hands && p.mem.hand) b.log[0].lines.push(`${who(b.game, names, i)} raises the ${p.mem.hand === 'left' ? 'Left Hand: Xanadu Matrix (his buffs last 1 turn longer)' : 'Right Hand: Evil Eater (removing buffs charges his NP)'}.`); });
+  b.game.p.forEach((p, i) => { if (p.pv.hands && p.mem.hand) b.log[0].lines.push(`${who(b.game, names, i)} raises the ${p.mem.hand === 'left' ? 'Left Hand: Xanadu Matrix (removing buffs powers up his next win)' : 'Right Hand: Evil Eater (removing buffs charges his NP)'}.`); });
   autoStun(b);
   return b;
 }
